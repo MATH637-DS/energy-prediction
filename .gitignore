@@ -9,7 +9,6 @@ data/*
 !data/training/
 !data/training/**
 
-# trained models
 # data & outputs
 artifacts/*
 !artifacts/.gitkeep
@@ -17,10 +16,6 @@ artifacts/*
 artifacts/baseline/*
 !artifacts/baseline/*.pt
 !artifacts/baseline/*.joblib
-
-# logs
-logs/*
-!logs/.gitkeep
 
 # python
 .venv/
@@ -30,3 +25,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
+
+.DS_Store
