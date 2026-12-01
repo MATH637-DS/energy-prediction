@@ -71,6 +71,13 @@ or just create the file yourself, and add/replace
 API_KEY=YOUR_API_KEY
 ```
 
+## Collection Server
+An always-on server collects API data every 15 minutes, so you don't need to run
+`collect-demand` yourself. Please don't run it from your laptop, since every run counts
+against the team's shared API limit. For access, everyday commands, and updating the
+server's code, see [documentation/SERVER.md](documentation/SERVER.md).
+The server's IP is in the team chat.
+
 ## Forecast dashboard
 The static website in [`docs/`](docs/) is deployed to GitHub Pages by the
 workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml). In
