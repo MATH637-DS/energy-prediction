@@ -66,6 +66,18 @@ This is separate from `dashboard.load_observations()` so the analysis doesn't im
   - Remaining autocorrelation at 24 h means structure the profile misses, such as temperature × hour effects.
   - The profile is fitted in-sample, so this is a diagnostic, not a forecast accuracy figure.
 
+### `temperature_slopes.py`: temperature sensitivity by hour of day
+Demand is first averaged to one value per (local day, local hour), so each day counts once.
+- `hourly_temperature_slopes()` regresses demand on observed temperature separately at each local hour,
+  giving a slope (kW per °C) with its 95% CI and R². It does this pooled (weekday and weekend share a
+  slope, with a weekend intercept shift) and separately for weekdays and weekends.
+  - Where the pooled slope changes is where time-of-day blocks should break.
+  - Weekday vs weekend shows whether weekends need their own slopes.
+- `slope_matrix()` reshapes those slopes into an hour × building table.
+- `block_slopes()` fits one slope per time-of-day block, with hour fixed effects as in the model. It
+  takes the same block format as `features.BuildingConfig`, one set or a dict per building
+  (`features.BUILDING_BLOCKS`).
+
 ### `__main__.py`: entry point
 Runs every function above, prints the tables, and writes the CSVs and `summary.md`.
 
@@ -84,6 +96,10 @@ uv run python -m energy_prediction.analysis.plots --out DIR
 | `05_temperature_response.png` | Daily mean demand vs temperature, with fitted slope (kW/°C) and R² |
 | `06_forecast_error.png` | Weather-forecast MAE and bias against lead time (two panels, not a dual axis) |
 | `07_residuals.png` | Leftover error after schedule + temperature, and its autocorrelation by lag |
+| `08_temperature_slope_by_hour.png` | Temperature slope at each local hour with 95% CI, and the model's per-building block slopes dashed |
+| `09_temperature_slope_by_day_type.png` | Weekday vs weekend temperature slope at each local hour |
+
+To redraw only some figures, use `--only 08 09` (matches the start of the file name).
 
 Each figure is built from the same functions as the tables, so the figures and the CSVs always agree.
 Style: buildings are always separate panels named in the panel title. Within a panel, blue and orange
@@ -96,4 +112,5 @@ written on the chart so it doesn't rely on colour alone.
 - lags measured in time rather than rows;
 - forecast errors matched to the right valid hour;
 - malformed forecast entries skipped;
-- the DST ramp check.
+- the DST ramp check;
+- hourly and block temperature slopes recovering known slopes.
