@@ -14,7 +14,9 @@ uv run python -m energy_prediction.analysis --out DIR   # save somewhere else
 uv run pytest tests/test_analysis.py
 ```
 
-Output: one CSV per table plus `summary.md`, which collects every table as Markdown for the report.
+Output:
+- `report/eda/summary.md` collects every table as Markdown for the report.
+- `report/eda/outputs/` holds one CSV per table.
 Rerun it after collecting new data. Every number is recomputed from the files.
 
 ## Files

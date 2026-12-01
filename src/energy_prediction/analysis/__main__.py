@@ -81,7 +81,8 @@ def main() -> None:
 
     if args.no_save:
         return
-    args.out.mkdir(parents=True, exist_ok=True)
+    csv_dir = args.out / "outputs"
+    csv_dir.mkdir(parents=True, exist_ok=True)
     sections = ["# Exploratory analysis\n"]
     if skipped:
         sections.append(
@@ -90,12 +91,12 @@ def main() -> None:
             + "\n"
         )
     for name, table in tables.items():
-        table.to_csv(args.out / f"{name}.csv")
+        table.to_csv(csv_dir / f"{name}.csv")
         sections.append(
             f"## {name.replace('_', ' ').capitalize()}\n\n{markdown_table(table)}\n"
         )
     (args.out / "summary.md").write_text("\n".join(sections), encoding="utf-8")
-    print(f"\nSaved {len(tables)} CSVs and summary.md to {args.out}")
+    print(f"\nSaved {len(tables)} CSVs to {csv_dir} and summary.md to {args.out}")
 
 
 if __name__ == "__main__":
