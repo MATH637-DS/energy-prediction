@@ -24,7 +24,6 @@ ENDPOINTS = {
 }
 
 
-def load_credentials() -> tuple[str | None, str | None]:
 OBS_FILE = DATA_DIR / "observations.jsonl"
 FORECAST_FILE = DATA_DIR / "weather_forecasts.jsonl"
 STATE_FILE = DATA_DIR / "collection_state.json"
