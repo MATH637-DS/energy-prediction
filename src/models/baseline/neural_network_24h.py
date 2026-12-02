@@ -1,6 +1,15 @@
 
-# To run:
+# Original baseline:
 # uv run python -m src.models.baseline.neural_network_24h --lookback-hours 24
+#
+# Tuned model:
+# uv run python -m src.models.baseline.neural_network_24h \
+#     --lookback-hours 24 \
+#     --hidden-size 32 \
+#     --dropout 0.4 \
+#     --epochs 500 \
+#     --weight-decay 0 \
+#     --tuned
 
 import argparse
 from pathlib import Path
@@ -43,7 +52,8 @@ class SimpleNN(nn.Module):
         self,
         input_size,
         hidden_size=HIDDEN_SIZE,
-        output_size=OUTPUT_SIZE
+        output_size=OUTPUT_SIZE,
+        dropout=0.0,
     ):
         super().__init__()
 
@@ -54,6 +64,10 @@ class SimpleNN(nn.Module):
 
         self.relu = nn.ReLU()
 
+        self.dropout = nn.Dropout(
+            p=dropout
+        )
+
         self.fc2 = nn.Linear(
             hidden_size,
             output_size
@@ -63,6 +77,7 @@ class SimpleNN(nn.Module):
 
         x = self.fc1(x)
         x = self.relu(x)
+        x = self.dropout(x)
         x = self.fc2(x)
 
         return x
@@ -87,16 +102,117 @@ def main():
         help="Number of historical hours used for prediction"
     )
 
+    parser.add_argument(
+        "--hidden-size",
+        type=int,
+        default=HIDDEN_SIZE,
+        help="Number of neurons in the hidden layer"
+    )
+
+    parser.add_argument(
+        "--dropout",
+        type=float,
+        default=0.0,
+        help="Dropout probability"
+    )
+
+    parser.add_argument(
+        "--epochs",
+        type=int,
+        default=NUM_EPOCHS,
+        help="Number of training epochs"
+    )
+
+    parser.add_argument(
+        "--weight-decay",
+        type=float,
+        default=0.0,
+        help="Weight decay for the Adam optimizer"
+    )
+
+    parser.add_argument(
+        "--tuned",
+        action="store_true",
+        help="Save model in artifacts/tuned instead of artifacts/baseline"
+    )
+
     args = parser.parse_args()
 
     lookback_hours = args.lookback_hours
 
-    if lookback_hours < 1:
-        raise ValueError("Lookback must be at least one hour")
+    # --------------------------------------
+    # 2. VALIDATE ARGUMENTS
+    # --------------------------------------
 
+    if lookback_hours < 1:
+        raise ValueError(
+            "Lookback must be at least one hour"
+        )
+
+    if args.hidden_size < 1:
+        raise ValueError(
+            "Hidden size must be positive"
+        )
+
+    if not (
+        np.isfinite(args.dropout)
+        and 0 <= args.dropout < 1
+    ):
+        raise ValueError(
+            "Dropout must be between 0 and 1"
+        )
+
+    if args.epochs < 1:
+        raise ValueError(
+            "Epochs must be positive"
+        )
+
+    if (
+        not np.isfinite(args.weight_decay)
+        or args.weight_decay < 0
+    ):
+        raise ValueError(
+            "Weight decay must be finite and nonnegative"
+        )
+
+    # Require --tuned for nonbaseline hyperparameters
+    if not args.tuned and (
+        args.hidden_size != HIDDEN_SIZE
+        or args.dropout != 0.0
+        or args.epochs != NUM_EPOCHS
+        or args.weight_decay != 0.0
+    ):
+        raise ValueError(
+            "Use --tuned when training with modified hyperparameters"
+        )
 
     # --------------------------------------
-    # 2. LOAD SAVED TRAINING AND TESTING DATA
+    # 3. DETERMINE OUTPUT PATH
+    # --------------------------------------
+
+    model_type = (
+        "tuned" if args.tuned else "baseline"
+    )
+
+    output_dir = (
+        ROOT / "artifacts" / model_type
+    )
+
+    model_path = output_dir / (
+        f"neural_network_{HORIZON_HOURS}h"
+        f"_lookback_{lookback_hours}h.pt"
+    )
+
+    # Protect existing baseline artifacts
+    if not args.tuned and model_path.exists():
+        raise FileExistsError(
+            f"Baseline model already exists: {model_path}\n"
+            "Existing baseline artifacts are protected. "
+            "Use --tuned to save a separate tuned model."
+        )
+
+    # --------------------------------------
+    # 4. LOAD SAVED TRAINING AND TESTING DATA
     # --------------------------------------
 
     train, test = load_saved_splits(
@@ -110,8 +226,16 @@ def main():
     # Automatically determine input dimensions
     input_size = X_train.shape[1]
 
+    print("Model type:", model_type)
     print("Lookback hours:", lookback_hours)
     print("Prediction horizon:", HORIZON_HOURS)
+
+    print("\nHyperparameters:")
+    print("Hidden size:", args.hidden_size)
+    print("Dropout:", args.dropout)
+    print("Epochs:", args.epochs)
+    print("Learning rate:", LEARNING_RATE)
+    print("Weight decay:", args.weight_decay)
 
     print("\nTraining samples:", len(X_train))
     print("Testing samples:", len(X_test))
@@ -125,10 +249,13 @@ def main():
     if (
         input_size != lookback_hours * 4 * 7
         or y_train.shape[1] != OUTPUT_SIZE
+        or y_test.shape[1] != OUTPUT_SIZE
         or list(X_train.columns) != list(X_test.columns)
         or list(y_train.columns) != list(y_test.columns)
     ):
-        raise ValueError("Unexpected dataset structure")
+        raise ValueError(
+            "Unexpected dataset structure"
+        )
 
     # Verify that targets match the prediction horizon
     for dataset in [train, test]:
@@ -141,21 +268,22 @@ def main():
         if not actual_horizon.eq(
             pd.Timedelta(hours=HORIZON_HOURS)
         ).all():
-            raise ValueError("Incorrect prediction horizon")
-
+            raise ValueError(
+                "Incorrect prediction horizon"
+            )
 
     # --------------------------------------
-    # 3. STANDARDIZE INPUT FEATURES
+    # 5. STANDARDIZE INPUT FEATURES
     # --------------------------------------
 
+    # Fit scaler using training data only
     scaler = StandardScaler().fit(X_train)
 
     X_train_scaled = scaler.transform(X_train)
     X_test_scaled = scaler.transform(X_test)
 
-
     # --------------------------------------
-    # 4. CONVERT DATA TO PYTORCH TENSORS
+    # 6. CONVERT DATA TO PYTORCH TENSORS
     # --------------------------------------
 
     X_train_tensor = torch.FloatTensor(
@@ -170,24 +298,25 @@ def main():
         y_train.to_numpy()
     )
 
-
     # --------------------------------------
-    # 5. INITIALIZE THE NEURAL NETWORK
+    # 7. INITIALIZE THE NEURAL NETWORK
     # --------------------------------------
 
     torch.manual_seed(RANDOM_SEED)
 
     model = SimpleNN(
         input_size=input_size,
-        hidden_size=HIDDEN_SIZE,
-        output_size=OUTPUT_SIZE
+        hidden_size=args.hidden_size,
+        output_size=OUTPUT_SIZE,
+        dropout=args.dropout,
     )
 
     criterion = nn.MSELoss()
 
     optimizer = torch.optim.Adam(
         model.parameters(),
-        lr=LEARNING_RATE
+        lr=LEARNING_RATE,
+        weight_decay=args.weight_decay,
     )
 
     print("\nModel architecture:")
@@ -204,14 +333,13 @@ def main():
         trainable_parameters
     )
 
-
     # --------------------------------------
-    # 6. TRAIN THE NEURAL NETWORK
+    # 8. TRAIN THE NEURAL NETWORK
     # --------------------------------------
 
     print("\nTraining neural network...")
 
-    for epoch in range(NUM_EPOCHS):
+    for epoch in range(args.epochs):
 
         model.train()
 
@@ -233,18 +361,21 @@ def main():
         # Update model parameters
         optimizer.step()
 
-        if (epoch + 1) % 100 == 0:
+        if (
+            (epoch + 1) % 100 == 0
+            or (epoch + 1) == args.epochs
+        ):
 
             print(
-                f"Epoch [{epoch + 1}/{NUM_EPOCHS}], "
+                f"Epoch [{epoch + 1}/{args.epochs}], "
                 f"Loss: {loss.item():.4f}"
             )
 
-
     # --------------------------------------
-    # 7. GENERATE PREDICTIONS
+    # 9. GENERATE PREDICTIONS
     # --------------------------------------
 
+    # Disable dropout during evaluation
     model.eval()
 
     with torch.no_grad():
@@ -257,9 +388,8 @@ def main():
             X_test_tensor
         ).numpy()
 
-
     # --------------------------------------
-    # 8. EVALUATE TRAINING PERFORMANCE
+    # 10. EVALUATE TRAINING PERFORMANCE
     # --------------------------------------
 
     train_errors = (
@@ -285,9 +415,8 @@ def main():
     print(f"RMSE: {train_rmse:.4f} kW")
     print(f"R2:   {train_r2:.4f}")
 
-
     # --------------------------------------
-    # 9. EVALUATE TESTING PERFORMANCE
+    # 11. EVALUATE TESTING PERFORMANCE
     # --------------------------------------
 
     test_errors = (
@@ -313,9 +442,8 @@ def main():
     print(f"RMSE: {test_rmse:.4f} kW")
     print(f"R2:   {test_r2:.4f}")
 
-
     # --------------------------------------
-    # 10. PERFORMANCE BY BUILDING
+    # 12. PERFORMANCE BY BUILDING
     # --------------------------------------
 
     building_mae = np.abs(
@@ -347,11 +475,12 @@ def main():
 
     print("\nTesting performance by building:")
 
-    print(results.to_string(index=False))
-
+    print(
+        results.to_string(index=False)
+    )
 
     # --------------------------------------
-    # 11. DISPLAY SAMPLE PREDICTIONS
+    # 13. DISPLAY SAMPLE PREDICTIONS
     # --------------------------------------
 
     predictions_df = pd.DataFrame(
@@ -360,26 +489,24 @@ def main():
     )
 
     print("\nFirst five predictions:")
-    print(predictions_df.head().to_string(index=False))
+
+    print(
+        predictions_df.head().to_string(index=False)
+    )
 
     print("\nFirst five actual values:")
-    print(y_test.head().to_string(index=False))
 
+    print(
+        y_test.head().to_string(index=False)
+    )
 
     # --------------------------------------
-    # 12. SAVE TRAINED MODEL
+    # 14. SAVE TRAINED MODEL
     # --------------------------------------
-
-    output_dir = ROOT / "artifacts" / "baseline"
 
     output_dir.mkdir(
         parents=True,
         exist_ok=True
-    )
-
-    model_path = output_dir / (
-        f"neural_network_{HORIZON_HOURS}h"
-        f"_lookback_{lookback_hours}h.pt"
     )
 
     torch.save({
@@ -389,17 +516,22 @@ def main():
 
         # Model dimensions
         "input_size": input_size,
-        "hidden_size": HIDDEN_SIZE,
+        "hidden_size": args.hidden_size,
         "output_size": OUTPUT_SIZE,
 
         # Training hyperparameters
         "learning_rate": LEARNING_RATE,
-        "num_epochs": NUM_EPOCHS,
+        "num_epochs": args.epochs,
         "random_seed": RANDOM_SEED,
+        "dropout": args.dropout,
+        "weight_decay": args.weight_decay,
 
         # Forecast configuration
         "lookback_hours": lookback_hours,
         "horizon_hours": HORIZON_HOURS,
+
+        # Model category
+        "model_type": model_type,
 
         # Feature and target ordering
         "feature_columns": list(X_train.columns),

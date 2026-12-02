@@ -27,3 +27,13 @@ __pycache__/
 dist/
 
 .DS_Store
+
+
+# Generated datasets for lookback experiments
+/data/training/lookback_6h_horizon_6h/
+/data/training/lookback_12h_horizon_6h/
+/data/training/lookback_48h_horizon_6h/
+/data/training/lookback_96h_horizon_6h/
+/data/training/lookback_12h_horizon_6h.csv
+/data/training/lookback_48h_horizon_6h.csv
+/data/training/lookback_96h_horizon_6h.csv
