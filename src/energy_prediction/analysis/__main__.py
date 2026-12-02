@@ -10,7 +10,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from energy_prediction.analysis import profile, residuals, seasonality, weather
+from energy_prediction.analysis import (
+    profile,
+    residuals,
+    seasonality,
+    temperature_slopes,
+    weather,
+)
 from energy_prediction.analysis.loaders import (
     FORECASTS_FILE,
     OBSERVATIONS_FILE,
@@ -18,6 +24,7 @@ from energy_prediction.analysis.loaders import (
     load_forecasts,
 )
 from energy_prediction.config import ROOT
+from energy_prediction.features import BUILDING_BLOCKS
 
 
 def markdown_table(frame: pd.DataFrame, digits: int = 2) -> str:
@@ -44,6 +51,7 @@ def build_tables(
     demand = load_demand(observations)
     forecasts = load_forecasts(forecasts_path)
     fit_summary, _ = residuals.profile_temperature_fit(demand)
+    slopes = temperature_slopes.hourly_temperature_slopes(demand)
 
     tables = {
         "coverage": profile.coverage(demand),
@@ -58,6 +66,16 @@ def build_tables(
         "forecast_summary": weather.forecast_summary(forecasts.table),
         "forecast_error": weather.forecast_error(forecasts.table, demand),
         "profile_temperature_fit": fit_summary,
+        "temperature_slope_by_hour": temperature_slopes.slope_matrix(slopes, "all"),
+        "temperature_slope_by_hour_weekday": temperature_slopes.slope_matrix(
+            slopes, "weekday"
+        ),
+        "temperature_slope_by_hour_weekend": temperature_slopes.slope_matrix(
+            slopes, "weekend"
+        ),
+        "temperature_slope_by_block": temperature_slopes.block_slopes(
+            demand, BUILDING_BLOCKS
+        ),
     }
     return tables, forecasts.skipped
 

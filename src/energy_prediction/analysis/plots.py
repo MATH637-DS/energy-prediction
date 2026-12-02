@@ -22,7 +22,12 @@ import pandas as pd  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
-from energy_prediction.analysis import residuals, seasonality, weather  # noqa: E402
+from energy_prediction.analysis import (  # noqa: E402
+    residuals,
+    seasonality,
+    temperature_slopes,
+    weather,
+)
 from energy_prediction.analysis.loaders import (  # noqa: E402
     BUILDINGS,
     STEPS_PER_HOUR,
@@ -428,9 +433,89 @@ def plot_residuals(demand: pd.DataFrame, path: Path) -> None:
     )
 
 
+def plot_temperature_slope_by_hour(demand: pd.DataFrame, path: Path) -> None:
+    """Pooled slope of demand on temperature per local hour, with 95% CI and block means."""
+    from energy_prediction.features import BUILDING_BLOCKS
+
+    slopes = temperature_slopes.hourly_temperature_slopes(demand).xs(
+        "all", level="day_type"
+    )
+    blocks = temperature_slopes.block_slopes(demand, BUILDING_BLOCKS)
+    fig, axes = panels()
+    for ax, b in zip(axes, BUILDINGS):
+        s = slopes.loc[b]
+        ax.fill_between(
+            s.index, s["ci_low"], s["ci_high"], color=PRIMARY, alpha=0.18, linewidth=0
+        )
+        ax.plot(
+            s.index,
+            s["slope_kw_per_c"],
+            color=PRIMARY,
+            marker="o",
+            markersize=3,
+            label="Hourly slope (95% CI)",
+        )
+        for i, (_, row) in enumerate(blocks.loc[b].reset_index().iterrows()):
+            ax.hlines(
+                row["slope_kw_per_c"],
+                row["first_hour"] - 0.5,
+                row["last_hour"] + 0.5,
+                color=INK_2,
+                linewidth=1.2,
+                linestyles="--",
+                label="Model block slope" if i == 0 else None,
+            )
+        ax.set_title(TITLES[b])
+        ax.set_xticks(range(0, 24, 3))
+        ax.set_xlim(-0.5, 23.5)
+        ax.set_xlabel("Local hour")
+        ax.set_ylabel("kW per °C")
+    finish(
+        fig,
+        "Temperature sensitivity changes through the day",
+        "Slope of hourly demand on temperature at each local hour (weekend intercept shift). Dashed: the model's per-building blocks.",
+        path,
+        legend=True,
+    )
+
+
+def plot_temperature_slope_by_day_type(demand: pd.DataFrame, path: Path) -> None:
+    """Weekday vs weekend hourly temperature slopes."""
+    slopes = temperature_slopes.hourly_temperature_slopes(demand)
+    fig, axes = panels()
+    for ax, b in zip(axes, BUILDINGS):
+        for day_type, color, label in (
+            ("weekday", PRIMARY, "Weekday"),
+            ("weekend", SECONDARY, "Weekend"),
+        ):
+            s = slopes.loc[(b, day_type)]
+            ax.fill_between(
+                s.index, s["ci_low"], s["ci_high"], color=color, alpha=0.12, linewidth=0
+            )
+            ax.plot(s.index, s["slope_kw_per_c"], color=color, label=label)
+        ax.set_title(TITLES[b])
+        ax.set_xticks(range(0, 24, 3))
+        ax.set_xlim(-0.5, 23.5)
+        ax.set_xlabel("Local hour")
+        ax.set_ylabel("kW per °C")
+    finish(
+        fig,
+        "Do weekends need their own temperature slopes?",
+        "Separate fits per day type; bands are 95% CIs (weekend bands are wider: fewer days).",
+        path,
+        legend=True,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "report" / "eda" / "figures")
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        metavar="PREFIX",
+        help="draw only figures whose file name starts with one of these, e.g. --only 08 09",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -440,13 +525,25 @@ def main() -> None:
     if forecasts.skipped:
         print(f"WARNING: skipped {len(forecasts.skipped)} malformed forecast entries")
 
-    plot_overview(demand, args.out / "01_overview.png")
-    plot_hourly_profile(demand, args.out / "02_hourly_profile.png")
-    plot_autocorrelation(demand, args.out / "03_autocorrelation.png")
-    plot_dst_ramp(demand, args.out / "04_dst_ramp.png")
-    plot_temperature_response(demand, args.out / "05_temperature_response.png")
-    plot_forecast_error(forecasts.table, demand, args.out / "06_forecast_error.png")
-    plot_residuals(demand, args.out / "07_residuals.png")
+    figures = {
+        "01_overview": lambda p: plot_overview(demand, p),
+        "02_hourly_profile": lambda p: plot_hourly_profile(demand, p),
+        "03_autocorrelation": lambda p: plot_autocorrelation(demand, p),
+        "04_dst_ramp": lambda p: plot_dst_ramp(demand, p),
+        "05_temperature_response": lambda p: plot_temperature_response(demand, p),
+        "06_forecast_error": lambda p: plot_forecast_error(forecasts.table, demand, p),
+        "07_residuals": lambda p: plot_residuals(demand, p),
+        "08_temperature_slope_by_hour": lambda p: plot_temperature_slope_by_hour(
+            demand, p
+        ),
+        "09_temperature_slope_by_day_type": lambda p: (
+            plot_temperature_slope_by_day_type(demand, p)
+        ),
+    }
+    for name, draw in figures.items():
+        if args.only and not any(name.startswith(prefix) for prefix in args.only):
+            continue
+        draw(args.out / f"{name}.png")
 
 
 if __name__ == "__main__":

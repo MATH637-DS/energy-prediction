@@ -82,3 +82,32 @@ def test_ramp_moves_one_utc_hour_when_schedule_is_local() -> None:
     result = ramp_hours(frame, buildings=("classroom",))
     assert result.loc["before DST end", "classroom_ramp_utc_hour"] == 12
     assert result.loc["after DST end", "classroom_ramp_utc_hour"] == 13
+
+
+def test_hourly_temperature_slopes_recover_hour_specific_slopes() -> None:
+    from energy_prediction.analysis.temperature_slopes import (
+        block_slopes,
+        hourly_temperature_slopes,
+        slope_matrix,
+    )
+
+    index = pd.date_range("2026-11-02", periods=96 * 21, freq="15min", tz="UTC")
+    local_hour = to_local(index).hour.to_numpy()
+    rng = np.random.default_rng(0)
+    daily_temp = rng.normal(8, 4, 22)
+    day = (index - index[0]).days.to_numpy()
+    temperature = daily_temp[day] + rng.normal(0, 1, len(index))
+    slope = np.where(local_hour < 12, -2.0, -6.0)  # true slope by local hour
+    frame = pd.DataFrame(
+        {b: 200 + slope * temperature + rng.normal(0, 0.5, len(index)) for b in BUILDINGS},
+        index=index,
+    )
+    frame["temperature_c"] = temperature
+
+    matrix = slope_matrix(hourly_temperature_slopes(frame))
+    assert matrix.loc[3, "classroom"] == pytest.approx(-2.0, abs=0.2)
+    assert matrix.loc[15, "classroom"] == pytest.approx(-6.0, abs=0.2)
+
+    blocks = block_slopes(frame, (("am", 0), ("pm", 12)))
+    assert blocks.loc[("residence", "am", 0), "slope_kw_per_c"] == pytest.approx(-2.0, abs=0.2)
+    assert blocks.loc[("residence", "pm", 12), "slope_kw_per_c"] == pytest.approx(-6.0, abs=0.2)
