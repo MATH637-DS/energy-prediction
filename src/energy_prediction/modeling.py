@@ -25,8 +25,11 @@ TARGET = "target_kw"
 
 
 def temperature_columns(table: pd.DataFrame) -> list[str]:
-    """``temp_fc`` plus the window-mean column, whatever its window length."""
-    return ["temp_fc", *[c for c in table.columns if c.startswith("temp_fc_mean_")]]
+    """``temp_fc`` plus the window-mean columns, whatever their window lengths."""
+    windows = [
+        c for c in table.columns if c.startswith(("temp_fc_mean_", "temp_long_"))
+    ]
+    return ["temp_fc", *windows]
 
 
 def training_rows(table: pd.DataFrame) -> pd.DataFrame:

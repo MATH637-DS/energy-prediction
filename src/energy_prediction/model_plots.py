@@ -74,6 +74,8 @@ SHORT_NAMES = {
 def short_name(column: str) -> str:
     if column.startswith("temp_fc_mean_"):
         return f"Temp fc {column.removeprefix('temp_fc_mean_')} mean"
+    if column.startswith("temp_long_"):
+        return f"Temp {column.removeprefix('temp_long_')} mean"
     return SHORT_NAMES.get(column, column)
 
 
@@ -269,7 +271,33 @@ def plot_accuracy_table(summary: pd.DataFrame, path: Path) -> None:
         for (b, h), row in table.iterrows()
     ]
     columns = ["Building", "Horizon", *table.columns[:4], "MAE cut"]
-    widths = [0.2, 0.1, 0.13, 0.13, 0.13, 0.13, 0.12]  # fractions of the axes width
+    table_figure(
+        cells,
+        columns,
+        [0.2, 0.1, 0.13, 0.13, 0.13, 0.13, 0.12],
+        "Ridge vs seasonal-naive accuracy (kW)",
+        "Mean over expanding-window CV folds; both models scored on the same test windows. "
+        "MAE cut = 1 − Ridge MAE / naive MAE.",
+        path,
+    )
+
+
+def table_figure(
+    cells: list[list[str]],
+    columns: list[str],
+    widths: list[float],
+    title: str,
+    subtitle: str,
+    path: Path,
+    label_columns: int = 2,
+    bold: set[tuple[int, int]] | None = None,
+) -> None:
+    """A building x horizon table as a figure.
+
+    The first ``label_columns`` are left-aligned labels, the rest right-aligned
+    numbers. Rows are banded in pairs (one band per building). ``bold`` holds
+    (row, column) positions of body cells to emphasise, rows counted from 1.
+    """
     fig, ax = plt.subplots(figsize=(8.4, 0.3 * (len(cells) + 1) + 0.8))
     ax.axis("off")
     grid = ax.table(
@@ -281,21 +309,17 @@ def plot_accuracy_table(summary: pd.DataFrame, path: Path) -> None:
         cell.set_edgecolor(GRID)
         cell.set_linewidth(0.6)
         cell.PAD = 0.06
+        label = c < label_columns
         text = cell.get_text()
-        text.set_color(INK if r == 0 or c < 2 else INK_2)
-        text.set_ha("left" if c < 2 else "right")
-        cell._loc = "left" if c < 2 else "right"
-        if r == 0:
+        text.set_color(INK if r == 0 or label else INK_2)
+        text.set_ha("left" if label else "right")
+        cell._loc = "left" if label else "right"
+        if r == 0 or (bold and (r, c) in bold):
             text.set_fontweight("bold")
+            text.set_color(INK)
         if r > 0 and (r - 1) // len(HORIZONS) % 2 == 0:
             cell.set_facecolor("#f3f2ee")  # band each building's rows
-    finish(
-        fig,
-        "Ridge vs seasonal-naive accuracy (kW)",
-        "Mean over expanding-window CV folds; both models scored on the same test windows. "
-        "MAE cut = 1 − Ridge MAE / naive MAE.",
-        path,
-    )
+    finish(fig, title, subtitle, path)
 
 
 # --------------------------------------------------------------------------- main
