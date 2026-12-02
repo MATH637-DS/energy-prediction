@@ -12,6 +12,7 @@ day_type              "weekday" / "weekend" (holidays count as weekend)
 block                 per-building time-of-day block of the target hour
 temp_fc               forecast temperature at the target, latest snapshot by the cutoff
 temp_fc_mean_{w}h     mean forecast over the w hours before the target (same snapshot)
+temp_long_{w}h        optional longer temperature memory (see ``FeatureConfig``)
 demand_day_lag        target - 24 h if published by the cutoff, else the latest published reading
 demand_day_lag_age_min  minutes between target - 24 h and the reading actually used
 demand_week_lag       target - 168 h
@@ -33,6 +34,7 @@ import pandas as pd
 from energy_prediction.analysis.loaders import BUILDINGS, STEP, to_local
 
 HORIZONS: tuple[int, ...] = (6, 24)
+LONG_TEMP_SOURCES: tuple[str, ...] = ("observed", "old_forecast")
 DAY = pd.Timedelta(hours=24)
 WEEK = pd.Timedelta(hours=168)
 DEFAULT_BLOCKS: tuple[tuple[str, int], ...] = (
@@ -101,6 +103,20 @@ class FeatureConfig:
     holidays: frozenset[date] = DEFAULT_HOLIDAYS
     cutoff_before_origin: pd.Timedelta = pd.Timedelta(minutes=10)
     min_mean_coverage: float = 0.75
+    # Optional long temperature memory: mean over the ``long_temp_hours`` hours
+    # before the target, as column ``temp_long_{w}h``. Sources:
+    #   "observed"      measured temperature for hours published by the cutoff,
+    #                   the latest forecast for the rest
+    #   "old_forecast"  one forecast snapshot collected by the window start (or
+    #                   the cutoff, if earlier), so the whole window is forecast
+    long_temp_hours: int | None = None
+    long_temp_source: str = "observed"
+
+    def __post_init__(self) -> None:
+        if self.long_temp_hours is not None and self.long_temp_hours < 1:
+            raise ValueError("long_temp_hours must be at least 1")
+        if self.long_temp_source not in LONG_TEMP_SOURCES:
+            raise ValueError(f"long_temp_source must be one of {LONG_TEMP_SOURCES}")
 
 
 class FeatureBuilder:
@@ -176,6 +192,10 @@ class FeatureBuilder:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN rows -> NaN
             out[f"temp_fc_mean_{w}h"] = np.nanmean(window, axis=1)
+        if self.config.long_temp_hours is not None:
+            out[f"temp_long_{self.config.long_temp_hours}h"] = self._long_temperature(
+                target, cutoff, snapshot
+            )
 
         day_value, day_age = self._day_lag(building, target, cutoff)
         out["demand_day_lag"] = day_value
@@ -220,6 +240,39 @@ class FeatureBuilder:
     ) -> np.ndarray:
         keys = pd.MultiIndex.from_arrays([snapshot, valid_at])
         return self._forecast_temp.reindex(keys).to_numpy(dtype=float)
+
+    def _long_temperature(
+        self,
+        target: pd.DatetimeIndex,
+        cutoff: pd.DatetimeIndex,
+        snapshot: pd.DatetimeIndex,
+    ) -> np.ndarray:
+        """Mean temperature over the ``long_temp_hours`` hours before each target.
+
+        NaN where fewer than ``min_mean_coverage`` of the hours have a value.
+        """
+        w = self.config.long_temp_hours
+        assert w is not None
+        times = [target - pd.Timedelta(hours=k) for k in range(1, w + 1)]
+        if self.config.long_temp_source == "old_forecast":
+            start = target - pd.Timedelta(hours=w)
+            old_snapshot = self._latest_snapshot(cutoff.where(cutoff <= start, start))
+            columns = [self._forecast_at(old_snapshot, t) for t in times]
+        else:
+            temp = self._demand["temperature_c"]
+            published = self._demand["published_at"]
+            columns = []
+            for t in times:
+                observed = temp.reindex(t).to_numpy(dtype=float)
+                pub = published.reindex(t)
+                known = pub.notna().to_numpy() & (pub.to_numpy() <= cutoff.to_numpy())
+                use = known & ~np.isnan(observed)
+                columns.append(np.where(use, observed, self._forecast_at(snapshot, t)))
+        window = np.column_stack(columns)
+        enough = np.isfinite(window).mean(axis=1) >= self.config.min_mean_coverage
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            return np.where(enough, np.nanmean(window, axis=1), np.nan)
 
     def _exact(
         self, building: str, times: pd.DatetimeIndex, cutoff: pd.DatetimeIndex
