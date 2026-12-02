@@ -162,3 +162,60 @@ def test_live_row_matches_backtest_row(builder: FeatureBuilder) -> None:
 def test_bad_block_config_rejected() -> None:
     with pytest.raises(ValueError):
         BuildingConfig(blocks=(("a", 6), ("b", 12)))
+
+
+def long_row(
+    forecasts: pd.DataFrame, source: str, horizon: int, window: int = 24
+) -> pd.Series:
+    config = FeatureConfig(long_temp_hours=window, long_temp_source=source)
+    return FeatureBuilder(make_demand(), forecasts, config).build(
+        "residence", horizon, pd.DatetimeIndex([ORIGIN])
+    ).iloc[0]
+
+
+def test_long_temperature_observed_then_latest_forecast() -> None:
+    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
+    r = long_row(forecasts, "observed", horizon=6)
+    # 6 h horizon, 24 h window: ORIGIN-18h .. ORIGIN-1h are published by the
+    # cutoff (observed 10 °C); ORIGIN .. ORIGIN+5h come from the forecast.
+    future = [hours(ORIGIN + pd.Timedelta(hours=j)) for j in range(6)]
+    assert r["temp_long_24h"] == pytest.approx((18 * 10.0 + sum(future)) / 24)
+
+
+def test_long_temperature_old_forecast_uses_snapshot_from_window_start() -> None:
+    old = ORIGIN - pd.Timedelta(hours=19)
+    forecasts = make_forecasts([old, ORIGIN - pd.Timedelta(minutes=70)], offset=100)
+    target = ORIGIN + pd.Timedelta(hours=6)
+    window = [hours(target - pd.Timedelta(hours=k)) for k in range(1, 25)]
+    r6 = long_row(forecasts, "old_forecast", horizon=6)
+    assert r6["temp_long_24h"] == pytest.approx(np.mean(window))  # old snapshot, offset 0
+
+    # 24 h horizon: the window starts at the origin, after the cutoff, so the
+    # newest snapshot by the cutoff is used (offset 100).
+    target = ORIGIN + pd.Timedelta(hours=24)
+    window = [hours(target - pd.Timedelta(hours=k)) + 100 for k in range(1, 25)]
+    r24 = long_row(forecasts, "old_forecast", horizon=24)
+    assert r24["temp_long_24h"] == pytest.approx(np.mean(window))
+
+
+def test_long_temperature_is_nan_without_enough_coverage() -> None:
+    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
+    assert np.isnan(long_row(forecasts, "old_forecast", horizon=6)["temp_long_24h"])
+
+
+def test_long_temperature_is_a_model_input() -> None:
+    from energy_prediction.modeling import temperature_columns
+
+    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
+    config = FeatureConfig(long_temp_hours=12)
+    table = FeatureBuilder(make_demand(), forecasts, config).build(
+        "residence", 6, pd.DatetimeIndex([ORIGIN])
+    )
+    assert temperature_columns(table) == ["temp_fc", "temp_fc_mean_2h", "temp_long_12h"]
+
+
+def test_bad_long_temperature_config_rejected() -> None:
+    with pytest.raises(ValueError):
+        FeatureConfig(long_temp_hours=0)
+    with pytest.raises(ValueError):
+        FeatureConfig(long_temp_source="observed_later")
