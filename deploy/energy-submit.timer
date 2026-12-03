@@ -1,0 +1,13 @@
+[Unit]
+Description=Submit a MATH637 forecast bundle every hour at :51
+
+[Timer]
+# :51 is just after the features' cutoff (origin - 10 min) and leaves
+# about 9 minutes before the deadline for retries.
+OnCalendar=*:51
+# A missed round can't be made up, so don't run late after downtime.
+Persistent=false
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

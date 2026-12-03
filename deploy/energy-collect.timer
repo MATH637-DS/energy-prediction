@@ -1,0 +1,10 @@
+[Unit]
+Description=Run MATH637 data collection every 15 minutes
+
+[Timer]
+OnCalendar=*:01,16,31,46
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
