@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -66,8 +67,15 @@ def load_demand(path: Path | str = OBSERVATIONS_FILE) -> pd.DataFrame:
     frame = pd.DataFrame(rows)
     frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True)
     frame["published_at"] = pd.to_datetime(frame["published_at"], utc=True)
-    if frame["timestamp"].duplicated().any():
-        raise ValueError("Duplicate observation timestamps")
+    # Collection can save a reading twice if it stops mid-run. Readings never
+    # change once published, so exact repeats are safe to drop.
+    unique = frame.drop_duplicates()
+    if unique["timestamp"].duplicated().any():
+        raise ValueError("Duplicate observation timestamps with different values")
+    if len(unique) < len(frame):
+        dropped = len(frame) - len(unique)
+        warnings.warn(f"{path}: dropped {dropped} repeated readings", stacklevel=2)
+        frame = unique
     frame[BUILDINGS + ["temperature_c"]] = frame[BUILDINGS + ["temperature_c"]].astype(
         float
     )

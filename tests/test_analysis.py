@@ -5,7 +5,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from energy_prediction.analysis.loaders import BUILDINGS, load_forecasts, to_local
+from energy_prediction.analysis.loaders import (
+    BUILDINGS,
+    load_demand,
+    load_forecasts,
+    to_local,
+)
 from energy_prediction.analysis.seasonality import autocorrelations, ramp_hours, steps
 from energy_prediction.analysis.weather import forecast_error
 
@@ -111,3 +116,33 @@ def test_hourly_temperature_slopes_recover_hour_specific_slopes() -> None:
     blocks = block_slopes(frame, (("am", 0), ("pm", 12)))
     assert blocks.loc[("residence", "am", 0), "slope_kw_per_c"] == pytest.approx(-2.0, abs=0.2)
     assert blocks.loc[("residence", "pm", 12), "slope_kw_per_c"] == pytest.approx(-6.0, abs=0.2)
+
+
+def _observation(timestamp: str, kw: float = 100.0) -> str:
+    return json.dumps(
+        {
+            "timestamp": timestamp,
+            "published_at": timestamp,
+            "quality": "live",
+            "scorable": True,
+            "weather": {"temperature_c": 5.0},
+            "demand_kw": {b: kw for b in BUILDINGS},
+        }
+    )
+
+
+def test_load_demand_drops_identical_repeats(tmp_path: Path) -> None:
+    path = tmp_path / "observations.jsonl"
+    a, b = "2026-11-01T00:00:00Z", "2026-11-01T00:15:00Z"
+    path.write_text("\n".join([_observation(a), _observation(b), _observation(b)]))
+    with pytest.warns(UserWarning, match="dropped 1 repeated"):
+        demand = load_demand(path)
+    assert len(demand) == 2
+
+
+def test_load_demand_rejects_conflicting_repeats(tmp_path: Path) -> None:
+    path = tmp_path / "observations.jsonl"
+    a = "2026-11-01T00:00:00Z"
+    path.write_text("\n".join([_observation(a, 100.0), _observation(a, 200.0)]))
+    with pytest.raises(ValueError, match="different values"):
+        load_demand(path)

@@ -1,0 +1,15 @@
+[Unit]
+Description=MATH637 forecast submission
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=energy
+Group=energy
+WorkingDirectory=/opt/energy/energy-prediction
+Environment=PYTHONUNBUFFERED=1
+# Waits up to 3 min for a running collection to finish (same lock).
+ExecStart=/usr/bin/flock -w 180 /opt/energy/api.lock /opt/energy/.local/bin/uv run --frozen submit-forecast
+# The window closes at :00; stop well before the next round.
+TimeoutStartSec=9min

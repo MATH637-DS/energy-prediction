@@ -6,7 +6,7 @@ uv run python -m energy_prediction.modeling [--splits 5] [--test-days 2] [--out 
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -113,6 +113,15 @@ class PurgedTimeSeriesSplit:
         for train, test in base.split(self._target_time):
             first_cutoff = self._cutoff[test[0]]
             yield train[self._target_time[train] <= first_cutoff], test
+
+
+# Models train-models can fit; each builds a fresh estimator for the features.py table.
+MODELS: dict[str, Callable[[], BaseEstimator]] = {
+    "ridge": ridge_model,
+    "seasonal_naive": SeasonalNaive,
+}
+# The model used for live submissions. Change this (and retrain) to switch.
+ACTIVE_MODEL = "ridge"
 
 
 def default_models() -> dict[str, BaseEstimator]:
