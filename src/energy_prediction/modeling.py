@@ -115,8 +115,7 @@ class PurgedTimeSeriesSplit:
             yield train[self._target_time[train] <= first_cutoff], test
 
 
-# Models that `train-models` can fit and `submit-forecast` can use. Each entry
-# builds a fresh, unfitted estimator that takes the features.py table.
+# Models train-models can fit; each builds a fresh estimator for the features.py table.
 MODELS: dict[str, Callable[[], BaseEstimator]] = {
     "ridge": ridge_model,
     "seasonal_naive": SeasonalNaive,

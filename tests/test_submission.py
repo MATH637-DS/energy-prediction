@@ -10,14 +10,12 @@ import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS, ForecastLoad
 from energy_prediction.collection import demand as collection
-from energy_prediction.features import HORIZONS
+from energy_prediction.features import HORIZONS, FeatureBuilder
 from energy_prediction.submission import submit
 from energy_prediction.training import fit_models
 
-ORIGIN = pd.Timestamp("2026-11-09T12:00:00Z")  # inside make_builder's 14 days
-
-
-# ---- helpers ------------------------------------------------------------------
+ORIGIN = pd.Timestamp("2026-11-09T12:00:00Z")  # inside the synthetic data
+NAME = "2026-11-09T12-00-00Z.json"
 
 
 class FailingModel:
@@ -47,9 +45,6 @@ def good_bundle() -> dict:
             for h in HORIZONS
         ],
     }
-
-
-# ---- predictions and validation ----------------------------------------------
 
 
 def test_predict_one_uses_model() -> None:
@@ -112,14 +107,13 @@ def test_make_bundle_without_models_uses_fallback(make_builder) -> None:
 
 
 def test_file_name_has_no_colons() -> None:
-    assert submit.file_name(ORIGIN) == "2026-11-09T12-00-00Z.json"
-
-
-# ---- posting ----------------------------------------------------------------
+    assert submit.file_name(ORIGIN) == NAME
 
 
 def client_for(handler) -> httpx.Client:
-    return httpx.Client(base_url="https://api.test", transport=httpx.MockTransport(handler))
+    return httpx.Client(
+        base_url="https://api.test", transport=httpx.MockTransport(handler)
+    )
 
 
 FAR = datetime.now(UTC) + timedelta(minutes=10)
@@ -182,9 +176,6 @@ def test_post_stops_near_deadline() -> None:
     assert "deadline too close" in errors[-1]
 
 
-# ---- whole run against a fake API ----------------------------------------------
-
-
 class FakeAPI:
     def __init__(self, submission_open: bool = True) -> None:
         self.submission_open = submission_open
@@ -197,7 +188,9 @@ class FakeAPI:
                 json={
                     "forecast_round": {
                         "origin_time": "2026-11-09T12:00:00.000Z",
-                        "deadline": (datetime.now(UTC) + timedelta(minutes=9)).isoformat(),
+                        "deadline": (
+                            datetime.now(UTC) + timedelta(minutes=9)
+                        ).isoformat(),
                         "submission_open": self.submission_open,
                     }
                 },
@@ -209,10 +202,10 @@ class FakeAPI:
 
 
 @pytest.fixture
-def env(tmp_path, monkeypatch, make_builder, synthetic_data):
+def env(tmp_path, monkeypatch, synthetic_data):
     """Point every file at tmp_path and the data/model loaders at synthetic data."""
     demand, forecasts = synthetic_data
-    models, _ = fit_models(make_builder())
+    models, _ = fit_models(FeatureBuilder(demand, forecasts))
     monkeypatch.setattr(submit, "SUBMISSIONS_DIR", tmp_path / "submissions")
     monkeypatch.setattr(submit, "DRY_RUN_DIR", tmp_path / "submissions" / "dry_run")
     monkeypatch.setattr(submit, "RECEIPTS_DIR", tmp_path / "receipts")
@@ -235,10 +228,8 @@ def run_with(api: FakeAPI, **kwargs) -> int:
 def test_run_submits_and_saves_receipt(env) -> None:
     api = FakeAPI()
     assert run_with(api) == 0
-    name = "2026-11-09T12-00-00Z.json"
-    saved = (env / "submissions" / name).read_bytes()
-    assert api.posts == [saved]
-    assert json.loads((env / "receipts" / name).read_text())["submission_id"] == "s1"
+    assert api.posts == [(env / "submissions" / NAME).read_bytes()]
+    assert json.loads((env / "receipts" / NAME).read_text())["submission_id"] == "s1"
     assert log_lines(env)[-1]["outcome"] == "accepted"
 
 
@@ -251,7 +242,7 @@ def test_run_skips_when_window_closed(env) -> None:
 
 def test_run_skips_when_receipt_exists(env) -> None:
     (env / "receipts").mkdir()
-    (env / "receipts" / "2026-11-09T12-00-00Z.json").write_text("{}")
+    (env / "receipts" / NAME).write_text("{}")
     api = FakeAPI()
     assert run_with(api) == 0
     assert api.posts == []
@@ -259,8 +250,8 @@ def test_run_skips_when_receipt_exists(env) -> None:
 
 def test_run_resends_saved_bundle_unchanged(env) -> None:
     (env / "submissions").mkdir()
-    saved = b'{"origin_time": "2026-11-09T12:00:00Z", "model_version": "old", "predictions": []}'
-    (env / "submissions" / "2026-11-09T12-00-00Z.json").write_bytes(saved)
+    saved = b'{"model_version": "made by an earlier attempt"}'
+    (env / "submissions" / NAME).write_bytes(saved)
     api = FakeAPI()
     assert run_with(api) == 0
     assert api.posts == [saved]
@@ -270,5 +261,5 @@ def test_dry_run_never_posts_and_is_not_reused(env) -> None:
     api = FakeAPI(submission_open=False)
     assert run_with(api, dry_run=True) == 0
     assert api.posts == []
-    assert (env / "submissions" / "dry_run" / "2026-11-09T12-00-00Z.json").exists()
-    assert not (env / "submissions" / "2026-11-09T12-00-00Z.json").exists()
+    assert (env / "submissions" / "dry_run" / NAME).exists()
+    assert not (env / "submissions" / NAME).exists()

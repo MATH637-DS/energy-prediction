@@ -2,19 +2,14 @@
 
 uv run train-models [--model ridge]
 
-Fits one model per building and horizon on every usable row from
-``features.py`` (see ``modeling.training_rows``) and saves them to
-``artifacts/models/<version>/``. ``artifacts/models/current.json`` points at the
-newest version; ``submit-forecast`` loads whatever it points at.
-
-Run it by hand after changing the model, or about once a week.
+Saves one model per building and horizon to artifacts/models/<version>/ and
+points artifacts/models/current.json at it; submit-forecast uses that version.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -29,9 +24,6 @@ from energy_prediction.features import HORIZONS, FeatureBuilder
 from energy_prediction.modeling import ACTIVE_MODEL, MODELS, TARGET, training_rows
 
 MODELS_DIR = ARTIFACTS_DIR / "models"
-CURRENT_FILE = "current.json"
-MODEL_FILE = "models.joblib"
-METADATA_FILE = "metadata.json"
 MIN_TRAINING_ROWS = 48
 
 Key = tuple[str, int]  # (building, horizon_hours)
@@ -42,13 +34,13 @@ def fit_models(
 ) -> tuple[dict[Key, BaseEstimator], list[dict[str, Any]]]:
     """Fit ``MODELS[model_name]`` for every building and horizon.
 
-    Returns the fitted models and one summary record per model.
+    Returns the fitted models and a summary record for each.
     """
     if model_name not in MODELS:
         raise ValueError(f"unknown model {model_name!r}; choose from {sorted(MODELS)}")
     origins = builder.origins()
-    models: dict[Key, BaseEstimator] = {}
-    summary: list[dict[str, Any]] = []
+    models = {}
+    summary = []
     for building in BUILDINGS:
         for horizon in HORIZONS:
             rows = training_rows(builder.build(building, horizon, origins))
@@ -64,16 +56,15 @@ def fit_models(
                     "building": building,
                     "horizon_hours": horizon,
                     "rows": len(rows),
-                    "first_origin": rows["origin"].min().isoformat(),
                     "last_origin": rows["origin"].max().isoformat(),
-                    "alpha": _ridge_alpha(model),
+                    "alpha": ridge_alpha(model),
                 }
             )
     return models, summary
 
 
-def _ridge_alpha(model: BaseEstimator) -> float | None:
-    """The penalty RidgeCV picked, if the model ends in one."""
+def ridge_alpha(model: BaseEstimator) -> float | None:
+    """The penalty RidgeCV chose, for models that end in one."""
     last = model.steps[-1][1] if hasattr(model, "steps") else model
     alpha = getattr(last, "alpha_", None)
     return None if alpha is None else float(alpha)
@@ -81,44 +72,32 @@ def _ridge_alpha(model: BaseEstimator) -> float | None:
 
 def save_models(
     models: dict[Key, BaseEstimator],
-    summary: list[dict[str, Any]],
-    model_name: str,
-    trained_at: datetime,
-    data_through: pd.Timestamp,
+    metadata: dict[str, Any],
     models_dir: Path = MODELS_DIR,
-) -> str:
-    """Save a version folder and point ``current.json`` at it. Returns the version."""
-    version = f"{model_name}-{trained_at:%Y%m%d-%H%M}"
-    folder = models_dir / version
+) -> None:
+    """Save ``models`` under ``metadata["version"]`` and make it the current one."""
+    folder = models_dir / metadata["version"]
     folder.mkdir(parents=True, exist_ok=False)
-    joblib.dump(models, folder / MODEL_FILE)
-    metadata = {
-        "version": version,
-        "model": model_name,
-        "trained_at": trained_at.isoformat(),
-        "data_through": data_through.isoformat(),
-        "models": summary,
-    }
-    (folder / METADATA_FILE).write_text(json.dumps(metadata, indent=2))
+    joblib.dump(models, folder / "models.joblib")
+    (folder / "metadata.json").write_text(json.dumps(metadata, indent=2))
 
-    # Write the pointer atomically so a submission never reads half a file.
-    tmp = models_dir / f".{CURRENT_FILE}.tmp"
-    tmp.write_text(json.dumps({"version": version}, indent=2))
-    os.replace(tmp, models_dir / CURRENT_FILE)
-    return version
+    # Replace the pointer in one step so a submission never reads half a file.
+    tmp = models_dir / "current.json.tmp"
+    tmp.write_text(json.dumps({"version": metadata["version"]}))
+    tmp.replace(models_dir / "current.json")
 
 
 def load_current(
     models_dir: Path = MODELS_DIR,
 ) -> tuple[str, dict[Key, BaseEstimator], dict[str, Any]]:
-    """Load the models ``current.json`` points at: (version, models, metadata)."""
-    pointer = models_dir / CURRENT_FILE
+    """The version current.json points at: (version, models, metadata)."""
+    pointer = models_dir / "current.json"
     if not pointer.exists():
         raise FileNotFoundError(f"{pointer} not found; run `train-models` first")
     version = json.loads(pointer.read_text())["version"]
     folder = models_dir / version
-    models = joblib.load(folder / MODEL_FILE)
-    metadata = json.loads((folder / METADATA_FILE).read_text())
+    models = joblib.load(folder / "models.joblib")
+    metadata = json.loads((folder / "metadata.json").read_text())
     return version, models, metadata
 
 
@@ -128,26 +107,25 @@ def main() -> None:
     args = parser.parse_args()
 
     demand = load_demand()
-    loaded = load_forecasts()
-    if loaded.skipped:
-        print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    builder = FeatureBuilder(demand, loaded.table)
-
+    forecasts = load_forecasts()
+    if forecasts.skipped:
+        print(f"WARNING: skipped {len(forecasts.skipped)} malformed forecast entries")
+    builder = FeatureBuilder(demand, forecasts.table)
     models, summary = fit_models(builder, args.model)
-    version = save_models(
-        models,
-        summary,
-        args.model,
-        trained_at=datetime.now(UTC),
-        data_through=demand.index.max(),
-    )
 
-    table = pd.DataFrame(summary)[
-        ["building", "horizon_hours", "rows", "last_origin", "alpha"]
-    ]
-    print(table.to_string(index=False))
-    print(f"\nSaved {len(models)} models as {version}")
-    print(f"Data through {demand.index.max().isoformat()}")
+    trained_at = datetime.now(UTC)
+    metadata = {
+        "version": f"{args.model}-{trained_at:%Y%m%d-%H%M}",
+        "model": args.model,
+        "trained_at": trained_at.isoformat(),
+        "data_through": demand.index.max().isoformat(),
+        "models": summary,
+    }
+    save_models(models, metadata)
+
+    print(pd.DataFrame(summary).to_string(index=False))
+    print(f"\nSaved {len(models)} models as {metadata['version']}")
+    print(f"Data through {metadata['data_through']}")
 
 
 if __name__ == "__main__":

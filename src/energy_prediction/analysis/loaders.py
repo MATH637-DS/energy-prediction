@@ -67,18 +67,15 @@ def load_demand(path: Path | str = OBSERVATIONS_FILE) -> pd.DataFrame:
     frame = pd.DataFrame(rows)
     frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True)
     frame["published_at"] = pd.to_datetime(frame["published_at"], utc=True)
-    # Collection can append a page twice if it stops between writing rows and
-    # saving its cursor. Published readings never change, so identical repeats
-    # are dropped; repeats that disagree are still an error.
-    repeated = frame["timestamp"].duplicated(keep=False)
-    if repeated.any():
-        if frame[repeated].duplicated(keep=False).sum() != repeated.sum():
-            raise ValueError("Duplicate observation timestamps with different values")
-        warnings.warn(
-            f"{path}: dropped {frame['timestamp'].duplicated().sum()} repeated readings",
-            stacklevel=2,
-        )
-        frame = frame.drop_duplicates("timestamp", keep="first")
+    # Collection can save a reading twice if it stops mid-run. Readings never
+    # change once published, so exact repeats are safe to drop.
+    unique = frame.drop_duplicates()
+    if unique["timestamp"].duplicated().any():
+        raise ValueError("Duplicate observation timestamps with different values")
+    if len(unique) < len(frame):
+        dropped = len(frame) - len(unique)
+        warnings.warn(f"{path}: dropped {dropped} repeated readings", stacklevel=2)
+        frame = unique
     frame[BUILDINGS + ["temperature_c"]] = frame[BUILDINGS + ["temperature_c"]].astype(
         float
     )
