@@ -1,6 +1,6 @@
 """Models and time-series cross-validation on the feature table from ``features.py``.
 
-uv run python -m energy_prediction.modeling [--splits 5] [--test-days 2] [--out FILE]
+uv run python -m energy_prediction.ridge.modeling [--splits 5] [--test-days 2] [--out FILE]
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
-from energy_prediction.features import HORIZONS, FeatureBuilder
+from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
 
 LAG_COLUMNS: list[str] = ["demand_day_lag", "demand_week_lag", "demand_mean_24h"]
 TARGET = "target_kw"
@@ -27,7 +27,7 @@ TARGET = "target_kw"
 def temperature_columns(table: pd.DataFrame) -> list[str]:
     """``temp_fc`` plus the window-mean columns, whatever their window lengths."""
     windows = [
-        c for c in table.columns if c.startswith(("temp_fc_mean_", "temp_long_"))
+        c for c in table.columns if c.startswith("temp_fc_mean_")
     ]
     return ["temp_fc", *windows]
 
@@ -155,17 +155,19 @@ def backtest(
 
 
 def backtest_all(
-    builder: FeatureBuilder,
+    demand: pd.DataFrame,
+    forecasts: pd.DataFrame,
     buildings: list[str] = BUILDINGS,
     horizons: tuple[int, ...] = HORIZONS,
     **kwargs: object,
 ) -> pd.DataFrame:
     """``backtest`` for every building and horizon, stacked."""
-    origins = builder.origins()
+    origins = forecast_origins(demand)
     frames = []
     for b in buildings:
         for h in horizons:
-            result = backtest(builder.build(b, h, origins), **kwargs)
+            table = build_features(demand, forecasts, b, h, origins)
+            result = backtest(table, **kwargs)
             frames.append(result.assign(building=b, horizon=h))
     return pd.concat(frames, ignore_index=True)
 
@@ -190,8 +192,7 @@ def main() -> None:
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    builder = FeatureBuilder(load_demand(), loaded.table)
-    results = backtest_all(builder, n_splits=args.splits, test_days=args.test_days)
+    results = backtest_all(load_demand(), loaded.table, n_splits=args.splits, test_days=args.test_days)
     pd.set_option("display.width", 160)
     print(summarize(results).to_string())
     if args.out:
