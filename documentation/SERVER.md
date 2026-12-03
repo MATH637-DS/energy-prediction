@@ -4,10 +4,14 @@
 
 - **What:** DigitalOcean Droplet (Ubuntu 24.04, 1 GB RAM, $6/month)
 - **IP:** in the team chat (kept out of this public repo)
-- **Job:** runs `collect-demand` every 15 minutes (:01, :16, :31, :46 UTC), even when nobody is logged in and after reboots
+- **Jobs:** `collect-demand` every 15 minutes (:01, :16, :31, :46 UTC) and `submit-forecast` every hour at :51, even when nobody is logged in and after reboots
+- **Model:** the active model in `modeling.py` (`ACTIVE_MODEL`), trained by hand with `train-models`
 - **Code:** `/opt/energy/energy-prediction`, run as the `energy` user
 - **API key:** `/opt/energy/energy-prediction/.env`
 - **Data:** `data/observations.jsonl`, `data/weather_forecasts.jsonl`, `data/collection_state.json`
+- **Submissions:** `data/submissions/` (sent bundles), `data/receipts/` (API receipts), `data/submission_log.jsonl`
+- **Trained models:** `artifacts/models/` (`current.json` points at the one in use)
+- **Timer files:** reference copies in `deploy/`
 
 ---
 
@@ -50,6 +54,28 @@ cat data/collection_state.json             # cursor and last forecast hour
 wc -l data/observations.jsonl              # number of readings (should equal the cursor)
 ```
 
+### Did the last submission go through?
+```bash
+systemctl list-timers energy-submit.timer --no-pager
+journalctl -u energy-submit.service -n 20 --no-pager
+tail -n 3 /opt/energy/energy-prediction/data/submission_log.jsonl
+ls /opt/energy/energy-prediction/data/receipts | tail -n 3
+```
+Each log line has an `outcome`: `accepted`, `skipped` (window closed or already submitted), `failed`, or `error`. `sources` shows any prediction that used the fallback (last week's value) instead of the model.
+
+### Preview a bundle without sending it
+```bash
+sudo -u energy bash -c 'cd /opt/energy/energy-prediction && ~/.local/bin/uv run --frozen submit-forecast --dry-run'
+```
+Safe any time. Saved to `data/submissions/dry_run/` and never sent or reused.
+
+### Retrain the model
+After changing the model, or about once a week:
+```bash
+sudo -u energy bash -c 'cd /opt/energy/energy-prediction && ~/.local/bin/uv run --frozen train-models'
+```
+The next submission uses the new version automatically. To switch models, change `ACTIVE_MODEL` in `src/energy_prediction/modeling.py` on GitHub, update the server, then retrain.
+
 ### Copy data to your laptop
 Run **on your laptop**:
 ```bash
@@ -57,10 +83,10 @@ scp root@<SERVER_IP>:/opt/energy/energy-prediction/data/observations.jsonl .
 scp root@<SERVER_IP>:/opt/energy/energy-prediction/data/weather_forecasts.jsonl .
 ```
 
-### Pause / resume collection
+### Pause / resume
 ```bash
-systemctl stop energy-collect.timer     # pause
-systemctl start energy-collect.timer    # resume
+systemctl stop energy-collect.timer energy-submit.timer     # pause both
+systemctl start energy-collect.timer energy-submit.timer    # resume both
 ```
 
 ### Server health
@@ -71,11 +97,11 @@ uptime       # how long since last reboot
 ```
 
 ### Update the code from GitHub
-Saves the server's data, pulls, then puts the data back:
+Saves the server's data, pulls, then puts the data back. Avoid running it between :45 and :00, when a submission may be in progress:
 ```bash
-systemctl stop energy-collect.timer
+systemctl stop energy-collect.timer energy-submit.timer
 sudo -u energy bash -c 'set -e; cd /opt/energy/energy-prediction; B=/opt/energy/data-backup-$(date +%Y%m%d-%H%M); cp -a data "$B"; git checkout -- data; git pull; cp -a "$B"/. data/; ~/.local/bin/uv sync --frozen; echo "UPDATE OK"'
-systemctl start energy-collect.timer
+systemctl start energy-collect.timer energy-submit.timer
 ```
 
 ---
@@ -110,14 +136,15 @@ To remove someone, run `nano /root/.ssh/authorized_keys`, delete their line, the
 
 - **Don't run a plain `git pull`.** Use the update command above, or the server's newer data can be lost.
 - **Don't run collection from laptops.** Everything shares the team's API limit (30/min, 5,000/day). Copy data from the server instead.
+- **Don't submit from laptops.** Only the server submits. The first accepted bundle for a round is locked, so a laptop submission would block the server's for that hour.
+- **Don't run `submit-forecast` without `--dry-run` by hand** unless you mean to send a real forecast for the current round.
 - **Don't run `do-release-upgrade`**, even though the login message suggests it.
 
 ---
 
 ## Still to do
 
-- [ ] **Submission script:** `src/energy_prediction/submission/` is empty. Once it exists, add a second timer at :50 that uses the same `flock /opt/energy/api.lock`.
 - [ ] **Dashboard:** GitHub Pages still builds from the repo's data, not the server's, so it doesn't show new readings.
 - [ ] **Monitoring:** nothing alerts anyone if collection stops.
 - [ ] **Backups:** the latest data exists only on the server.
-- [ ] **Duplicates:** remove duplicate readings by `timestamp` when loading data (the script can repeat a reading if it crashes mid-run).
+- [ ] **Data to GitHub:** server data (including receipts) isn't in the repo yet.

@@ -86,132 +86,37 @@ the repository settings, set **Pages → Build and deployment → Source** to
 changes the website, trained artifacts, observations, or dashboard generator;
 it can also be started manually from the Actions tab.
 
-The dashboard reads its public, static data bundle from
-[`docs/data/forecasts.json`](docs/data/forecasts.json). Timestamps must be ISO
-8601, and all demand and accuracy values are in kilowatts. `actual_kw` may be
-`null` until target readings arrive. Keep API keys out of this file; it is
-published publicly with the site.
+The Pages workflow refreshes its public, static data bundle from the API every
+hour and when manually dispatched. It retrieves your recent accepted
+submissions, actual demand readings, current status, and scoreboard metrics,
+then publishes them in [`docs/data/forecasts.json`](docs/data/forecasts.json).
+Because GitHub Pages is public, the team's accepted predictions and matched
+actuals included in the bundle will be public too. API keys are used only by
+the workflow and are never included in the published site.
 
-```json
-{
-  "updated_at": "2026-11-20T11:55:00Z",
-  "historical_demand": [
-    {
-      "timestamp": "2026-11-20T17:45:00Z",
-      "building_id": "classroom",
-      "demand_kw": 180.1
-    }
-  ],
-  "models": [
-    {
-      "id": "linear_regression_6h",
-      "name": "Linear regression · 6-hour",
-      "horizon_hours": 6,
-      "lookback_hours": 24,
-      "generated_at": "2026-11-20T18:39:00Z",
-      "origin_time": "2026-11-20T17:00:00Z",
-      "input_latest_observation": "2026-11-20T16:45:00Z",
-      "imputed_history_points": 1,
-      "training_evaluation": {
-        "test_mae_kw": 19.15,
-        "test_rmse_kw": 24.87,
-        "test_r2": 0.464,
-        "per_building": [
-          {
-            "building_id": "classroom",
-            "mae_kw": 26.52,
-            "rmse_kw": 33.4,
-            "r2": 0.744
-          }
-        ]
-      },
-      "forecasts": [
-        {
-          "target_time": "2026-11-20T23:00:00Z",
-          "building_id": "classroom",
-          "horizon_hours": 6,
-          "prediction_kw": 182.3
-        }
-      ]
-    }
-  ],
-  "accepted_forecasts": [
-    {
-      "target_time": "2026-11-20T18:00:00Z",
-      "origin_time": "2026-11-20T12:00:00Z",
-      "building_id": "classroom",
-      "horizon_hours": 6,
-      "model_version": "linear-regression-v1",
-      "accepted_at": "2026-11-20T11:50:00Z",
-      "prediction_kw": 181.2,
-      "actual_kw": null
-    }
-  ],
-  "performance": {
-    "evaluation_period": {
-      "start": "2026-11-13T00:00:00Z",
-      "end": "2026-11-20T00:00:00Z"
-    },
-    "overall": {
-      "mae_kw": 8.4,
-      "rmse_kw": 11.2,
-      "scored_predictions": 56,
-      "submitted_predictions": 60,
-      "eligible_predictions": 65
-    },
-    "metrics": [
-      {
-        "building_id": "classroom",
-        "horizon_hours": 6,
-        "mae_kw": 7.1,
-        "rmse_kw": 9.3,
-        "scored_predictions": 12
-      }
-    ]
-  },
-  "system_status": {
-    "latest_collected_reading": {
-      "timestamp": "2026-11-20T11:45:00Z",
-      "demand_kw": {
-        "classroom": 180.1,
-        "residence": 132.4,
-        "laboratory": 267.3,
-        "recreation": 176.8,
-        "library": 164.5
-      }
-    },
-    "latest_accepted_submission": {
-      "accepted_at": "2026-11-20T11:50:00Z",
-      "model_version": "linear-regression-v1"
-    },
-    "next_submission_deadline": "2026-11-20T12:00:00Z",
-    "errors": []
-  }
-}
-```
+Before the first run, add the team key in **Settings → Secrets and variables →
+Actions → New repository secret** with the name `API_KEY`. If needed, set
+`API_BASE_URL` as a repository variable to override the default API URL, and
+`API_TEAM_ID` as a repository variable if the workflow cannot match the team
+listed in the API status response to its scoreboard entry. Do not put the API
+key in a repository variable, a data file, or browser code.
 
-The Pages workflow regenerates the bundle from
-[`data/observations.jsonl`](data/observations.jsonl) and the four trained
-artifacts in [`artifacts/baseline/`](artifacts/baseline/) whenever those inputs
-or dashboard code change. To generate it locally, run:
+Each refresh makes up to four authenticated read requests. This uses the
+team's shared API quota; the hourly schedule is about 96 requests per day.
+To generate the bundle locally, set `API_KEY` in your environment and run:
 
 ```bash
-uv run --frozen python -m energy_prediction.dashboard
+API_KEY=... uv run --frozen python -m energy_prediction.dashboard
 ```
 
-The dashboard shows historical demand, model forecasts, API-accepted forecasts
-and their actuals, recent accuracy and submission coverage, and system status.
-Building and historical-range controls filter the views, while the forecast
-control covers 1 hour to 1 week. The current trained models produce 6-hour and
-24-hour forecasts only; the line connects those available predictions and does
-not imply predictions at the hours between them. The inference script may
-interpolate one missing 15-minute input reading.
-
-The page reloads the static bundle every five minutes, but it does not collect
-new API data while open. A new deployment is needed for updated observations
-and predictions. API-accepted submissions, their matched actuals, and recent
-scoreboard metrics remain empty until those API results are saved and added to
-the bundle; generated model forecasts are never labeled as API-accepted.
+The dashboard's forecast chart and accepted-submissions table use predictions
+returned by the authenticated `/v1/submissions` endpoint. Actuals are matched
+by building and target time from scorable observations. The accuracy and
+coverage section uses the API scoreboard's rolling seven-day results. A line
+connects available 6-hour and 24-hour predictions; it does not imply
+predictions at the hours between them. The page reloads the deployed data
+bundle every five minutes; newly fetched API data appears after the next
+workflow deployment.
 
 ## Repository Structutre
   1. **/artifacts:** for saved models once we start training

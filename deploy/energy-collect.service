@@ -1,0 +1,13 @@
+[Unit]
+Description=MATH637 energy data collection
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=energy
+Group=energy
+WorkingDirectory=/opt/energy/energy-prediction
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/flock -w 600 /opt/energy/api.lock /opt/energy/.local/bin/uv run --frozen collect-demand
+TimeoutStartSec=20min

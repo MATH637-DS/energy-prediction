@@ -5,14 +5,16 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "artifacts/baseline/**"
       - "data/observations.jsonl"
       - "src/energy_prediction/dashboard.py"
-      - "src/models/baseline/**"
-      - "src/training/**"
+      - "src/energy_prediction/modeling.py"
+      - "src/energy_prediction/submission/**"
+      - "tests/test_dashboard.py"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +39,11 @@ jobs:
         uses: astral-sh/setup-uv@v6
       - name: Install project dependencies
         run: uv sync --frozen
-      - name: Generate dashboard data from trained models
+      - name: Generate dashboard data from API results
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          API_TEAM_ID: ${{ vars.API_TEAM_ID }}
         run: uv run --frozen --no-sync python -m energy_prediction.dashboard
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

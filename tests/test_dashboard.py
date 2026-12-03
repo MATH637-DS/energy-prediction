@@ -1,0 +1,186 @@
+"""Dashboard data export tests using a fake API."""
+
+import json
+
+import httpx
+import pytest
+
+from energy_prediction.dashboard import export_dashboard
+
+
+def api_response(request: httpx.Request) -> httpx.Response:
+    if request.url.path == "/v1/status":
+        return httpx.Response(
+            200,
+            json={
+                "server_time": "2026-12-03T16:20:00Z",
+                "team": {"team_id": "team-1"},
+                "latest_reading": {
+                    "cursor": 2,
+                    "timestamp": "2026-12-03T16:00:00Z",
+                },
+                "forecast_round": {"deadline": "2026-12-03T17:00:00Z"},
+            },
+        )
+    if request.url.path == "/v1/observations":
+        assert request.url.params["after"] == "0"
+        assert request.url.params["limit"] == "96"
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "cursor": 1,
+                        "timestamp": "2026-12-03T15:45:00Z",
+                        "quality": "live",
+                        "scorable": True,
+                        "demand_kw": {
+                            "classroom": 140.0,
+                            "residence": 130.0,
+                            "laboratory": 250.0,
+                            "recreation": 160.0,
+                            "library": 150.0,
+                        },
+                    },
+                    {
+                        "cursor": 2,
+                        "timestamp": "2026-12-03T16:00:00Z",
+                        "quality": "live",
+                        "scorable": True,
+                        "demand_kw": {
+                            "classroom": 145.0,
+                            "residence": 131.0,
+                            "laboratory": 251.0,
+                            "recreation": 161.0,
+                            "library": 151.0,
+                        },
+                    },
+                ]
+            },
+        )
+    if request.url.path == "/v1/submissions":
+        return httpx.Response(
+            200,
+            json={
+                "submissions": [
+                    {
+                        "origin_time": "2026-12-03T10:00:00Z",
+                        "submitted_at": "2026-12-03T09:50:00Z",
+                        "model_version": "ridge-test",
+                        "predictions": [
+                            {
+                                "building_id": "classroom",
+                                "horizon_hours": 6,
+                                "demand_kw": 142.5,
+                            },
+                            {
+                                "building_id": "classroom",
+                                "horizon_hours": 24,
+                                "demand_kw": 150.0,
+                            },
+                        ],
+                    }
+                ]
+            },
+        )
+    if request.url.path == "/v1/scoreboard":
+        return httpx.Response(
+            200,
+            json={
+                "origin_from": "2026-11-26T00:00:00Z",
+                "origin_to_exclusive": "2026-12-03T00:00:00Z",
+                "teams": [
+                    {
+                        "team_id": "team-1",
+                        "mae_kw": 3.2,
+                        "rmse_kw": 4.1,
+                        "expected_predictions": 20,
+                        "submitted_predictions": 18,
+                        "by_horizon": {
+                            "6": {
+                                "mae_kw": 2.8,
+                                "rmse_kw": 3.7,
+                                "expected_predictions": 10,
+                                "submitted_predictions": 9,
+                            }
+                        },
+                        "by_building": {
+                            "classroom": {
+                                "mae_kw": 3.2,
+                                "rmse_kw": 4.1,
+                                "expected_predictions": 5,
+                                "submitted_predictions": 4,
+                            }
+                        },
+                    }
+                ],
+            },
+        )
+    return httpx.Response(404)
+
+
+def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
+    tmp_path,
+) -> None:
+    observations_file = tmp_path / "observations.jsonl"
+    observations_file.write_text(
+        json.dumps(
+            {
+                "timestamp": "2026-12-03T15:45:00Z",
+                "demand_kw": {"classroom": 140.0},
+                "quality": "live",
+                "scorable": True,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    transport = httpx.MockTransport(api_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        dashboard = export_dashboard(client, observations_file)
+
+    assert dashboard["updated_at"] == "2026-12-03T16:20:00Z"
+    assert len(dashboard["historical_demand"]) == 10
+    assert dashboard["system_status"]["latest_collected_reading"]["demand_kw"][
+        "classroom"
+    ] == 145.0
+    assert dashboard["system_status"]["errors"] is None
+
+    assert dashboard["models"][0]["id"] == "ridge-test"
+    assert len(dashboard["models"][0]["forecasts"]) == 2
+    accepted = dashboard["accepted_forecasts"]
+    assert accepted[0]["target_time"] == "2026-12-03T16:00:00Z"
+    assert accepted[0]["prediction_kw"] == 142.5
+    assert accepted[0]["actual_kw"] == 145.0
+    assert accepted[1]["actual_kw"] is None
+
+    performance = dashboard["performance"]
+    assert performance["overall"]["mae_kw"] == 3.2
+    assert performance["overall"]["eligible_predictions"] == 20
+    assert performance["overall"]["scored_predictions"] == 18
+    assert performance["metrics"][0]["building_id"] == "all"
+    assert performance["metrics"][1]["building_id"] == "classroom"
+
+
+def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:
+    observations_file = tmp_path / "observations.jsonl"
+    observations_file.write_text("", encoding="utf-8")
+
+    def wrong_team_response(request: httpx.Request) -> httpx.Response:
+        response = api_response(request)
+        if request.url.path == "/v1/scoreboard":
+            return httpx.Response(
+                200,
+                json={
+                    "teams": [
+                        {"team_id": "another-team"},
+                        {"team_id": "instructor-team"},
+                    ]
+                },
+            )
+        return response
+
+    transport = httpx.MockTransport(wrong_team_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        with pytest.raises(ValueError, match="Could not identify"):
+            export_dashboard(client, observations_file)

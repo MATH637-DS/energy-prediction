@@ -241,7 +241,7 @@ function getHistoryRows() {
 
   if (elements.historyRange.value === "all" || rows.length === 0) return rows;
   const hours = Number(elements.historyRange.value);
-  const cutoff = Date.now() - hours * 60 * 60 * 1000;
+  const cutoff = Date.parse(rows[rows.length - 1].timestamp) - hours * 60 * 60 * 1000;
   return rows.filter((row) => Date.parse(row.timestamp) >= cutoff);
 }
 
@@ -265,13 +265,13 @@ function getForecastRows() {
     );
 
   if (rows.length === 0) return rows;
-  const origin = Date.now();
-  const horizonEnd =
-    origin + Number(elements.forecastHorizon.value) * 60 * 60 * 1000;
-  return rows.filter((row) => {
-    const target = Date.parse(row.target_time);
-    return target >= origin && target <= horizonEnd;
-  });
+  // Both snapshot formats provide the lead time, even without an origin field.
+  const originOf = (row) =>
+    Date.parse(row.target_time) - row.horizon_hours * 60 * 60 * 1000;
+  const latestOrigin = rows.reduce((latest, row) => Math.max(latest, originOf(row)), -Infinity);
+  return rows.filter((row) =>
+    originOf(row) === latestOrigin && row.horizon_hours <= Number(elements.forecastHorizon.value)
+  );
 }
 
 function renderSystemStatus() {
@@ -315,16 +315,27 @@ function renderSystemStatus() {
   }
 
   const errors = status.errors;
-  elements.errorCount.textContent = String(errors.length);
-  elements.errorSummary.textContent =
-    errors.length === 0
+  const hasErrorReport = Array.isArray(errors);
+  const reportedErrors = hasErrorReport ? errors : [];
+  elements.errorCount.textContent = hasErrorReport
+    ? String(reportedErrors.length)
+    : "—";
+  elements.errorSummary.textContent = hasErrorReport
+    ? reportedErrors.length === 0
       ? "No recent collection or submission errors"
-      : `${errors.length} recent error${errors.length === 1 ? "" : "s"}`;
-  elements.statusDot.classList.toggle("has-errors", errors.length > 0);
-  elements.systemHealth.classList.toggle("has-errors", errors.length > 0);
-  elements.errorsCard.hidden = errors.length === 0;
+      : `${reportedErrors.length} recent error${reportedErrors.length === 1 ? "" : "s"}`
+    : "Not reported by the API";
+  elements.statusDot.classList.toggle(
+    "has-errors",
+    reportedErrors.length > 0,
+  );
+  elements.systemHealth.classList.toggle(
+    "has-errors",
+    reportedErrors.length > 0,
+  );
+  elements.errorsCard.hidden = reportedErrors.length === 0;
   elements.errorsList.replaceChildren();
-  for (const error of errors.slice(0, 5)) {
+  for (const error of reportedErrors.slice(0, 5)) {
     const item = document.createElement("li");
     const heading = document.createElement("strong");
     heading.textContent = `${error.source || "System"} · ${
@@ -422,8 +433,12 @@ function renderPerformance() {
   elements.performanceRows.replaceChildren();
   for (const metric of metrics) {
     addTableRow(elements.performanceRows, [
-      buildings[metric.building_id] || metric.building_id,
-      `${metric.horizon_hours} hours`,
+      metric.building_id === "all"
+        ? "All buildings"
+        : buildings[metric.building_id] || metric.building_id,
+      Number.isFinite(metric.horizon_hours)
+        ? `${metric.horizon_hours} hours`
+        : "Both horizons",
       Number.isFinite(metric.mae_kw) ? metric.mae_kw.toFixed(2) : "—",
       Number.isFinite(metric.rmse_kw) ? metric.rmse_kw.toFixed(2) : "—",
       Number.isInteger(metric.scored_predictions)
@@ -431,6 +446,23 @@ function renderPerformance() {
         : "—",
     ]);
   }
+}
+
+function renderTestAccuracy() {
+  const body = document.querySelector("#test-accuracy-rows");
+  body.replaceChildren();
+  for (const model of dashboardData.models) {
+    if (getModelFamily(model) !== elements.model.value) continue;
+    const metric = model.training_evaluation?.per_building?.find(
+      (entry) => entry.building_id === elements.building.value,
+    );
+    if (metric) {
+      addTableRow(body, [
+        model.name, formatDemand(metric.mae_kw), formatDemand(metric.rmse_kw),
+      ]);
+    }
+  }
+  document.querySelector("#test-accuracy").hidden = body.children.length === 0;
 }
 
 function render() {
@@ -454,6 +486,7 @@ function render() {
   );
   renderAcceptedForecasts();
   renderPerformance();
+  renderTestAccuracy();
   elements.forecastHorizonValue.textContent = `${elements.forecastHorizon.value} ${
     elements.forecastHorizon.value === "1" ? "hour" : "hours"
   }`;
@@ -469,7 +502,8 @@ function validateData(data) {
     !Array.isArray(data.models) ||
     !Array.isArray(data.accepted_forecasts) ||
     !data.system_status ||
-    !Array.isArray(data.system_status.errors) ||
+    (data.system_status.errors !== null &&
+      !Array.isArray(data.system_status.errors)) ||
     (data.performance !== null &&
       (!data.performance || !Array.isArray(data.performance.metrics)))
   ) {
@@ -497,6 +531,7 @@ async function loadData() {
     validateData(data);
     dashboardData = data;
 
+    const previousModel = elements.model.value;
     elements.model.replaceChildren();
     const modelFamilies = [
       ...new Set(data.models.map((model) => getModelFamily(model))),
@@ -507,6 +542,7 @@ async function loadData() {
       option.textContent = family;
       elements.model.append(option);
     }
+    if (modelFamilies.includes(previousModel)) elements.model.value = previousModel;
     elements.model.disabled = elements.model.options.length === 0;
     if (elements.model.options.length === 0) {
       const option = document.createElement("option");
