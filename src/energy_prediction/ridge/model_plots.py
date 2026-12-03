@@ -1,6 +1,6 @@
 """Figures for the Ridge model: feature covariance and backtest accuracy.
 
-    uv run python -m energy_prediction.model_plots [--out report/modeling] [--splits 5] [--test-days 2]
+    uv run python -m energy_prediction.ridge.model_plots [--out report/modeling] [--splits 5] [--test-days 2]
 
 Writes to ``--out``:
 - figures/01_feature_covariance_6h.png, 02_feature_covariance_24h.png
@@ -45,8 +45,12 @@ from energy_prediction.analysis.plots import (  # noqa: E402
     panels,
 )
 from energy_prediction.config import ROOT  # noqa: E402
-from energy_prediction.features import HORIZONS, FeatureBuilder  # noqa: E402
-from energy_prediction.modeling import (  # noqa: E402
+from energy_prediction.ridge.features import (  # noqa: E402
+    HORIZONS,
+    build_features,
+    forecast_origins,
+)
+from energy_prediction.ridge.modeling import (  # noqa: E402
     LAG_COLUMNS,
     TARGET,
     backtest_all,
@@ -338,16 +342,16 @@ def main() -> None:
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    builder = FeatureBuilder(load_demand(), loaded.table)
-    origins = builder.origins()
+    demand, forecasts = load_demand(), loaded.table
+    origins = forecast_origins(demand)
 
     for k, h in enumerate(HORIZONS, start=1):
-        tables = {b: builder.build(b, h, origins) for b in BUILDINGS}
+        tables = {b: build_features(demand, forecasts, b, h, origins) for b in BUILDINGS}
         plot_feature_covariance(
             tables, h, figures / f"{k:02d}_feature_covariance_{h}h.png"
         )
 
-    results = backtest_all(builder, n_splits=args.splits, test_days=args.test_days)
+    results = backtest_all(demand, forecasts, n_splits=args.splits, test_days=args.test_days)
     summary = summarize_folds(results)
     results.to_csv(args.out / "backtest_folds.csv", index=False)
     summary.round(3).to_csv(args.out / "backtest_summary.csv", index=False)
