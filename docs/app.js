@@ -315,16 +315,27 @@ function renderSystemStatus() {
   }
 
   const errors = status.errors;
-  elements.errorCount.textContent = String(errors.length);
-  elements.errorSummary.textContent =
-    errors.length === 0
+  const hasErrorReport = Array.isArray(errors);
+  const reportedErrors = hasErrorReport ? errors : [];
+  elements.errorCount.textContent = hasErrorReport
+    ? String(reportedErrors.length)
+    : "—";
+  elements.errorSummary.textContent = hasErrorReport
+    ? reportedErrors.length === 0
       ? "No recent collection or submission errors"
-      : `${errors.length} recent error${errors.length === 1 ? "" : "s"}`;
-  elements.statusDot.classList.toggle("has-errors", errors.length > 0);
-  elements.systemHealth.classList.toggle("has-errors", errors.length > 0);
-  elements.errorsCard.hidden = errors.length === 0;
+      : `${reportedErrors.length} recent error${reportedErrors.length === 1 ? "" : "s"}`
+    : "Not reported by the API";
+  elements.statusDot.classList.toggle(
+    "has-errors",
+    reportedErrors.length > 0,
+  );
+  elements.systemHealth.classList.toggle(
+    "has-errors",
+    reportedErrors.length > 0,
+  );
+  elements.errorsCard.hidden = reportedErrors.length === 0;
   elements.errorsList.replaceChildren();
-  for (const error of errors.slice(0, 5)) {
+  for (const error of reportedErrors.slice(0, 5)) {
     const item = document.createElement("li");
     const heading = document.createElement("strong");
     heading.textContent = `${error.source || "System"} · ${
@@ -422,8 +433,12 @@ function renderPerformance() {
   elements.performanceRows.replaceChildren();
   for (const metric of metrics) {
     addTableRow(elements.performanceRows, [
-      buildings[metric.building_id] || metric.building_id,
-      `${metric.horizon_hours} hours`,
+      metric.building_id === "all"
+        ? "All buildings"
+        : buildings[metric.building_id] || metric.building_id,
+      Number.isFinite(metric.horizon_hours)
+        ? `${metric.horizon_hours} hours`
+        : "Both horizons",
       Number.isFinite(metric.mae_kw) ? metric.mae_kw.toFixed(2) : "—",
       Number.isFinite(metric.rmse_kw) ? metric.rmse_kw.toFixed(2) : "—",
       Number.isInteger(metric.scored_predictions)
@@ -469,7 +484,8 @@ function validateData(data) {
     !Array.isArray(data.models) ||
     !Array.isArray(data.accepted_forecasts) ||
     !data.system_status ||
-    !Array.isArray(data.system_status.errors) ||
+    (data.system_status.errors !== null &&
+      !Array.isArray(data.system_status.errors)) ||
     (data.performance !== null &&
       (!data.performance || !Array.isArray(data.performance.metrics)))
   ) {
