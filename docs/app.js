@@ -241,7 +241,7 @@ function getHistoryRows() {
 
   if (elements.historyRange.value === "all" || rows.length === 0) return rows;
   const hours = Number(elements.historyRange.value);
-  const cutoff = Date.now() - hours * 60 * 60 * 1000;
+  const cutoff = Date.parse(rows[rows.length - 1].timestamp) - hours * 60 * 60 * 1000;
   return rows.filter((row) => Date.parse(row.timestamp) >= cutoff);
 }
 
@@ -265,13 +265,13 @@ function getForecastRows() {
     );
 
   if (rows.length === 0) return rows;
-  const origin = Date.now();
-  const horizonEnd =
-    origin + Number(elements.forecastHorizon.value) * 60 * 60 * 1000;
-  return rows.filter((row) => {
-    const target = Date.parse(row.target_time);
-    return target >= origin && target <= horizonEnd;
-  });
+  // Both snapshot formats provide the lead time, even without an origin field.
+  const originOf = (row) =>
+    Date.parse(row.target_time) - row.horizon_hours * 60 * 60 * 1000;
+  const latestOrigin = rows.reduce((latest, row) => Math.max(latest, originOf(row)), -Infinity);
+  return rows.filter((row) =>
+    originOf(row) === latestOrigin && row.horizon_hours <= Number(elements.forecastHorizon.value)
+  );
 }
 
 function renderSystemStatus() {
@@ -448,6 +448,23 @@ function renderPerformance() {
   }
 }
 
+function renderTestAccuracy() {
+  const body = document.querySelector("#test-accuracy-rows");
+  body.replaceChildren();
+  for (const model of dashboardData.models) {
+    if (getModelFamily(model) !== elements.model.value) continue;
+    const metric = model.training_evaluation?.per_building?.find(
+      (entry) => entry.building_id === elements.building.value,
+    );
+    if (metric) {
+      addTableRow(body, [
+        model.name, formatDemand(metric.mae_kw), formatDemand(metric.rmse_kw),
+      ]);
+    }
+  }
+  document.querySelector("#test-accuracy").hidden = body.children.length === 0;
+}
+
 function render() {
   renderSystemStatus();
   const historicalRows = getHistoryRows();
@@ -469,6 +486,7 @@ function render() {
   );
   renderAcceptedForecasts();
   renderPerformance();
+  renderTestAccuracy();
   elements.forecastHorizonValue.textContent = `${elements.forecastHorizon.value} ${
     elements.forecastHorizon.value === "1" ? "hour" : "hours"
   }`;
@@ -513,6 +531,7 @@ async function loadData() {
     validateData(data);
     dashboardData = data;
 
+    const previousModel = elements.model.value;
     elements.model.replaceChildren();
     const modelFamilies = [
       ...new Set(data.models.map((model) => getModelFamily(model))),
@@ -523,6 +542,7 @@ async function loadData() {
       option.textContent = family;
       elements.model.append(option);
     }
+    if (modelFamilies.includes(previousModel)) elements.model.value = previousModel;
     elements.model.disabled = elements.model.options.length === 0;
     if (elements.model.options.length === 0) {
       const option = document.createElement("option");

@@ -33,7 +33,7 @@
           </p>
         </div>
         <div class="updated">
-          <span class="updated-label">DASHBOARD DATA</span>
+          <span class="updated-label">SNAPSHOT UPDATED</span>
           <strong id="updated-at">Waiting for data</strong>
         </div>
       </section>
@@ -50,7 +50,7 @@
           </select>
         </label>
         <label>
-          <span>HISTORICAL RANGE</span>
+          <span>HISTORY THROUGH LATEST READING</span>
           <select id="history-range">
             <option value="24">Past 24 hours</option>
             <option value="168">Past 7 days</option>
@@ -125,7 +125,7 @@
       <section class="chart-card" aria-labelledby="forecast-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">API-ACCEPTED MODEL OUTPUT</p>
+            <p class="eyebrow">LATEST FORECAST RUN</p>
             <h2 id="forecast-title">Model forecasts</h2>
           </div>
           <span class="unit-label">PREDICTED · KILOWATTS</span>
@@ -149,8 +149,8 @@
           </div>
         </div>
         <p class="section-copy">
-          The line connects accepted 6- and 24-hour predictions; it does not
-          represent predictions for the hours between them.
+          The horizon starts at the latest forecast origin for the selected model and building.
+          Points show the published 6- and 24-hour predictions.
         </p>
         <div class="chart-wrap">
           <svg
@@ -170,6 +170,17 @@
           <span>Model prediction</span>
           <span class="legend-band" aria-hidden="true"></span>
           <span>Prediction interval, when provided</span>
+        </div>
+      </section>
+
+      <section id="test-accuracy" class="table-card" aria-labelledby="test-title" hidden>
+        <div class="section-heading"><h2 id="test-title">Test-set accuracy</h2></div>
+        <p class="section-copy">Held-out test results for the selected model and building.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">MODEL</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead>
+            <tbody id="test-accuracy-rows"></tbody>
+          </table>
         </div>
       </section>
 
