@@ -92,16 +92,15 @@ def api_response(request: httpx.Request) -> httpx.Response:
                 "teams": [
                     {
                         "team_id": "team-1",
-                        "overall": {
-                            "mae_kw": 3.2,
-                            "rmse_kw": 4.1,
-                            "expected_predictions": 20,
-                            "submitted_predictions": 18,
-                        },
+                        "mae_kw": 3.2,
+                        "rmse_kw": 4.1,
+                        "expected_predictions": 20,
+                        "submitted_predictions": 18,
                         "by_horizon": {
                             "6": {
                                 "mae_kw": 2.8,
                                 "rmse_kw": 3.7,
+                                "expected_predictions": 10,
                                 "submitted_predictions": 9,
                             }
                         },
@@ -109,6 +108,7 @@ def api_response(request: httpx.Request) -> httpx.Response:
                             "classroom": {
                                 "mae_kw": 3.2,
                                 "rmse_kw": 4.1,
+                                "expected_predictions": 5,
                                 "submitted_predictions": 4,
                             }
                         },
@@ -157,6 +157,7 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
     performance = dashboard["performance"]
     assert performance["overall"]["mae_kw"] == 3.2
     assert performance["overall"]["eligible_predictions"] == 20
+    assert performance["overall"]["scored_predictions"] == 18
     assert performance["metrics"][0]["building_id"] == "all"
     assert performance["metrics"][1]["building_id"] == "classroom"
 
@@ -172,14 +173,8 @@ def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:
                 200,
                 json={
                     "teams": [
-                        {
-                            "team_id": "another-team",
-                            "overall": {},
-                        },
-                        {
-                            "team_id": "instructor-team",
-                            "overall": {},
-                        },
+                        {"team_id": "another-team"},
+                        {"team_id": "instructor-team"},
                     ]
                 },
             )

@@ -235,9 +235,21 @@ def scoreboard_team(
 def performance_data(
     scoreboard: dict[str, Any], team: dict[str, Any]
 ) -> dict[str, Any]:
-    overall = team.get("overall")
+    overall = team.get("overall", team)
     if not isinstance(overall, dict):
-        raise ValueError("API scoreboard team is missing overall metrics")
+        raise ValueError("API scoreboard team must include aggregate metrics")
+    required_overall_fields = {
+        "mae_kw",
+        "rmse_kw",
+        "expected_predictions",
+        "submitted_predictions",
+    }
+    missing_fields = required_overall_fields - overall.keys()
+    if missing_fields:
+        raise ValueError(
+            "API scoreboard team is missing aggregate fields: "
+            + ", ".join(sorted(missing_fields))
+        )
 
     metrics = []
     by_horizon = team.get("by_horizon", {})
