@@ -109,14 +109,14 @@ To generate the bundle locally, set `API_KEY` in your environment and run:
 API_KEY=... uv run --frozen python -m energy_prediction.dashboard
 ```
 
-The dashboard's forecast chart and accepted-submissions table use predictions
-returned by the authenticated `/v1/submissions` endpoint. Actuals are matched
-by building and target time from scorable observations. The accuracy and
-coverage section uses the API scoreboard's rolling seven-day results. A line
-connects available 6-hour and 24-hour predictions; it does not imply
-predictions at the hours between them. The page reloads the deployed data
-bundle every five minutes; newly fetched API data appears after the next
-workflow deployment.
+The dashboard overlays API-accepted forecast markers on observed demand when
+the target reading is available, and lists accepted predictions with matched
+actuals. The accuracy and coverage section uses the API scoreboard's rolling
+seven-day results, including its published coverage ratios and horizon-specific
+summaries. The horizon cards show overall results; the building table reports
+both horizons combined, matching the breakdown the API provides. The page
+reloads the deployed data bundle every five minutes; newly fetched API data
+appears after the next workflow deployment.
 
 ## Repository Structutre
   1. **/artifacts:** for saved models once we start training

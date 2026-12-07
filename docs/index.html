@@ -27,13 +27,13 @@
       <section class="intro">
         <div>
           <p class="eyebrow">MATH 637 · CAMPUS ENERGY</p>
-          <h1>Power Consumption Forecast<br /><span>University of Delaware</span></h1>
+          <h1>Energy Forecast</h1>
           <p class="intro-copy">
             <!-- Recent demand, what our models expect next, and how well they’re doing. -->
           </p>
         </div>
         <div class="updated">
-          <span class="updated-label">SNAPSHOT UPDATED</span>
+          <span class="updated-label">SNAPSHOT UPDATED (ET)</span>
           <strong id="updated-at">Waiting for data</strong>
         </div>
       </section>
@@ -58,12 +58,6 @@
             <option value="all">All available</option>
           </select>
         </label>
-        <label>
-          <span>FORECAST MODEL</span>
-          <select id="model-select" disabled>
-            <option value="">No model data</option>
-          </select>
-        </label>
       </section>
 
       <section class="status-grid" aria-label="System status">
@@ -73,7 +67,7 @@
           <span id="latest-reading-time" class="metric-note">No reading available</span>
         </article>
         <article class="metric-card">
-          <span class="metric-label">LATEST ACCEPTED SUBMISSION</span>
+          <span class="metric-label">LATEST ACCEPTED FORECAST</span>
           <strong id="latest-submission">—</strong>
           <span id="latest-submission-time" class="metric-note">No accepted submission</span>
         </article>
@@ -82,105 +76,45 @@
           <strong id="next-deadline">—</strong>
           <span id="deadline-note" class="metric-note">No deadline available</span>
         </article>
-        <article class="metric-card system-health">
-          <span class="metric-label">RECENT SYSTEM ERRORS</span>
-          <strong id="error-count">—</strong>
-          <span id="error-summary" class="metric-note">Status not available</span>
-        </article>
-      </section>
-
-      <section id="errors-card" class="table-card errors-card" hidden>
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">COLLECTION & SUBMISSION</p>
-            <h2>Recent errors</h2>
-          </div>
-        </div>
-        <ul id="errors-list" class="errors-list"></ul>
       </section>
 
       <section class="chart-card" aria-labelledby="history-title">
         <div class="section-heading">
           <div>
             <p class="eyebrow">OBSERVED ELECTRICITY DEMAND</p>
-            <h2 id="history-title">Historical demand</h2>
+            <h2 id="history-title">Observed demand & past forecasts</h2>
           </div>
-          <span class="unit-label">MEASURED · KILOWATTS</span>
+          <span class="unit-label">MEASURED & PREDICTED · KILOWATTS</span>
         </div>
+        <p class="section-copy">
+          Forecast markers show accepted predictions at target times with an observed reading.
+          Hover over a point to see its Eastern-time timestamp and value.
+        </p>
         <div class="chart-wrap">
           <svg
             id="history-chart"
             class="forecast-chart"
             viewBox="0 0 900 320"
             role="img"
-            aria-label="Historical demand chart"
+            aria-label="Interactive historical demand chart"
             preserveAspectRatio="none"
           ></svg>
+          <div
+            id="history-tooltip"
+            class="chart-tooltip"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
           <p id="history-empty" class="chart-empty" role="status">
             Historical readings will appear here when data is published.
           </p>
         </div>
-      </section>
-
-      <section class="chart-card" aria-labelledby="forecast-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">LATEST FORECAST RUN</p>
-            <h2 id="forecast-title">Model forecasts</h2>
-          </div>
-          <span class="unit-label">PREDICTED · KILOWATTS</span>
-        </div>
-        <div class="forecast-toolbar">
-          <label for="forecast-horizon">
-            Forecast horizon
-            <output id="forecast-horizon-value" for="forecast-horizon">24 hours</output>
-          </label>
-          <input
-            id="forecast-horizon"
-            type="range"
-            min="1"
-            max="168"
-            step="1"
-            value="24"
-            aria-label="Forecast horizon from 1 hour to 1 week"
-          />
-          <div class="range-labels" aria-hidden="true">
-            <span>1 hour</span><span>1 week</span>
-          </div>
-        </div>
-        <p class="section-copy">
-          The horizon starts at the latest forecast origin for the selected model and building.
-          Points show the published 6- and 24-hour predictions.
-        </p>
-        <div class="chart-wrap">
-          <svg
-            id="forecast-chart"
-            class="forecast-chart"
-            viewBox="0 0 900 320"
-            role="img"
-            aria-label="Model forecast chart"
-            preserveAspectRatio="none"
-          ></svg>
-          <p id="forecast-empty" class="chart-empty" role="status">
-            No model predictions fall within this time window.
-          </p>
-        </div>
         <div class="chart-legend">
           <span class="legend-line" aria-hidden="true"></span>
-          <span>Model prediction</span>
-          <span class="legend-band" aria-hidden="true"></span>
-          <span>Prediction interval, when provided</span>
-        </div>
-      </section>
-
-      <section id="test-accuracy" class="table-card" aria-labelledby="test-title" hidden>
-        <div class="section-heading"><h2 id="test-title">Test-set accuracy</h2></div>
-        <p class="section-copy">Held-out test results for the selected model and building.</p>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th scope="col">MODEL</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead>
-            <tbody id="test-accuracy-rows"></tbody>
-          </table>
+          <span>Observed demand</span>
+          <span class="legend-point" aria-hidden="true"></span>
+          <span>Accepted forecast</span>
         </div>
       </section>
 
@@ -195,20 +129,24 @@
         <p class="section-copy">
           Accepted 6-hour and 24-hour predictions, matched with actual demand when available.
         </p>
-        <div class="table-scroll">
+        <div
+          class="table-scroll table-scroll-accepted"
+          role="region"
+          aria-label="Official submissions table"
+          tabindex="0"
+        >
           <table>
             <thead>
               <tr>
-                <th scope="col">TARGET TIME (UTC)</th>
+                <th scope="col">TARGET TIME (ET)</th>
                 <th scope="col">HORIZON</th>
-                <th scope="col">MODEL VERSION</th>
                 <th scope="col">PREDICTED</th>
                 <th scope="col">ACTUAL</th>
                 <th scope="col">ABS. ERROR</th>
               </tr>
             </thead>
             <tbody id="accepted-rows">
-              <tr><td colspan="6" class="empty-row">No accepted forecasts available.</td></tr>
+              <tr><td colspan="5" class="empty-row">No accepted forecasts available.</td></tr>
             </tbody>
           </table>
         </div>
@@ -222,6 +160,7 @@
           </div>
           <span id="evaluation-period" class="unit-label">PERIOD UNAVAILABLE</span>
         </div>
+        <br />
         <div class="metrics performance-metrics" aria-label="Overall recent performance">
           <article class="metric-card">
             <span class="metric-label">OVERALL MAE</span>
@@ -244,15 +183,33 @@
             <span class="metric-note">Eligible targets with actual demand</span>
           </article>
         </div>
+        <div class="horizon-metrics" aria-label="Performance by forecast horizon">
+          <article class="horizon-card">
+            <h3>6-hour horizon</h3>
+            <div class="horizon-values">
+              <div><span class="metric-label">MAE</span><strong id="horizon-6-mae">—</strong></div>
+              <div><span class="metric-label">RMSE</span><strong id="horizon-6-rmse">—</strong></div>
+              <div><span class="metric-label">COVERAGE</span><strong id="horizon-6-coverage">—</strong><span id="horizon-6-count" class="metric-note">—</span></div>
+            </div>
+          </article>
+          <article class="horizon-card">
+            <h3>24-hour horizon</h3>
+            <div class="horizon-values">
+              <div><span class="metric-label">MAE</span><strong id="horizon-24-mae">—</strong></div>
+              <div><span class="metric-label">RMSE</span><strong id="horizon-24-rmse">—</strong></div>
+              <div><span class="metric-label">COVERAGE</span><strong id="horizon-24-coverage">—</strong><span id="horizon-24-count" class="metric-note">—</span></div>
+            </div>
+          </article>
+        </div>
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">BUILDING</th>
-                <th scope="col">HORIZON</th>
+                <th scope="col">BUILDING · BOTH HORIZONS</th>
                 <th scope="col">MAE (kW)</th>
                 <th scope="col">RMSE (kW)</th>
                 <th scope="col">SCORED PREDICTIONS</th>
+                <th scope="col">COVERAGE</th>
               </tr>
             </thead>
             <tbody id="performance-rows">
@@ -265,7 +222,7 @@
 
     <footer>
       <span>ENERGY PREDICTION PROJECT</span>
-      <span>Model forecasts are estimates. API-accepted forecasts are labeled separately.</span>
+      <span>Forecasts are estimates; accepted predictions are identified in the chart and table.</span>
     </footer>
     <div id="page-error" class="page-error" role="alert" hidden></div>
   </body>

@@ -96,13 +96,22 @@ def api_response(request: httpx.Request) -> httpx.Response:
                         "rmse_kw": 4.1,
                         "expected_predictions": 20,
                         "submitted_predictions": 18,
+                        "coverage": 0.9,
                         "by_horizon": {
                             "6": {
                                 "mae_kw": 2.8,
                                 "rmse_kw": 3.7,
                                 "expected_predictions": 10,
                                 "submitted_predictions": 9,
-                            }
+                                "coverage": 0.9,
+                            },
+                            "24": {
+                                "mae_kw": 3.8,
+                                "rmse_kw": 4.7,
+                                "expected_predictions": 10,
+                                "submitted_predictions": 9,
+                                "coverage": 0.9,
+                            },
                         },
                         "by_building": {
                             "classroom": {
@@ -110,6 +119,7 @@ def api_response(request: httpx.Request) -> httpx.Response:
                                 "rmse_kw": 4.1,
                                 "expected_predictions": 5,
                                 "submitted_predictions": 4,
+                                "coverage": 0.8,
                             }
                         },
                     }
@@ -140,26 +150,27 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
         dashboard = export_dashboard(client, observations_file)
 
     assert dashboard["updated_at"] == "2026-12-03T16:20:00Z"
+    assert "models" not in dashboard
     assert len(dashboard["historical_demand"]) == 10
     assert dashboard["system_status"]["latest_collected_reading"]["demand_kw"][
         "classroom"
     ] == 145.0
-    assert dashboard["system_status"]["errors"] is None
-
-    assert dashboard["models"][0]["id"] == "ridge-test"
-    assert len(dashboard["models"][0]["forecasts"]) == 2
     accepted = dashboard["accepted_forecasts"]
+    assert len(accepted) == 2
     assert accepted[0]["target_time"] == "2026-12-03T16:00:00Z"
     assert accepted[0]["prediction_kw"] == 142.5
     assert accepted[0]["actual_kw"] == 145.0
+    assert "model_version" not in accepted[0]
     assert accepted[1]["actual_kw"] is None
+    assert "model_version" not in dashboard["system_status"]["latest_accepted_submission"]
 
     performance = dashboard["performance"]
     assert performance["overall"]["mae_kw"] == 3.2
     assert performance["overall"]["eligible_predictions"] == 20
-    assert performance["overall"]["scored_predictions"] == 18
-    assert performance["metrics"][0]["building_id"] == "all"
-    assert performance["metrics"][1]["building_id"] == "classroom"
+    assert performance["overall"]["submitted_predictions"] == 18
+    assert performance["overall"]["coverage"] == 0.9
+    assert performance["by_horizon"]["6"]["coverage"] == 0.9
+    assert performance["by_building"]["classroom"]["coverage"] == 0.8
 
 
 def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:

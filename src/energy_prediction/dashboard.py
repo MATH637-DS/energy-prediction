@@ -109,33 +109,20 @@ def history_rows(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return rows
 
 
-def submission_models(
+def submission_forecasts(
     submissions: list[dict[str, Any]],
     observations: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> list[dict[str, Any]]:
     actuals = {
         (timestamp_text(parse_time(row["timestamp"])), building_id): row
         for row in observations
         for building_id in BUILDINGS
     }
-    models: dict[str, dict[str, Any]] = {}
     accepted_forecasts = []
 
     for submission in submissions:
-        version = submission["model_version"]
         origin = parse_time(submission["origin_time"])
         submitted_at = timestamp_text(parse_time(submission["submitted_at"]))
-        model = models.setdefault(
-            version,
-            {
-                "id": version,
-                "name": version,
-                "generated_at": submitted_at,
-                "forecasts": [],
-            },
-        )
-        if parse_time(submitted_at) > parse_time(model["generated_at"]):
-            model["generated_at"] = submitted_at
 
         for prediction in submission["predictions"]:
             building_id = prediction["building_id"]
@@ -150,7 +137,6 @@ def submission_models(
                 "horizon_hours": horizon,
                 "prediction_kw": prediction_kw,
             }
-            model["forecasts"].append(forecast)
             actual = actuals.get((target_time, building_id))
             actual_kw = (
                 float(actual["demand_kw"][building_id])
@@ -161,13 +147,12 @@ def submission_models(
                 {
                     **forecast,
                     "origin_time": timestamp_text(origin),
-                    "model_version": version,
                     "accepted_at": submitted_at,
                     "actual_kw": actual_kw,
                 }
             )
 
-    return list(models.values()), accepted_forecasts
+    return accepted_forecasts
 
 
 def team_identity(status: dict[str, Any]) -> set[str]:
@@ -243,6 +228,7 @@ def performance_data(
         "rmse_kw",
         "expected_predictions",
         "submitted_predictions",
+        "coverage",
     }
     missing_fields = required_overall_fields - overall.keys()
     if missing_fields:
@@ -251,49 +237,57 @@ def performance_data(
             + ", ".join(sorted(missing_fields))
         )
 
-    metrics = []
     by_horizon = team.get("by_horizon", {})
-    if isinstance(by_horizon, dict):
-        for horizon, summary in by_horizon.items():
-            if not isinstance(summary, dict):
-                continue
-            metrics.append(
-                {
-                    "building_id": "all",
-                    "horizon_hours": int(horizon),
-                    "mae_kw": summary.get("mae_kw"),
-                    "rmse_kw": summary.get("rmse_kw"),
-                    "scored_predictions": summary.get("submitted_predictions"),
-                }
-            )
+    if not isinstance(by_horizon, dict):
+        raise ValueError("API scoreboard team must include by_horizon metrics")
     by_building = team.get("by_building", {})
-    if isinstance(by_building, dict):
-        for building_id, summary in by_building.items():
-            if not isinstance(summary, dict):
-                continue
-            metrics.append(
-                {
-                    "building_id": building_id,
-                    "horizon_hours": None,
-                    "mae_kw": summary.get("mae_kw"),
-                    "rmse_kw": summary.get("rmse_kw"),
-                    "scored_predictions": summary.get("submitted_predictions"),
-                }
+    if not isinstance(by_building, dict):
+        raise ValueError("API scoreboard team must include by_building metrics")
+
+    def summary_data(
+        summary: dict[str, Any], context: str
+    ) -> dict[str, Any]:
+        missing_fields = required_overall_fields - summary.keys()
+        if missing_fields:
+            raise ValueError(
+                f"API scoreboard {context} is missing fields: "
+                + ", ".join(sorted(missing_fields))
             )
+        return {
+            "mae_kw": summary.get("mae_kw"),
+            "rmse_kw": summary.get("rmse_kw"),
+            "submitted_predictions": summary.get("submitted_predictions"),
+            "eligible_predictions": summary.get("expected_predictions"),
+            "coverage": summary.get("coverage"),
+        }
+
+    horizon_summaries = {}
+    for horizon, summary in by_horizon.items():
+        if not isinstance(summary, dict):
+            raise ValueError(
+                f"API scoreboard horizon {horizon!r} summary must be an object"
+            )
+        horizon_summaries[str(horizon)] = summary_data(
+            summary, f"horizon {horizon!r}"
+        )
+    building_summaries = {}
+    for building_id, summary in by_building.items():
+        if not isinstance(summary, dict):
+            raise ValueError(
+                f"API scoreboard building {building_id!r} summary must be an object"
+            )
+        building_summaries[building_id] = summary_data(
+            summary, f"building {building_id!r}"
+        )
 
     return {
         "evaluation_period": {
             "start": scoreboard.get("origin_from"),
             "end": scoreboard.get("origin_to_exclusive"),
         },
-        "overall": {
-            "mae_kw": overall.get("mae_kw"),
-            "rmse_kw": overall.get("rmse_kw"),
-            "scored_predictions": overall.get("submitted_predictions"),
-            "submitted_predictions": overall.get("submitted_predictions"),
-            "eligible_predictions": overall.get("expected_predictions"),
-        },
-        "metrics": metrics,
+        "overall": summary_data(overall, "overall summary"),
+        "by_horizon": horizon_summaries,
+        "by_building": building_summaries,
     }
 
 
@@ -315,7 +309,7 @@ def export_dashboard(
     submissions = submissions_response.get("submissions")
     if not isinstance(submissions, list):
         raise ValueError("API submissions response must include a submissions array")
-    models, accepted_forecasts = submission_models(submissions, observations)
+    accepted_forecasts = submission_forecasts(submissions, observations)
 
     scoreboard = get_json(client, "/v1/scoreboard")
     team = scoreboard_team(status, scoreboard, configured_team_id)
@@ -335,7 +329,6 @@ def export_dashboard(
     dashboard = {
         "updated_at": timestamp_text(parse_time(server_time)),
         "historical_demand": rows,
-        "models": models,
         "accepted_forecasts": accepted_forecasts,
         "performance": performance_data(scoreboard, team),
         "system_status": {
@@ -352,13 +345,11 @@ def export_dashboard(
             "latest_accepted_submission": (
                 {
                     "accepted_at": latest_submission["submitted_at"],
-                    "model_version": latest_submission["model_version"],
                 }
                 if latest_submission is not None
                 else None
             ),
             "next_submission_deadline": forecast_round.get("deadline"),
-            "errors": None,
         },
     }
     return dashboard
@@ -386,11 +377,11 @@ def main() -> None:
         encoding="utf-8",
     )
     temporary_file.replace(DASHBOARD_FILE)
-    forecast_count = sum(len(model["forecasts"]) for model in dashboard["models"])
+    forecast_count = len(dashboard["accepted_forecasts"])
     print(
-        f"Published {len(dashboard['models'])} model versions, {forecast_count} "
-        f"accepted predictions, and {len(dashboard['performance']['metrics'])} "
-        f"scoreboard summaries to {DASHBOARD_FILE}"
+        f"Published {forecast_count} accepted predictions and "
+        f"{len(dashboard['performance']['by_building'])} building summaries "
+        f"to {DASHBOARD_FILE}"
     )
 
 

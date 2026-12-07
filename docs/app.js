@@ -9,9 +9,6 @@ const buildings = {
 const elements = {
   building: document.querySelector("#building-select"),
   historyRange: document.querySelector("#history-range"),
-  model: document.querySelector("#model-select"),
-  forecastHorizon: document.querySelector("#forecast-horizon"),
-  forecastHorizonValue: document.querySelector("#forecast-horizon-value"),
   updated: document.querySelector("#updated-at"),
   latestReading: document.querySelector("#latest-reading"),
   latestReadingTime: document.querySelector("#latest-reading-time"),
@@ -19,16 +16,9 @@ const elements = {
   latestSubmissionTime: document.querySelector("#latest-submission-time"),
   nextDeadline: document.querySelector("#next-deadline"),
   deadlineNote: document.querySelector("#deadline-note"),
-  errorCount: document.querySelector("#error-count"),
-  errorSummary: document.querySelector("#error-summary"),
-  systemHealth: document.querySelector(".system-health"),
-  errorsCard: document.querySelector("#errors-card"),
-  errorsList: document.querySelector("#errors-list"),
-  statusDot: document.querySelector("#status-dot"),
   historyChart: document.querySelector("#history-chart"),
+  historyTooltip: document.querySelector("#history-tooltip"),
   historyEmpty: document.querySelector("#history-empty"),
-  forecastChart: document.querySelector("#forecast-chart"),
-  forecastEmpty: document.querySelector("#forecast-empty"),
   acceptedRows: document.querySelector("#accepted-rows"),
   evaluationPeriod: document.querySelector("#evaluation-period"),
   overallMae: document.querySelector("#overall-mae"),
@@ -37,6 +27,14 @@ const elements = {
   coverageCount: document.querySelector("#coverage-count"),
   scoredCount: document.querySelector("#scored-count"),
   performanceRows: document.querySelector("#performance-rows"),
+  horizon6Mae: document.querySelector("#horizon-6-mae"),
+  horizon6Rmse: document.querySelector("#horizon-6-rmse"),
+  horizon6Coverage: document.querySelector("#horizon-6-coverage"),
+  horizon6Count: document.querySelector("#horizon-6-count"),
+  horizon24Mae: document.querySelector("#horizon-24-mae"),
+  horizon24Rmse: document.querySelector("#horizon-24-rmse"),
+  horizon24Coverage: document.querySelector("#horizon-24-coverage"),
+  horizon24Count: document.querySelector("#horizon-24-count"),
   error: document.querySelector("#page-error"),
 };
 
@@ -46,31 +44,34 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   hour: "numeric",
   minute: "2-digit",
+  timeZone: "America/New_York",
 });
-const utcFormatter = new Intl.DateTimeFormat(undefined, {
+const easternFormatter = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
   hour: "numeric",
   minute: "2-digit",
-  timeZone: "UTC",
+  timeZone: "America/New_York",
   timeZoneName: "short",
 });
 let dashboardData;
+let historyGraphState = {
+  points: [],
+  crosshairX: null,
+  crosshairY: null,
+  selectionMarker: null,
+};
 
 function formatTime(value) {
   return dateFormatter.format(new Date(value));
 }
 
-function formatUtcTime(value) {
-  return utcFormatter.format(new Date(value));
+function formatEasternTime(value) {
+  return easternFormatter.format(new Date(value));
 }
 
 function formatDemand(value) {
   return Number.isFinite(value) ? `${value.toFixed(1)} kW` : "—";
-}
-
-function getModelFamily(model) {
-  return model.name.replace(/\s+·\s+\d+-hour$/, "");
 }
 
 function formatAge(timestamp) {
@@ -116,20 +117,44 @@ function appendSvg(chart, tag, attributes) {
 }
 
 function renderChart(chart, empty, rows, valueKey, options = {}) {
+  const overlays = options.overlays || [];
+  const timeKey = options.timeKey || "timestamp";
+  const points = [
+    ...rows.map((row) => ({
+      row,
+      timestamp: Date.parse(row[timeKey]),
+      value: row[valueKey],
+      kind: "Observed demand",
+    })),
+    ...overlays.flatMap((overlay) =>
+      overlay.rows.map((row) => ({
+        row,
+        timestamp: Date.parse(row[overlay.timeKey]),
+        value: row[overlay.valueKey],
+        kind: `${row.horizon_hours}-hour accepted forecast`,
+      })),
+    ),
+  ].sort((left, right) => left.timestamp - right.timestamp);
   chart.replaceChildren();
-  empty.hidden = rows.length > 0;
+  historyGraphState = {
+    points: [],
+    crosshairX: null,
+    crosshairY: null,
+    selectionMarker: null,
+  };
+  elements.historyTooltip.hidden = true;
+  empty.hidden = points.length > 0;
   chart.setAttribute(
     "aria-label",
-    `${options.label}, ${rows.length} points`,
+    `${options.label}, ${rows.length} observations and ${points.length - rows.length} forecasts`,
   );
-  if (rows.length === 0) return;
+  if (points.length === 0) return;
 
   const width = 900;
   const height = 320;
   const padding = { top: 16, right: 18, bottom: 38, left: 58 };
-  const values = rows.map((row) => row[valueKey]);
-  const timeKey = options.timeKey || "timestamp";
-  const timestamps = rows.map((row) => Date.parse(row[timeKey]));
+  const values = points.map((point) => point.value);
+  const timestamps = points.map((point) => point.timestamp);
   const firstTime = timestamps[0];
   const timeSpan = timestamps[timestamps.length - 1] - firstTime;
   const low = Math.min(...values);
@@ -137,16 +162,21 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   const spread = high - low || Math.max(high * 0.1, 1);
   const minValue = Math.max(0, low - spread * 0.15);
   const maxValue = high + spread * 0.15;
-  const x = (index) => {
-    const position = timeSpan
-      ? (timestamps[index] - firstTime) / timeSpan
-      : 0.5;
+  const x = (timestamp) => {
+    const position = timeSpan ? (timestamp - firstTime) / timeSpan : 0.5;
     return padding.left + position * (width - padding.left - padding.right);
   };
   const y = (value) =>
     padding.top +
     ((maxValue - value) / (maxValue - minValue)) *
       (height - padding.top - padding.bottom);
+  appendSvg(chart, "rect", {
+    x: padding.left,
+    y: padding.top,
+    width: width - padding.left - padding.right,
+    height: height - padding.top - padding.bottom,
+    class: "chart-hit-area",
+  });
 
   for (let index = 0; index <= 4; index += 1) {
     const value = minValue + ((maxValue - minValue) * index) / 4;
@@ -167,66 +197,159 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     label.textContent = value.toFixed(0);
   }
 
-  if (options.showIntervals) {
-    const bandRows = rows.filter(
-      (row) =>
-        Number.isFinite(row.lower_bound_kw) &&
-        Number.isFinite(row.upper_bound_kw),
-    );
-    if (bandRows.length > 1) {
-      const upper = bandRows.map(
-        (row) => `${x(rows.indexOf(row))},${y(row.upper_bound_kw)}`,
-      );
-      const lower = bandRows
-        .slice()
-        .reverse()
-        .map((row) => `${x(rows.indexOf(row))},${y(row.lower_bound_kw)}`);
-      appendSvg(chart, "polygon", {
-        points: [...upper, ...lower].join(" "),
-        class: "confidence-band",
+  const linePoints = rows.map(
+    (row) => `${x(Date.parse(row[timeKey]))},${y(row[valueKey])}`,
+  );
+  appendSvg(chart, "polyline", {
+    points: linePoints.join(" "),
+    class: "history-line",
+  });
+  if (rows.length === 1) {
+    appendSvg(chart, "circle", {
+      cx: x(Date.parse(rows[0][timeKey])),
+      cy: y(rows[0][valueKey]),
+      r: 4,
+      class: "history-point",
+    });
+  }
+
+  const axisTimes = [...new Set(timestamps)];
+  for (const index of [
+    ...new Set([0, Math.floor((axisTimes.length - 1) / 2), axisTimes.length - 1]),
+  ]) {
+    const label = appendSvg(chart, "text", {
+      x: x(axisTimes[index]),
+      y: height - 8,
+      "text-anchor":
+        index === 0
+          ? "start"
+          : index === axisTimes.length - 1
+            ? "end"
+            : "middle",
+      class: "axis-label",
+    });
+    label.textContent = formatTime(new Date(axisTimes[index]).toISOString());
+  }
+
+  for (const overlay of overlays) {
+    for (const row of overlay.rows) {
+      const timestamp = Date.parse(row[overlay.timeKey]);
+      const point = appendSvg(chart, "circle", {
+        cx: x(timestamp),
+        cy: y(row[overlay.valueKey]),
+        r: 5,
+        class: "history-forecast-point",
+        "data-horizon": row.horizon_hours,
       });
+      const title = document.createElementNS(svgNamespace, "title");
+      title.textContent = `${row.horizon_hours}-hour accepted forecast: ${formatDemand(row[overlay.valueKey])}`;
+      point.append(title);
     }
   }
 
-  const linePoints = rows.map((row, index) => `${x(index)},${y(row[valueKey])}`);
-  appendSvg(chart, "polyline", {
-    points: linePoints.join(" "),
-    class: options.showIntervals ? "forecast-line" : "history-line",
+  const plottedPoints = points.map((point) => ({
+    ...point,
+    x: x(point.timestamp),
+    y: y(point.value),
+  }));
+  const crosshairX = appendSvg(chart, "line", {
+    x1: 0,
+    x2: 0,
+    y1: padding.top,
+    y2: height - padding.bottom,
+    class: "graph-crosshair",
+    display: "none",
   });
-  if (options.showIntervals) {
-    rows.forEach((row, index) => {
-      appendSvg(chart, "circle", {
-        cx: x(index),
-        cy: y(row[valueKey]),
-        r: 4,
-        class: "forecast-point",
-      });
-    });
-  } else if (rows.length === 1) {
-    appendSvg(chart, "circle", {
-      cx: x(0),
-      cy: y(rows[0][valueKey]),
-      r: 4,
-      class: "forecast-point",
-    });
-  }
-
-  for (const index of [
-    ...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1]),
-  ]) {
-    const label = appendSvg(chart, "text", {
-      x: x(index),
-      y: height - 8,
-      "text-anchor":
-        index === 0 ? "start" : index === rows.length - 1 ? "end" : "middle",
-      class: "axis-label",
-    });
-    label.textContent = formatTime(
-      rows[index][options.timeKey || "timestamp"],
-    );
-  }
-
+  const crosshairY = appendSvg(chart, "line", {
+    x1: padding.left,
+    x2: width - padding.right,
+    y1: 0,
+    y2: 0,
+    class: "graph-crosshair",
+    display: "none",
+  });
+  const selectionMarker = appendSvg(chart, "circle", {
+    cx: 0,
+    cy: 0,
+    r: 7,
+    class: "graph-selection-marker",
+    display: "none",
+  });
+  historyGraphState = {
+    points: plottedPoints,
+    crosshairX,
+    crosshairY,
+    selectionMarker,
+  };
 }
+
+function updateHistorySelection(index) {
+  const point = historyGraphState.points[index];
+  if (!point) return;
+
+  historyGraphState.crosshairX.setAttribute("x1", point.x);
+  historyGraphState.crosshairX.setAttribute("x2", point.x);
+  historyGraphState.crosshairY.setAttribute("y1", point.y);
+  historyGraphState.crosshairY.setAttribute("y2", point.y);
+  historyGraphState.selectionMarker.setAttribute("cx", point.x);
+  historyGraphState.selectionMarker.setAttribute("cy", point.y);
+  for (const marker of [
+    historyGraphState.crosshairX,
+    historyGraphState.crosshairY,
+    historyGraphState.selectionMarker,
+  ]) {
+    marker.removeAttribute("display");
+  }
+  elements.historyTooltip.textContent = `${point.kind} · ${formatEasternTime(
+    new Date(point.timestamp).toISOString(),
+  )} · ${formatDemand(point.value)}`;
+  elements.historyTooltip.hidden = false;
+}
+
+function clearHistorySelection() {
+  for (const marker of [
+    historyGraphState.crosshairX,
+    historyGraphState.crosshairY,
+    historyGraphState.selectionMarker,
+  ]) {
+    marker?.setAttribute("display", "none");
+  }
+  elements.historyTooltip.hidden = true;
+}
+
+function nearestHistoryPoint(event) {
+  const chart = elements.historyChart;
+  const transform = chart.getScreenCTM();
+  if (!transform || historyGraphState.points.length === 0) return -1;
+
+  const cursor = chart.createSVGPoint();
+  cursor.x = event.clientX;
+  cursor.y = event.clientY;
+  const position = cursor.matrixTransform(transform.inverse());
+  let nearestIndex = -1;
+  let nearestDistance = 42;
+  historyGraphState.points.forEach((point, index) => {
+    const distance = Math.hypot(position.x - point.x, position.y - point.y);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  });
+  return nearestIndex;
+}
+
+elements.historyChart.addEventListener("pointermove", (event) => {
+  const index = nearestHistoryPoint(event);
+  if (index >= 0) {
+    updateHistorySelection(index);
+  } else {
+    clearHistorySelection();
+  }
+});
+
+elements.historyChart.addEventListener("pointerleave", () => {
+  clearHistorySelection();
+});
 
 function getHistoryRows() {
   const buildingId = elements.building.value;
@@ -245,33 +368,27 @@ function getHistoryRows() {
   return rows.filter((row) => Date.parse(row.timestamp) >= cutoff);
 }
 
-function getForecastRows() {
-  const models = dashboardData.models.filter(
-    (model) => getModelFamily(model) === elements.model.value,
-  );
-  if (models.length === 0) return [];
-
-  const rows = models
-    .flatMap((model) => model.forecasts)
+function getHistoricalForecastRows(historyRows) {
+  if (historyRows.length === 0) return [];
+  const firstTime = Date.parse(historyRows[0].timestamp);
+  const lastTime = Date.parse(historyRows[historyRows.length - 1].timestamp);
+  return dashboardData.accepted_forecasts
     .filter(
       (row) =>
         row.building_id === elements.building.value &&
         Number.isFinite(row.prediction_kw) &&
+        Number.isFinite(row.actual_kw) &&
+        (row.horizon_hours === 6 || row.horizon_hours === 24) &&
         Number.isFinite(Date.parse(row.target_time)),
     )
+    .filter((row) => {
+      const targetTime = Date.parse(row.target_time);
+      return targetTime >= firstTime && targetTime <= lastTime;
+    })
     .sort(
       (left, right) =>
         Date.parse(left.target_time) - Date.parse(right.target_time),
     );
-
-  if (rows.length === 0) return rows;
-  // Both snapshot formats provide the lead time, even without an origin field.
-  const originOf = (row) =>
-    Date.parse(row.target_time) - row.horizon_hours * 60 * 60 * 1000;
-  const latestOrigin = rows.reduce((latest, row) => Math.max(latest, originOf(row)), -Infinity);
-  return rows.filter((row) =>
-    originOf(row) === latestOrigin && row.horizon_hours <= Number(elements.forecastHorizon.value)
-  );
 }
 
 function renderSystemStatus() {
@@ -295,7 +412,7 @@ function renderSystemStatus() {
 
   const submission = status.latest_accepted_submission;
   if (submission) {
-    elements.latestSubmission.textContent = submission.model_version || "Accepted";
+    elements.latestSubmission.textContent = "Accepted";
     elements.latestSubmissionTime.textContent = submission.accepted_at
       ? formatTime(submission.accepted_at)
       : "Acceptance time unavailable";
@@ -305,47 +422,15 @@ function renderSystemStatus() {
   }
 
   if (status.next_submission_deadline) {
-    elements.nextDeadline.textContent = formatUtcTime(
+    elements.nextDeadline.textContent = formatEasternTime(
       status.next_submission_deadline,
     );
-    elements.deadlineNote.textContent = "Submission window closes · UTC";
+    elements.deadlineNote.textContent = "Submission window closes · Eastern Time";
   } else {
     elements.nextDeadline.textContent = "—";
     elements.deadlineNote.textContent = "No deadline available";
   }
 
-  const errors = status.errors;
-  const hasErrorReport = Array.isArray(errors);
-  const reportedErrors = hasErrorReport ? errors : [];
-  elements.errorCount.textContent = hasErrorReport
-    ? String(reportedErrors.length)
-    : "—";
-  elements.errorSummary.textContent = hasErrorReport
-    ? reportedErrors.length === 0
-      ? "No recent collection or submission errors"
-      : `${reportedErrors.length} recent error${reportedErrors.length === 1 ? "" : "s"}`
-    : "Not reported by the API";
-  elements.statusDot.classList.toggle(
-    "has-errors",
-    reportedErrors.length > 0,
-  );
-  elements.systemHealth.classList.toggle(
-    "has-errors",
-    reportedErrors.length > 0,
-  );
-  elements.errorsCard.hidden = reportedErrors.length === 0;
-  elements.errorsList.replaceChildren();
-  for (const error of reportedErrors.slice(0, 5)) {
-    const item = document.createElement("li");
-    const heading = document.createElement("strong");
-    heading.textContent = `${error.source || "System"} · ${
-      error.timestamp ? formatTime(error.timestamp) : "time unavailable"
-    }`;
-    const detail = document.createElement("span");
-    detail.textContent = error.message || "No error details provided.";
-    item.append(heading, detail);
-    elements.errorsList.append(item);
-  }
 }
 
 function renderAcceptedForecasts() {
@@ -359,7 +444,7 @@ function renderAcceptedForecasts() {
   if (accepted.length === 0) {
     setEmptyRows(
       elements.acceptedRows,
-      6,
+      5,
       "No API-accepted forecasts available for this building.",
     );
     return;
@@ -374,14 +459,36 @@ function renderAcceptedForecasts() {
       ? formatDemand(Math.abs(forecast.actual_kw - forecast.prediction_kw))
       : "—";
     addTableRow(elements.acceptedRows, [
-      formatUtcTime(forecast.target_time),
+      formatEasternTime(forecast.target_time),
       `${forecast.horizon_hours} hours`,
-      forecast.model_version,
       formatDemand(forecast.prediction_kw),
       actual,
       absoluteError,
     ]);
   }
+}
+
+function formatCoverage(value) {
+  return Number.isFinite(value) && value >= 0 && value <= 1
+    ? `${(value * 100).toFixed(1)}%`
+    : "—";
+}
+
+function renderHorizonSummary(horizon, summary) {
+  const prefix = `horizon${horizon}`;
+  const mae = elements[`${prefix}Mae`];
+  const rmse = elements[`${prefix}Rmse`];
+  const coverage = elements[`${prefix}Coverage`];
+  const count = elements[`${prefix}Count`];
+  mae.textContent = formatDemand(summary?.mae_kw);
+  rmse.textContent = formatDemand(summary?.rmse_kw);
+  coverage.textContent = formatCoverage(summary?.coverage);
+  const submitted = summary?.submitted_predictions;
+  const eligible = summary?.eligible_predictions;
+  count.textContent =
+    Number.isInteger(submitted) && Number.isInteger(eligible)
+      ? `${submitted} submitted / ${eligible} eligible`
+      : "Counts unavailable";
 }
 
 function renderPerformance() {
@@ -393,6 +500,8 @@ function renderPerformance() {
     elements.coverage.textContent = "—";
     elements.coverageCount.textContent = "No coverage data";
     elements.scoredCount.textContent = "—";
+    renderHorizonSummary(6, null);
+    renderHorizonSummary(24, null);
     setEmptyRows(
       elements.performanceRows,
       5,
@@ -401,95 +510,61 @@ function renderPerformance() {
     return;
   }
 
-  const { evaluation_period: period, overall, metrics } = performance;
+  const { evaluation_period: period, overall, by_horizon, by_building } = performance;
   elements.evaluationPeriod.textContent =
     period?.start && period?.end
-      ? `${formatUtcTime(period.start)} – ${formatUtcTime(period.end)}`
+      ? `${formatEasternTime(period.start)} – ${formatEasternTime(period.end)}`
       : "PERIOD UNAVAILABLE";
   elements.overallMae.textContent = formatDemand(overall?.mae_kw);
   elements.overallRmse.textContent = formatDemand(overall?.rmse_kw);
-  elements.scoredCount.textContent = Number.isInteger(overall?.scored_predictions)
-    ? String(overall.scored_predictions)
+  elements.scoredCount.textContent = Number.isInteger(overall?.submitted_predictions)
+    ? String(overall.submitted_predictions)
     : "—";
   const eligible = overall?.eligible_predictions;
   const submitted = overall?.submitted_predictions;
-  if (Number.isFinite(eligible) && Number.isFinite(submitted) && eligible > 0) {
-    elements.coverage.textContent = `${((submitted / eligible) * 100).toFixed(1)}%`;
+  elements.coverage.textContent = formatCoverage(overall?.coverage);
+  if (Number.isInteger(eligible) && Number.isInteger(submitted)) {
     elements.coverageCount.textContent = `${submitted} submitted / ${eligible} eligible`;
   } else {
-    elements.coverage.textContent = "—";
     elements.coverageCount.textContent = "Coverage data unavailable";
   }
 
-  if (metrics.length === 0) {
-    setEmptyRows(
-      elements.performanceRows,
-      5,
-      "No per-building evaluation results for this period.",
-    );
-    return;
-  }
-
+  renderHorizonSummary(6, by_horizon?.["6"]);
+  renderHorizonSummary(24, by_horizon?.["24"]);
+  const buildingRows = Object.entries(buildings)
+    .filter(([buildingId]) => by_building?.[buildingId])
+    .map(([buildingId, label]) => [label, by_building[buildingId]]);
+  buildingRows.push(["All buildings", overall]);
   elements.performanceRows.replaceChildren();
-  for (const metric of metrics) {
+  for (const [buildingLabel, metric] of buildingRows) {
     addTableRow(elements.performanceRows, [
-      metric.building_id === "all"
-        ? "All buildings"
-        : buildings[metric.building_id] || metric.building_id,
-      Number.isFinite(metric.horizon_hours)
-        ? `${metric.horizon_hours} hours`
-        : "Both horizons",
+      buildingLabel,
       Number.isFinite(metric.mae_kw) ? metric.mae_kw.toFixed(2) : "—",
       Number.isFinite(metric.rmse_kw) ? metric.rmse_kw.toFixed(2) : "—",
-      Number.isInteger(metric.scored_predictions)
-        ? String(metric.scored_predictions)
+      Number.isInteger(metric.submitted_predictions)
+        ? String(metric.submitted_predictions)
         : "—",
+      formatCoverage(metric.coverage),
     ]);
   }
-}
-
-function renderTestAccuracy() {
-  const body = document.querySelector("#test-accuracy-rows");
-  body.replaceChildren();
-  for (const model of dashboardData.models) {
-    if (getModelFamily(model) !== elements.model.value) continue;
-    const metric = model.training_evaluation?.per_building?.find(
-      (entry) => entry.building_id === elements.building.value,
-    );
-    if (metric) {
-      addTableRow(body, [
-        model.name, formatDemand(metric.mae_kw), formatDemand(metric.rmse_kw),
-      ]);
-    }
-  }
-  document.querySelector("#test-accuracy").hidden = body.children.length === 0;
 }
 
 function render() {
   renderSystemStatus();
   const historicalRows = getHistoryRows();
+  const historicalForecasts = getHistoricalForecastRows(historicalRows);
   renderChart(elements.historyChart, elements.historyEmpty, historicalRows, "demand_kw", {
-    label: `${buildings[elements.building.value]} historical demand`,
+    label: `${buildings[elements.building.value]} observed demand`,
+    overlays: [
+      {
+        rows: historicalForecasts,
+        valueKey: "prediction_kw",
+        timeKey: "target_time",
+      },
+    ],
   });
-
-  const forecastRows = getForecastRows();
-  renderChart(
-    elements.forecastChart,
-    elements.forecastEmpty,
-    forecastRows,
-    "prediction_kw",
-    {
-      label: `${buildings[elements.building.value]} model forecast`,
-      showIntervals: true,
-      timeKey: "target_time",
-    },
-  );
   renderAcceptedForecasts();
   renderPerformance();
-  renderTestAccuracy();
-  elements.forecastHorizonValue.textContent = `${elements.forecastHorizon.value} ${
-    elements.forecastHorizon.value === "1" ? "hour" : "hours"
-  }`;
   elements.updated.textContent = dashboardData.updated_at
     ? formatTime(dashboardData.updated_at)
     : "Waiting for data";
@@ -499,24 +574,18 @@ function validateData(data) {
   if (
     !data ||
     !Array.isArray(data.historical_demand) ||
-    !Array.isArray(data.models) ||
     !Array.isArray(data.accepted_forecasts) ||
     !data.system_status ||
-    (data.system_status.errors !== null &&
-      !Array.isArray(data.system_status.errors)) ||
     (data.performance !== null &&
-      (!data.performance || !Array.isArray(data.performance.metrics)))
+      (!data.performance ||
+        !data.performance.overall ||
+        typeof data.performance.overall !== "object" ||
+        !data.performance.by_horizon ||
+        typeof data.performance.by_horizon !== "object" ||
+        !data.performance.by_building ||
+        typeof data.performance.by_building !== "object"))
   ) {
     throw new Error("Forecast data does not match the dashboard data format.");
-  }
-  for (const model of data.models) {
-    if (
-      typeof model.id !== "string" ||
-      typeof model.name !== "string" ||
-      !Array.isArray(model.forecasts)
-    ) {
-      throw new Error("Each model must include an id, name, and forecasts array.");
-    }
   }
 }
 
@@ -530,26 +599,6 @@ async function loadData() {
     const data = await response.json();
     validateData(data);
     dashboardData = data;
-
-    const previousModel = elements.model.value;
-    elements.model.replaceChildren();
-    const modelFamilies = [
-      ...new Set(data.models.map((model) => getModelFamily(model))),
-    ];
-    for (const family of modelFamilies) {
-      const option = document.createElement("option");
-      option.value = family;
-      option.textContent = family;
-      elements.model.append(option);
-    }
-    if (modelFamilies.includes(previousModel)) elements.model.value = previousModel;
-    elements.model.disabled = elements.model.options.length === 0;
-    if (elements.model.options.length === 0) {
-      const option = document.createElement("option");
-      option.value = "";
-      option.textContent = "No model data";
-      elements.model.append(option);
-    }
     render();
   } catch (error) {
     elements.updated.textContent = "Data unavailable";
@@ -558,14 +607,11 @@ async function loadData() {
   }
 }
 
-for (const control of [elements.building, elements.historyRange, elements.model]) {
+for (const control of [elements.building, elements.historyRange]) {
   control.addEventListener("change", () => {
     if (dashboardData) render();
   });
 }
-elements.forecastHorizon.addEventListener("input", () => {
-  if (dashboardData) render();
-});
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) loadData();
