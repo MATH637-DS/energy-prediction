@@ -24,7 +24,7 @@ from energy_prediction.analysis.loaders import (
     load_forecasts,
 )
 from energy_prediction.config import ROOT
-from energy_prediction.features import BUILDING_BLOCKS
+from energy_prediction.ridge.features import BUILDING_BLOCKS
 
 
 def markdown_table(frame: pd.DataFrame, digits: int = 2) -> str:

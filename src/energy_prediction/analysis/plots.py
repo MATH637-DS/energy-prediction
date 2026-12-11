@@ -435,7 +435,7 @@ def plot_residuals(demand: pd.DataFrame, path: Path) -> None:
 
 def plot_temperature_slope_by_hour(demand: pd.DataFrame, path: Path) -> None:
     """Pooled slope of demand on temperature per local hour, with 95% CI and block means."""
-    from energy_prediction.features import BUILDING_BLOCKS
+    from energy_prediction.ridge.features import BUILDING_BLOCKS
 
     slopes = temperature_slopes.hourly_temperature_slopes(demand).xs(
         "all", level="day_type"

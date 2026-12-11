@@ -1,6 +1,6 @@
 """Score the saved src/models/baseline models and the Ridge model on the baselines' own test sets.
 
-uv run python -m energy_prediction.compare_baselines [--lookback-hours 24] [--out FILE]
+uv run python -m energy_prediction.ridge.compare_baselines [--lookback-hours 24] [--out FILE]
 
 Run from the repository root (the baseline code is imported as ``src.models``).
 
@@ -25,8 +25,8 @@ import torch
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.config import ROOT
-from energy_prediction.features import HORIZONS, FeatureBuilder
-from energy_prediction.modeling import TARGET, SeasonalNaive, ridge_model, training_rows
+from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
+from energy_prediction.ridge.modeling import TARGET, SeasonalNaive, ridge_model, training_rows
 from src.models.baseline.neural_network_6h import SimpleNN
 from src.training.split_data import get_xy, load_saved_splits
 
@@ -76,15 +76,17 @@ def baseline_predictions(lookback_hours: int, horizon: int) -> pd.DataFrame:
 
 
 def ridge_predictions(
-    builder: FeatureBuilder,
+    demand: pd.DataFrame,
+    forecasts: pd.DataFrame,
     horizon: int,
     test_origins: pd.DatetimeIndex,
     test_start: pd.Timestamp,
 ) -> pd.DataFrame:
     """Ridge and seasonal naive, trained on targets observed before ``test_start``."""
     frames = []
+    origins = forecast_origins(demand)
     for b in BUILDINGS:
-        rows = training_rows(builder.build(b, horizon, builder.origins()))
+        rows = training_rows(build_features(demand, forecasts, b, horizon, origins))
         train = rows[rows["target_time"] <= test_start]
         test = rows[rows["origin"].isin(test_origins)]
         for name, model in {
@@ -108,12 +110,12 @@ def ridge_predictions(
 
 def compare(lookback_hours: int = 24) -> pd.DataFrame:
     loaded = load_forecasts()
-    builder = FeatureBuilder(load_demand(), loaded.table)
+    demand = load_demand()
     results = []
     for h in HORIZONS:
         base, test_start = baseline_predictions(lookback_hours, h)
         origins = pd.DatetimeIndex(base["origin"].unique())
-        ours = ridge_predictions(builder, h, origins, test_start)
+        ours = ridge_predictions(demand, loaded.table, h, origins, test_start)
         both = pd.concat([base, ours], ignore_index=True)
         # score only origins every model predicted
         per_model = both.groupby("model")["origin"].apply(set)

@@ -75,8 +75,8 @@ Demand is first averaged to one value per (local day, local hour), so each day c
   - Weekday vs weekend shows whether weekends need their own slopes.
 - `slope_matrix()` reshapes those slopes into an hour × building table.
 - `block_slopes()` fits one slope per time-of-day block, with hour fixed effects as in the model. It
-  takes the same block format as `features.BuildingConfig`, one set or a dict per building
-  (`features.BUILDING_BLOCKS`).
+  takes the same block format as `ridge.features.BUILDING_BLOCKS`, one set or a dict per
+  building.
 
 ### `__main__.py`: entry point
 Runs every function above, prints the tables, and writes the CSVs and `summary.md`.

@@ -1,11 +1,9 @@
-from datetime import date
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.features import BuildingConfig, FeatureBuilder, FeatureConfig
+from energy_prediction.ridge.features import block_of, build_features, live_features
 
 START = pd.Timestamp("2026-10-27T00:00:00Z")
 ORIGIN = pd.Timestamp("2026-11-05T12:00:00Z")  # Thursday, after DST end
@@ -50,38 +48,34 @@ def hours(ts: pd.Timestamp) -> float:
     return (ts - START) / pd.Timedelta(hours=1)
 
 
-@pytest.fixture
-def builder() -> FeatureBuilder:
-    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
-    return FeatureBuilder(make_demand(), forecasts)
+FORECASTS = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
 
 
-def row(
-    builder: FeatureBuilder, horizon: int, origin: pd.Timestamp = ORIGIN
-) -> pd.Series:
-    return builder.build("residence", horizon, pd.DatetimeIndex([origin])).iloc[0]
+def row(horizon, origin=ORIGIN, demand=None, forecasts=FORECASTS, **kwargs):
+    demand = make_demand() if demand is None else demand
+    table = build_features(demand, forecasts, "residence", horizon, [origin], **kwargs)
+    return table.iloc[0]
 
 
-def test_24h_day_lag_is_latest_published_reading(builder: FeatureBuilder) -> None:
-    r = row(builder, 24)
+def test_24h_day_lag_is_latest_published_reading():
+    r = row(24)
     assert r["demand_day_lag"] == minutes(ORIGIN - pd.Timedelta(minutes=15))
     assert r["demand_day_lag_age_min"] == 15
 
 
-def test_6h_day_lag_is_same_time_yesterday(builder: FeatureBuilder) -> None:
-    r = row(builder, 6)
+def test_6h_day_lag_is_same_time_yesterday():
+    r = row(6)
     assert r["demand_day_lag"] == minutes(
         ORIGIN + pd.Timedelta(hours=6) - pd.Timedelta(hours=24)
     )
     assert r["demand_day_lag_age_min"] == 0
 
 
-def test_reading_published_after_cutoff_is_not_used() -> None:
+def test_reading_published_after_cutoff_is_not_used():
     demand = make_demand()
     late = ORIGIN - pd.Timedelta(minutes=15)
     demand.loc[late, "published_at"] = ORIGIN + pd.Timedelta(minutes=1)
-    b = FeatureBuilder(demand, make_forecasts([ORIGIN - pd.Timedelta(hours=1)]))
-    r = row(b, 24)
+    r = row(24, demand=demand)
     assert r["demand_day_lag"] == minutes(ORIGIN - pd.Timedelta(minutes=30))
     # the trailing mean also excludes it
     window = demand.loc[
@@ -92,130 +86,58 @@ def test_reading_published_after_cutoff_is_not_used() -> None:
     assert r["demand_mean_24h"] == pytest.approx(expected)
 
 
-def test_week_lag(builder: FeatureBuilder) -> None:
-    r = row(builder, 6)
+def test_week_lag():
+    r = row(6)
     assert r["demand_week_lag"] == minutes(r["target_time"] - pd.Timedelta(hours=168))
 
 
-def test_forecast_snapshot_collected_after_cutoff_is_ignored() -> None:
+def test_forecast_snapshot_collected_after_cutoff_is_ignored():
     early = ORIGIN - pd.Timedelta(minutes=70)
     after_cutoff = ORIGIN - pd.Timedelta(minutes=5)  # cutoff is origin - 10 min
-    b = FeatureBuilder(
-        make_demand(), make_forecasts([early, after_cutoff], offset=100.0)
-    )
-    r = row(b, 6)
+    r = row(6, forecasts=make_forecasts([early, after_cutoff], offset=100.0))
     assert r["temp_fc"] == hours(r["target_time"])  # offset 0 -> early snapshot
 
 
-def test_temperature_window_mean(builder: FeatureBuilder) -> None:
-    r = row(builder, 6)
+def test_no_snapshot_before_cutoff_gives_nan_temperature():
+    r = row(6, forecasts=make_forecasts([ORIGIN]))
+    assert np.isnan(r["temp_fc"]) and np.isnan(r["temp_fc_mean_2h"])
+
+
+def test_temperature_window_mean():
+    r = row(6)
     target_h = hours(r["target_time"])
     assert r["temp_fc_mean_2h"] == pytest.approx(((target_h - 1) + (target_h - 2)) / 2)
 
 
-def test_local_hour_across_dst_end(builder: FeatureBuilder) -> None:
+def test_local_hour_across_dst_end():
     origins = pd.DatetimeIndex(["2026-10-30T07:00:00Z", "2026-11-03T07:00:00Z"])
-    table = builder.build("classroom", 6, origins)
+    table = build_features(make_demand(), FORECASTS, "classroom", 6, origins)
     assert list(table["hour_local"]) == [9, 8]  # 13:00 UTC is 09 EDT, then 08 EST
 
 
-def test_holiday_counts_as_weekend() -> None:
-    config = FeatureConfig(holidays=frozenset({date(2026, 11, 5)}))
-    b = FeatureBuilder(
-        make_demand(), make_forecasts([ORIGIN - pd.Timedelta(hours=1)]), config
-    )
-    assert row(b, 6)["day_type"] == "weekend"
-    assert row(b, 24)["day_type"] == "weekday"  # Friday 6 Nov
-    assert "dow_local" not in row(b, 6).index
+def test_day_type():
+    assert row(6)["day_type"] == "weekday"  # Thursday 5 Nov
+    saturday = ORIGIN + pd.Timedelta(days=2)
+    assert row(6, origin=saturday)["day_type"] == "weekend"
 
 
-def test_blocks_are_per_building() -> None:
-    config = FeatureConfig(
-        buildings={
-            **FeatureConfig().buildings,
-            "classroom": BuildingConfig(
-                blocks=(("closed", 0), ("open", 8), ("closed_pm", 17))
-            ),
-        }
-    )
-    b = FeatureBuilder(
-        make_demand(), make_forecasts([ORIGIN - pd.Timedelta(hours=1)]), config
-    )
+def test_blocks_are_per_building():
     # target 18:00 UTC = 13:00 EST
-    assert (
-        b.build("classroom", 6, pd.DatetimeIndex([ORIGIN]))["block"].iloc[0] == "open"
-    )
-    assert (
-        b.build("residence", 6, pd.DatetimeIndex([ORIGIN]))["block"].iloc[0] == "midday"
-    )
+    assert row(6)["block"] == "midday"  # residence default
+    custom = (("closed", 0), ("open", 8), ("closed_pm", 17))
+    assert row(6, blocks=custom)["block"] == "open"
 
 
-def test_live_row_matches_backtest_row(builder: FeatureBuilder) -> None:
-    live = builder.build_live("residence", 24, ORIGIN)
-    full = builder.build("residence", 24, pd.DatetimeIndex([ORIGIN]))
+def test_live_row_matches_backtest_row():
+    demand = make_demand()
+    live = live_features(demand, FORECASTS, "residence", 24, ORIGIN)
+    full = build_features(demand, FORECASTS, "residence", 24, [ORIGIN])
     pd.testing.assert_frame_equal(
         live, full.drop(columns=["target_kw", "target_scorable"])
     )
     assert not np.isnan(full["target_kw"].iloc[0])
 
 
-def test_bad_block_config_rejected() -> None:
+def test_bad_blocks_rejected():
     with pytest.raises(ValueError):
-        BuildingConfig(blocks=(("a", 6), ("b", 12)))
-
-
-def long_row(
-    forecasts: pd.DataFrame, source: str, horizon: int, window: int = 24
-) -> pd.Series:
-    config = FeatureConfig(long_temp_hours=window, long_temp_source=source)
-    return FeatureBuilder(make_demand(), forecasts, config).build(
-        "residence", horizon, pd.DatetimeIndex([ORIGIN])
-    ).iloc[0]
-
-
-def test_long_temperature_observed_then_latest_forecast() -> None:
-    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
-    r = long_row(forecasts, "observed", horizon=6)
-    # 6 h horizon, 24 h window: ORIGIN-18h .. ORIGIN-1h are published by the
-    # cutoff (observed 10 °C); ORIGIN .. ORIGIN+5h come from the forecast.
-    future = [hours(ORIGIN + pd.Timedelta(hours=j)) for j in range(6)]
-    assert r["temp_long_24h"] == pytest.approx((18 * 10.0 + sum(future)) / 24)
-
-
-def test_long_temperature_old_forecast_uses_snapshot_from_window_start() -> None:
-    old = ORIGIN - pd.Timedelta(hours=19)
-    forecasts = make_forecasts([old, ORIGIN - pd.Timedelta(minutes=70)], offset=100)
-    target = ORIGIN + pd.Timedelta(hours=6)
-    window = [hours(target - pd.Timedelta(hours=k)) for k in range(1, 25)]
-    r6 = long_row(forecasts, "old_forecast", horizon=6)
-    assert r6["temp_long_24h"] == pytest.approx(np.mean(window))  # old snapshot, offset 0
-
-    # 24 h horizon: the window starts at the origin, after the cutoff, so the
-    # newest snapshot by the cutoff is used (offset 100).
-    target = ORIGIN + pd.Timedelta(hours=24)
-    window = [hours(target - pd.Timedelta(hours=k)) + 100 for k in range(1, 25)]
-    r24 = long_row(forecasts, "old_forecast", horizon=24)
-    assert r24["temp_long_24h"] == pytest.approx(np.mean(window))
-
-
-def test_long_temperature_is_nan_without_enough_coverage() -> None:
-    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
-    assert np.isnan(long_row(forecasts, "old_forecast", horizon=6)["temp_long_24h"])
-
-
-def test_long_temperature_is_a_model_input() -> None:
-    from energy_prediction.modeling import temperature_columns
-
-    forecasts = make_forecasts([ORIGIN - pd.Timedelta(minutes=70)])
-    config = FeatureConfig(long_temp_hours=12)
-    table = FeatureBuilder(make_demand(), forecasts, config).build(
-        "residence", 6, pd.DatetimeIndex([ORIGIN])
-    )
-    assert temperature_columns(table) == ["temp_fc", "temp_fc_mean_2h", "temp_long_12h"]
-
-
-def test_bad_long_temperature_config_rejected() -> None:
-    with pytest.raises(ValueError):
-        FeatureConfig(long_temp_hours=0)
-    with pytest.raises(ValueError):
-        FeatureConfig(long_temp_source="observed_later")
+        block_of([3], (("a", 6), ("b", 12)))

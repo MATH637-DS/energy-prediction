@@ -6,7 +6,6 @@ import pandas as pd
 import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.features import FeatureBuilder
 
 START = pd.Timestamp("2026-10-27T00:00:00Z")
 
@@ -44,8 +43,9 @@ def make_data(days: int = 14) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 @pytest.fixture
-def make_builder() -> Callable[..., FeatureBuilder]:
-    return lambda days=14: FeatureBuilder(*make_data(days))
+def make_inputs() -> Callable[..., tuple[pd.DataFrame, pd.DataFrame]]:
+    """``make_inputs(days)`` -> (demand, forecasts) for the feature functions."""
+    return make_data
 
 
 @pytest.fixture

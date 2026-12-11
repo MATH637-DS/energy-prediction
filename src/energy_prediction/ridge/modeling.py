@@ -25,9 +25,12 @@ TARGET = "target_kw"
 
 
 def temperature_columns(table: pd.DataFrame) -> list[str]:
-    """``temp_fc`` plus the window-mean columns, whatever their window lengths."""
+    """``temp_fc`` plus the window-mean columns, whatever their window lengths.
+
+    Also picks up ``temp_long_*`` columns that ``compare_temp_memory`` adds.
+    """
     windows = [
-        c for c in table.columns if c.startswith("temp_fc_mean_")
+        c for c in table.columns if c.startswith(("temp_fc_mean_", "temp_long_"))
     ]
     return ["temp_fc", *windows]
 

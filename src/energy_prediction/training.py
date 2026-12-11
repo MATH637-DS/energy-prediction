@@ -20,8 +20,8 @@ from sklearn.base import BaseEstimator
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.config import ARTIFACTS_DIR
-from energy_prediction.features import HORIZONS, FeatureBuilder
-from energy_prediction.modeling import ACTIVE_MODEL, MODELS, TARGET, training_rows
+from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
+from energy_prediction.ridge.modeling import ACTIVE_MODEL, MODELS, TARGET, training_rows
 
 MODELS_DIR = ARTIFACTS_DIR / "models"
 MIN_TRAINING_ROWS = 48
@@ -30,7 +30,7 @@ Key = tuple[str, int]  # (building, horizon_hours)
 
 
 def fit_models(
-    builder: FeatureBuilder, model_name: str = ACTIVE_MODEL
+    demand: pd.DataFrame, forecasts: pd.DataFrame, model_name: str = ACTIVE_MODEL
 ) -> tuple[dict[Key, BaseEstimator], list[dict[str, Any]]]:
     """Fit ``MODELS[model_name]`` for every building and horizon.
 
@@ -38,12 +38,13 @@ def fit_models(
     """
     if model_name not in MODELS:
         raise ValueError(f"unknown model {model_name!r}; choose from {sorted(MODELS)}")
-    origins = builder.origins()
+    origins = forecast_origins(demand)
     models = {}
     summary = []
     for building in BUILDINGS:
         for horizon in HORIZONS:
-            rows = training_rows(builder.build(building, horizon, origins))
+            table = build_features(demand, forecasts, building, horizon, origins)
+            rows = training_rows(table)
             if len(rows) < MIN_TRAINING_ROWS:
                 raise ValueError(
                     f"{building} {horizon}h: only {len(rows)} usable rows "
@@ -110,8 +111,7 @@ def main() -> None:
     forecasts = load_forecasts()
     if forecasts.skipped:
         print(f"WARNING: skipped {len(forecasts.skipped)} malformed forecast entries")
-    builder = FeatureBuilder(demand, forecasts.table)
-    models, summary = fit_models(builder, args.model)
+    models, summary = fit_models(demand, forecasts.table, args.model)
 
     trained_at = datetime.now(UTC)
     metadata = {

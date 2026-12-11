@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from energy_prediction.modeling import (
+from energy_prediction.ridge.modeling import (
     PurgedTimeSeriesSplit,
     RidgeFeatures,
     SeasonalNaive,
