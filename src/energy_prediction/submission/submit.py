@@ -28,7 +28,7 @@ from sklearn.base import BaseEstimator
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.collection.demand import get, load_credentials
 from energy_prediction.config import DATA_DIR
-from energy_prediction.features import HORIZONS, FeatureBuilder
+from energy_prediction.ridge.features import HORIZONS, live_features
 from energy_prediction.training import Key, load_current
 
 SUBMISSIONS_DIR = DATA_DIR / "submissions"
@@ -71,14 +71,15 @@ def make_bundle(
     origin: pd.Timestamp,
     version: str,
     models: dict[Key, BaseEstimator],
-    builder: FeatureBuilder,
+    demand: pd.DataFrame,
+    forecasts: pd.DataFrame,
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """The request body for ``origin`` and the source of each prediction."""
     predictions = []
     sources = {}
     for building in BUILDINGS:
         for horizon in HORIZONS:
-            row = builder.build_live(building, horizon, origin)
+            row = live_features(demand, forecasts, building, horizon, origin)
             value, source = predict_one(models.get((building, horizon)), row)
             predictions.append(
                 {
@@ -187,8 +188,8 @@ def new_bundle(
         print(f"WARNING: {e}; every prediction will use the fallback")
         version, models = "fallback-seasonal-naive", {}
     demand = load_demand()
-    builder = FeatureBuilder(demand, load_forecasts().table)
-    bundle, sources = make_bundle(origin, version, models, builder)
+    forecasts = load_forecasts().table
+    bundle, sources = make_bundle(origin, version, models, demand, forecasts)
     info = {"latest_reading": iso(demand.index.max()), "sources": sources}
     return write_json(path, bundle), bundle, info
 

@@ -112,7 +112,7 @@ def block_slopes(demand: pd.DataFrame, blocks: Blocks | dict[str, Blocks]) -> pd
     """Pooled slope per time-of-day block: demand ~ hour fixed effects + weekend + temperature.
 
     Hour fixed effects keep the schedule out of the slope, as in the model.
-    ``blocks`` uses the (name, first hour) format of ``features.BuildingConfig``,
+    ``blocks`` uses the (name, first hour) format of ``ridge.features.BUILDING_BLOCKS``,
     either one set for all buildings or a dict per building. A repeated name
     (e.g. night before and after the day) is one block with one slope; the
     result has a row per contiguous segment so it can be drawn.

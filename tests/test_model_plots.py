@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.model_plots import (
+from energy_prediction.ridge.model_plots import (
     accuracy_table,
     covariance_columns,
     feature_covariance,
@@ -14,7 +14,7 @@ from energy_prediction.model_plots import (
     plot_ridge_accuracy_by_fold,
     summarize_folds,
 )
-from energy_prediction.modeling import backtest
+from energy_prediction.ridge.modeling import backtest
 from test_modeling import make_table
 
 

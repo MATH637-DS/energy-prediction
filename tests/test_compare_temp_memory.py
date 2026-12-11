@@ -1,6 +1,6 @@
 import pandas as pd
 
-from energy_prediction.compare_temp_memory import BASE, summarize, with_deltas
+from energy_prediction.ridge.compare_temp_memory import BASE, summarize, with_deltas
 
 
 def test_deltas_are_paired_by_fold() -> None:

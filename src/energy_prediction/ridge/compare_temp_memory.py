@@ -1,9 +1,9 @@
 """Does a longer temperature memory help Ridge? Paired backtest of window variants.
 
-    uv run python -m energy_prediction.compare_temp_memory [--out report/modeling/temp_memory]
+    uv run python -m energy_prediction.ridge.compare_temp_memory [--out report/modeling/temp_memory]
 
-Variants add a ``temp_long_{w}h`` column (see ``FeatureConfig``) to the current
-features:
+Variants add a ``temp_long_{w}h`` column (``long_temperature`` below) to the
+current features:
 - A, "old forecast": one forecast snapshot collected by the window start
 - B, "observed + latest": measured temperature for hours published by the
   cutoff, the newest forecast for the rest
@@ -17,6 +17,7 @@ Writes folds.csv, summary.csv and two figures to ``--out``.
 from __future__ import annotations
 
 import argparse
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -32,9 +33,17 @@ from energy_prediction.analysis.plots import (
     finish,
 )
 from energy_prediction.config import ROOT
-from energy_prediction.features import HORIZONS, FeatureBuilder, FeatureConfig
-from energy_prediction.model_plots import plt, table_figure
-from energy_prediction.modeling import backtest, ridge_model, training_rows
+from energy_prediction.ridge.features import (
+    HORIZONS,
+    MIN_COVERAGE,
+    build_features,
+    forecast_at,
+    forecast_origins,
+    forecast_series,
+    latest_snapshot,
+)
+from energy_prediction.ridge.model_plots import plt, table_figure
+from energy_prediction.ridge.modeling import backtest, ridge_model, training_rows
 
 BASE = "current"
 # name -> (window hours, source); None = today's features
@@ -55,33 +64,65 @@ LABELS = {
 COLORS = {"A 12h": PRIMARY, "A 24h": SECONDARY, "B 12h": "#00b894", "B 24h": "#f2a600"}
 
 
-def builders(
-    demand: pd.DataFrame, forecasts: pd.DataFrame
-) -> dict[str, FeatureBuilder]:
-    out = {}
-    for name, spec in VARIANTS.items():
-        config = (
-            FeatureConfig()
-            if spec is None
-            else FeatureConfig(long_temp_hours=spec[0], long_temp_source=spec[1])
+def long_temperature(demand, forecasts, table, hours, source):
+    """Mean temperature over the ``hours`` hours before each target in ``table``.
+
+    source "old_forecast": the newest snapshot collected by the window start
+    (or by the cutoff, if that is earlier). source "observed": measured
+    temperature where published by the cutoff, else the latest forecast.
+    NaN where fewer than MIN_COVERAGE of the hours have a value.
+    """
+    target = pd.DatetimeIndex(table["target_time"])
+    cutoff = pd.DatetimeIndex(table["cutoff"])
+    temps = forecast_series(forecasts)
+    times = [target - pd.Timedelta(hours=k) for k in range(1, hours + 1)]
+    if source == "old_forecast":
+        start = target - pd.Timedelta(hours=hours)
+        old = latest_snapshot(temps, cutoff.where(cutoff <= start, start))
+        columns = [forecast_at(temps, old, t) for t in times]
+    elif source == "observed":
+        snapshot = latest_snapshot(temps, cutoff)
+        columns = []
+        for t in times:
+            observed = demand["temperature_c"].reindex(t).to_numpy(dtype=float)
+            pub = demand["published_at"].reindex(t)
+            known = pub.notna().to_numpy() & (pub.to_numpy() <= cutoff.to_numpy())
+            use = known & ~np.isnan(observed)
+            columns.append(np.where(use, observed, forecast_at(temps, snapshot, t)))
+    else:
+        raise ValueError(f"unknown source {source!r}")
+    window = np.column_stack(columns)
+    enough = np.isfinite(window).mean(axis=1) >= MIN_COVERAGE
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.where(enough, np.nanmean(window, axis=1), np.nan)
+
+
+def variant_table(demand, forecasts, building, horizon, origins, spec):
+    """The feature table plus the variant's long-temperature column, if any."""
+    table = build_features(demand, forecasts, building, horizon, origins)
+    if spec is not None:
+        hours, source = spec
+        table[f"temp_long_{hours}h"] = long_temperature(
+            demand, forecasts, table, hours, source
         )
-        out[name] = FeatureBuilder(demand, forecasts, config)
-    return out
+    return table
 
 
 def paired_backtest(
-    variant_builders: dict[str, FeatureBuilder],
+    demand: pd.DataFrame,
+    forecasts: pd.DataFrame,
     n_splits: int = 5,
     test_days: int = 2,
 ) -> pd.DataFrame:
     """Ridge backtest per variant, building and horizon, on shared rows and folds."""
-    origins = next(iter(variant_builders.values())).origins()
+    origins = forecast_origins(demand)
     frames = []
     for b in BUILDINGS:
         for h in HORIZONS:
             tables = {
-                name: training_rows(fb.build(b, h, origins))
-                for name, fb in variant_builders.items()
+                name: training_rows(variant_table(demand, forecasts, b, h, origins, spec))
+                for name, spec in VARIANTS.items()
             }
             common = set.intersection(*(set(t["origin"]) for t in tables.values()))
             for name, table in tables.items():
@@ -208,7 +249,7 @@ def main() -> None:
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
     results = paired_backtest(
-        builders(load_demand(), loaded.table), args.splits, args.test_days
+        load_demand(), loaded.table, args.splits, args.test_days
     )
     deltas = with_deltas(results)
     summary = summarize(deltas)
