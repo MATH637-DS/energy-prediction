@@ -1,36 +1,51 @@
-% Build from report/slides with: latexmk -xelatex campus_demand.tex
+% !TeX program = xelatex
+% From the repository root: latexmk -cd -xelatex report/slides/campus_demand.tex
 \documentclass[aspectratio=169,11pt]{beamer}
-\usepackage{fontspec}
+\usepackage{iftex}
 \usefonttheme{professionalfonts}
 \usefonttheme{serif}
-\setmainfont{PlayfairDisplay-Regular.otf}[BoldFont=PlayfairDisplay-Bold.otf,ItalicFont=PlayfairDisplay-Italic.otf,BoldItalicFont=PlayfairDisplay-BoldItalic.otf]
-\setsansfont{PlayfairDisplay-Regular.otf}[BoldFont=PlayfairDisplay-Bold.otf,ItalicFont=PlayfairDisplay-Italic.otf]
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{newtxtext}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
+    {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}}
+\fi
+% Support builds launched from slides/, report/, or the repository root.
+\graphicspath{{./}{../}{slides/}{report/slides/}{report/}}
 \setbeamerfont{normal text}{size=\small}
 \usepackage{booktabs,pgfplots}
 \pgfplotsset{compat=1.18}
 \definecolor{ink}{HTML}{2B2C30}
-\definecolor{teal}{HTML}{0076A8}
-\definecolor{rust}{HTML}{243F67}
-\definecolor{muted}{HTML}{4B646C}
+\definecolor{fern}{HTML}{246344}
+\definecolor{olive}{HTML}{797341}
+\definecolor{muted}{HTML}{516057}
 \definecolor{paper}{HTML}{FFFFFF}
 \setbeamercolor{normal text}{fg=ink,bg=paper}
-\setbeamercolor{frametitle}{fg=ink}
-\setbeamercolor{structure}{fg=teal}
+
+\setbeamercolor{structure}{fg=fern}
 \setbeamersize{text margin left=9mm,text margin right=9mm}
 \setbeamertemplate{navigation symbols}{}
 \setbeamerfont{frametitle}{size=\Large,series=\bfseries}
 \setbeamertemplate{frametitle}{\vspace{2mm}\insertframetitle\par\vspace{.8mm}\hrule height .9pt\vspace{1.4mm}}
-\definecolor{coverblue}{HTML}{365E8B}
-\definecolor{cyanbar}{HTML}{00B0F0}
-\setbeamercolor{panel}{fg=white,bg=cyanbar}
+\definecolor{forest}{HTML}{143C2B}
+\setbeamercolor{frametitle}{fg=forest}
+\definecolor{pine}{HTML}{24543D}
+\setbeamercolor{panel}{fg=white,bg=pine}
 \newcommand{\panel}[1]{\begin{beamercolorbox}[wd=\linewidth,ht=3.9mm,dp=1.5mm,center]{panel}\small\strut#1\end{beamercolorbox}\vspace{2mm}}
 \AtBeginEnvironment{frame}{\small}
 \setbeamertemplate{footline}{\hspace{9mm}{\scriptsize\color{muted}\insertsectionhead}\hfill{\scriptsize\color{muted}\insertframenumber}\hspace{9mm}\vspace{3mm}}
 \setbeameroption{hide notes}
 \newcommand{\head}[1]{\par\panel{#1}\par}
 \newcommand{\source}[1]{\par\vfill{\scriptsize\color{muted}#1}\par}
+% Read the same PNG assets used by the report; a clean build needs no plot-generation step.
+\newcommand{\reportchart}[2]{%
+  \par\noindent\makebox[\linewidth][c]{\includegraphics[width=\linewidth,height=5.55cm,keepaspectratio]{#1}}%
+  \par\vspace{1.5mm}\noindent #2\par}
 \newcommand{\cue}[2]{\note{\textbf{Notes}\begin{itemize}\item #1\end{itemize}\textbf{Sources}\begin{itemize}\item #2\end{itemize}}}
-\newcommand{\bigvalue}[1]{{\fontsize{32}{34}\selectfont\bfseries\color{teal}#1}}
+\newcommand{\bigvalue}[1]{{\fontsize{32}{34}\selectfont\bfseries\color{fern}#1}}
 \renewcommand{\arraystretch}{1.22}
 \pgfplotsset{talk/.style={width=.98\linewidth,height=4.65cm,tick label style={font=\scriptsize},label style={font=\small},axis line style={muted},tick style={muted},axis lines=left,ymajorgrids,grid style={black!12},legend style={draw=none,fill=none,font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2},every axis plot/.append style={line width=1.5pt}}}
 \title{Forecasting campus electricity demand}
@@ -42,90 +57,71 @@
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \clip (current page.south west) rectangle (current page.north east);
-\node[inner sep=0pt] at (current page.center){\includegraphics[width=\paperwidth]{gore-hall.jpg}};
-\fill[coverblue,opacity=.82] (current page.south west) rectangle ([yshift=.45\paperheight]current page.south east);
+\node[inner sep=0pt] at (current page.center){\includegraphics[height=\paperheight]{gore-hall-cover.png}};
+\fill[forest,opacity=.82] (current page.south west) rectangle ([yshift=.45\paperheight]current page.south east);
 \node[anchor=west,text=white,font=\fontsize{22}{25}\selectfont] at ([xshift=5mm,yshift=3.05cm]current page.south west){Forecasting Campus Electricity Demand};
-\node[anchor=west,text=white,font=\small] at ([xshift=5mm,yshift=2.45cm]current page.south west){How much electricity will each building use 6 and 24 hours from now?};
+\node[anchor=west,text=white,font=\small] at ([xshift=5mm,yshift=2.45cm]current page.south west){Five campus buildings, 6 and 24 hours ahead};
 \node[anchor=west,text=white,align=left,font=\scriptsize\bfseries] at ([xshift=5mm,yshift=1.75cm]current page.south west){JOHN HENRY COOPER, CONNOR VITZ, GABRIEL DOKUS,\\HAYDEN TAYLOR, AND OM PATEL};
 \node[anchor=south west,text=white,font=\scriptsize] at ([xshift=5mm,yshift=2mm]current page.south west){December 10, 2026};
 \node[anchor=south east,text=white,font=\scriptsize] at ([xshift=-5mm,yshift=2mm]current page.south east){MATH 637, University of Delaware};
 \end{tikzpicture}
 \cue{Our goal was to predict demand for five campus buildings. At noon, for example, we made one prediction for 6 p.m. and another for noon the next day.}{Forecasting Campus Electricity Demand, project overview.}
 \end{frame}}
-\begin{frame}[t]{What We Found}
-\panel{How we checked our predictions}
-The project simulates demand using real Delaware weather. We compared two ways to predict how much electricity each building would use, then checked both predictions against the actual reading.
+\begin{frame}[t]{Ridge cut the average forecast error by about 70\%}
 \begin{center}
-\begin{tabular}{lrr}
-\toprule Average size of the error & 6 hours ahead & 24 hours ahead\\\midrule
-Demand from the same time last week & 33.57 kW & 33.57 kW\\
-Our ridge regression model & \textbf{9.63 kW} & \textbf{10.82 kW}\\\bottomrule
-\end{tabular}
-\end{center}
-Across all five test periods, we found that ridge gave us a smaller average error for every building, both 6 and 24 hours ahead.
-\source{We gave each building and test period equal weight when calculating the averages.}
-\cue{For a Monday at noon, the first approach simply copies what the building used last Monday at noon. Ridge also uses recent readings, the building's schedule, and the temperature forecast.}{Report, Comparing Ridge with the Weekly Rule. Saved backtest folds.}
-\end{frame}
-\begin{frame}[t]{Building Demand Profiles}
-\begin{columns}[T,onlytextwidth]
-\column{.62\textwidth}
-\panel{Average demand by hour}
 \begin{tikzpicture}
-\begin{axis}[talk,xmin=0,xmax=23,ymin=0,ymax=320,xtick={0,6,12,18,23},xlabel={Hour of day on campus},ylabel={Average demand (kW)}]
-\addplot[teal] table[x=local_hour,y=classroom,col sep=comma]{../eda/outputs/hourly_profile.csv};
-\addlegendentry{Gore Hall}
-\addplot[rust,dashed] table[x=local_hour,y=laboratory,col sep=comma]{../eda/outputs/hourly_profile.csv};
-\addlegendentry{Building X}
+\begin{axis}[talk,ybar,width=.85\linewidth,height=5.35cm,ymin=0,bar width=12pt,xtick=data,xticklabels={6 hours ahead,24 hours ahead},ylabel={Mean absolute error (kW)},enlarge x limits=.16,legend columns=3,ymax=42,nodes near coords]
+\addplot[fill=black!35,draw=none] coordinates {(1,33.57) (2,33.57)};
+\addlegendentry{Same time last week}
+\addplot[fill=pine,draw=none] coordinates {(1,9.63) (2,10.82)};
+\addlegendentry{Ridge}
 \end{axis}
 \end{tikzpicture}
-\column{.34\textwidth}
-\head{Gore Hall}Average demand fell from 138 kW on weekdays to 95 kW on weekends.
+\end{center}\source{Five buildings, five test periods. Each building and period counted equally.}
+\cue{For a Monday at noon, the first approach simply copies what the building used last Monday at noon. Ridge also uses recent readings, the building's schedule, and the temperature forecast.}{Report, Comparing Ridge with the Weekly Rule. Saved backtest folds.}
+\end{frame}
+\begin{frame}[t]{Which meter readings could we use?}
+The API simulates demand for five buildings using real Delaware weather. We kept one slot every 15 minutes so that looking back one day always meant the same time yesterday.
 \par\medskip
-\head{Building X}The lab averaged about 267--268 kW on both day types.
-\end{columns}
-\source{October 27--November 20 readings. The lines average all days at each hour.}
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+October 27--December 1 & Quarter-hour readings\\\midrule
+Expected & 3,367\\
+Collected & 3,366\\
+Fresh enough to score a forecast & 3,306\\\bottomrule
+\end{tabular}
+\end{center}
+\par\smallskip We kept the 60 stale readings as past demand when needed. Only fresh measurements could tell us how far a prediction missed.
+\cue{The only missing timestamp was November 20 at 02:00 UTC. The exploratory analysis used 2,291 readings through November 20.}{Report, Data Preparation and Collecting and Checking the Data.}
+\end{frame}
+\begin{frame}[t]{Gore Hall and the library follow different schedules}
+\reportchart{eda/figures/02_hourly_profile.png}{Gore Hall averaged 138 kW on weekdays and 95 kW on weekends. Morris Library stayed busy later, with demand remaining high until about 10 p.m.}
 \cue{The library is another example. Demand rises around opening time but stays high much later into the evening than at Gore Hall.}{Report, Day of Week and Time Analysis. Hourly profile and weekday/weekend summaries.}
 \end{frame}
-\begin{frame}[t]{Demand and Outdoor Temperature}
-\begin{columns}[T,onlytextwidth]
-\column{.56\textwidth}\panel{Average demand increase per $1^\circ$C colder day}
-\begin{tikzpicture}
-\begin{axis}[talk,width=.85\linewidth,xbar,bar width=6pt,xmin=0,xmax=11,height=4.9cm,ytick={1,2,3,4,5},yticklabels={Building X,Gore Hall,Morris Library,Lil Bob Gym,Brown Hall},xlabel={Change in daily mean demand (kW)},nodes near coords,point meta=x,nodes near coords style={font=\scriptsize},enlarge y limits=.18]
-\addplot[fill=cyanbar,draw=none] coordinates {(1.84,1)(2.60,2)(4.43,3)(6.62,4)(9.02,5)};
-\end{axis}\end{tikzpicture}
-\column{.41\textwidth}\panel{Why fit each building separately?}
-A day that averaged one degree colder corresponded to 9 kW more demand at Brown Hall. The same difference at Building X was under 2 kW.
-\par\medskip These estimates describe whole days. We use the forecast for the target hour when making a prediction.
-\end{columns}
-\source{Daily mean demand and temperature, 23 days.}
+\begin{frame}[t]{Brown Hall used more power on colder days}
+\reportchart{eda/figures/05_temperature_response.png}{Across 23 days, a 1°C lower daily average corresponded to 9.02 kW more demand at Brown Hall, 6.62 kW at the gym, and 1.84 kW at Building X.}
 \cue{The gym, library, and classroom fell between these two buildings. We observed a relationship in simulated demand. We did not measure heating equipment directly.}{Report, Temperature and Forecast Analysis. Daily temperature response estimates.}
 \end{frame}
-\begin{frame}[t]{The Noon Forecast}
-\head{The building's schedule}For 6 p.m. today, is the building usually busy at that hour on this kind of day?
-\par\medskip
-\head{The weather expected at 6 p.m.}We use the forecast we had by 11:50 a.m. The weather the building actually experiences comes later.
-\par\medskip
-\head{Demand we already know}Yesterday at 6 p.m. gives a recent comparison. The same time last week gives a schedule comparison. We also use the average over the last day.
-\cue{For noon tomorrow, today's noon reading is still ten minutes away at the cutoff. We substitute the most recent published reading for the daily comparison.}{Report, Inputs for the Ridge Model.}
+\begin{frame}[t]{Which past readings help predict demand?}
+\reportchart{eda/figures/03_autocorrelation.png}{Gore Hall tracked the same hour last week closely (correlation 0.88). Brown Hall tracked yesterday more closely (0.81) than last week (0.66).}
+\cue{Gore Hall has the strongest weekly correlation. For noon tomorrow, today's noon reading is still ten minutes away at the cutoff. We substitute the most recent published reading for the daily comparison.}{Report, Day of Week and Time Analysis and Inputs for the Ridge Model. Autocorrelation summary.}
 \end{frame}
-\begin{frame}[t]{Submission Timeline}
-\panel{The 15 minutes before a forecast is due}
-\begin{center}\begin{tikzpicture}[x=.78cm,y=1cm,font=\small]
+\begin{frame}[t]{How we submit a noon forecast}
+\vspace{7mm}\begin{center}\begin{tikzpicture}[x=.78cm,y=1cm,font=\small]
 \draw[ink,thick,->] (0,0)--(15.5,0);
 \foreach \x/\time/\label/\dir in {0/11:45/Window opens/1,1/11:46/Collector runs/-1,5/11:50/Input cutoff/1,6/11:51/Submission starts/-1,15/Noon/Deadline/1}{
-\draw[teal] (\x,0)--(\x,.56*\dir);
-\fill[teal] (\x,0) circle(2pt);
+\draw[fern] (\x,0)--(\x,.56*\dir);
+\fill[fern] (\x,0) circle(2pt);
 \node[align=center,anchor=center] at (\x,.9*\dir){\textbf{\time}\\\label};}
 \end{tikzpicture}\end{center}
-\medskip All five buildings and both forecast horizons go in one submission. If ridge cannot produce a valid value, we try last week's reading and then the daily demand input.
-\par\medskip The dashboard pairs accepted forecasts with the actual readings as they arrive.
+\source{Each submission carries ten predictions. If ridge cannot produce one, we try last week's reading, then the daily demand input. The server saves the API receipt after acceptance.}
 \cue{The Ubuntu server collects readings every 15 minutes. It saves each request before sending and records a receipt after acceptance. GitHub Pages serves a separate dashboard refreshed hourly.}{Report, Forecasting and Submitting Predictions and The Server and Dashboard.}
 \end{frame}
-\begin{frame}[t]{Live Forecast Results}
+\begin{frame}[t]{The API scored 810 of 1,505 eligible predictions}
 \begin{columns}[T,onlytextwidth]
 \column{.52\textwidth}\panel{Share of eligible predictions submitted}
 \begin{tikzpicture}\begin{axis}[talk,width=.91\linewidth,xbar stacked,bar width=11pt,xmin=0,xmax=100,xtick={0,25,50,75,100},xlabel={Share of eligible predictions (\%)},height=4cm,ytick={1,2},yticklabels={24 hours,6 hours},enlarge y limits=.65,legend columns=2]
-\addplot[fill=cyanbar,draw=none] coordinates {(50.7,1)(56.6,2)};\addlegendentry{Scored}
+\addplot[fill=pine,draw=none] coordinates {(50.7,1)(56.6,2)};\addlegendentry{Scored}
 \addplot[fill=black!22,draw=none] coordinates {(49.3,1)(43.4,2)};\addlegendentry{Missing}
 \end{axis}\end{tikzpicture}
 \column{.45\textwidth}\panel{Error on submitted predictions}
@@ -133,143 +129,106 @@ A day that averaged one degree colder corresponded to 9 kW more demand at Brown 
 6 hours & 450 & 9.865\\
 24 hours & 360 & 10.471\\
 Overall & 810 & 10.135\\\bottomrule\end{tabular}
-\par\medskip We submitted 810 of 1,505 eligible predictions (53.8\%). The scoreboard records no submission for the other 695.
-\end{columns}
-\source{Official API scoreboard for November 30--December 7.}
+\end{columns}\source{November 30--December 7. Coverage was 53.8\%. Each building had 162 scored predictions. Brown Hall had the largest live MAE (13.38 kW).}
 \cue{The ten most recent bundles arrived nearly nine minutes early. Those hours alone cannot explain the week. The scoreboard cannot distinguish a late start, downtime, or missed deadlines.}{December 7 dashboard export, performance and recent accepted forecasts.}
 \end{frame}
-\begin{frame}[t]{Clock Changes and Thanksgiving}
+\begin{frame}[t]{Opening time stayed at 8 a.m. when the clocks changed}
+\reportchart{eda/figures/04_dst_ramp.png}{At Gore Hall and Morris Library, the morning rise shifted from noon to 1 p.m. UTC after November 1. Using campus time kept the model aligned with opening hours.}
+\cue{During the transition week, looking back exactly 168 hours could pick a reading one hour away from the intended local time.}{Report, Clock Changes and Thanksgiving Break Affecting Demand.}
+\end{frame}
+\begin{frame}[t]{Gore Hall used less electricity over Thanksgiving}
 \begin{columns}[T,onlytextwidth]
 \column{.54\textwidth}\panel{Average demand at Gore Hall}
 \begin{tikzpicture}\begin{axis}[talk,ybar,bar width=15pt,ymin=0,ymax=220,height=4.7cm,xtick={1,2,3,4},xticklabels={Wed.,Thu.,Fri.,Sat.},ylabel={Daily mean demand (kW)},nodes near coords,nodes near coords style={font=\scriptsize},enlarge x limits=.2]
-\addplot[fill=cyanbar,draw=none] coordinates {(1,181.6)(2,160.0)(3,144.4)(4,95.5)};
+\addplot[fill=pine,draw=none] coordinates {(1,181.6)(2,160.0)(3,144.4)(4,95.5)};
 \end{axis}\end{tikzpicture}
-\column{.43\textwidth}\panel{Two schedule decisions}
-Gore Hall drew less power on Thanksgiving, but it was also warmer. We kept Thursday and Friday as weekdays.
-\par\medskip Gore Hall and Morris Library still picked up around 8 a.m. after the clocks changed. We used the hour on campus to keep that opening time consistent.
+\column{.41\textwidth}\panel{November 25--28}
+Thursday was warmer as well. We kept Thanksgiving and Friday in the weekday group.
 \end{columns}
-\source{November 25--28 daily means. The clock change was November 1.}
 \cue{The archive covers one autumn clock change and one Thanksgiving. Summer cooling and longer breaks still need their own evaluation.}{Report, Clock Changes and Thanksgiving Break Affecting Demand.}
 \end{frame}
 \section{Models and evaluation}
-\begin{frame}[t]{Initial Model Results}
-\panel{Using the last 24 hours of readings}
-Each quarter hour supplied five demand readings, temperature, and a stale flag. Over one day that gave us $96\times7=672$ inputs.
+\begin{frame}[t]{Recent readings helped most at 6 hours}
 \begin{center}
-\begin{tabular}{lrr}
-\toprule Pooled MAE (kW) & 6 hours & 24 hours\\\midrule
-Copy last week's demand & 26.9 & 26.6\\
-Ordinary linear regression & 18.8 & 26.3\\
-Neural network, 32 hidden units & 21.0 & 39.2\\\bottomrule
-\end{tabular}
-\end{center}
-Linear regression cut error by 30\% at six hours and 1\% at 24 hours. The ridge tests used later dates and different eligibility rules.
-\source{November 15--20 holdout. Matched forecast times: 100 at six hours and 98 at 24 hours.}
+\begin{tikzpicture}
+\begin{axis}[talk,ybar,width=.85\linewidth,height=5.35cm,ymin=0,bar width=12pt,xtick=data,xticklabels={6 hours ahead,24 hours ahead},ylabel={Mean absolute error (kW)},enlarge x limits=.16,legend columns=3,ymax=48,nodes near coords]
+\addplot[fill=black!35,draw=none] coordinates {(1,26.9) (2,26.6)};
+\addlegendentry{Weekly rule}
+\addplot[fill=pine,draw=none] coordinates {(1,18.8) (2,26.3)};
+\addlegendentry{Linear regression}
+\addplot[fill=olive,draw=none] coordinates {(1,21) (2,39.2)};
+\addlegendentry{Neural network}
+\end{axis}
+\end{tikzpicture}
+\end{center}\source{November 15--20 holdout. We compared 100 six-hour forecasts and 98 day-ahead forecasts.}
 \cue{Each model type had a separate fit for each horizon and predicted all five buildings. The network used ReLU units and Adam. Its large misses at Building X raised its day-ahead RMSE.}{Report, Training and Testing the Initial Models. Saved baseline models and chronological test splits.}
 \end{frame}
-\begin{frame}[t]{Ridge Model Inputs}
-\panel{Information available ten minutes before submission}
-For an hourly origin $o$ and horizon $h$, the target is $t=o+h$. We construct the features from information available by $c=o-10$ minutes.
-\smallskip
-\begin{description}
-\item[Schedule] Indicator for the target hour and weekday or weekend.
-\item[Weather] Target-hour temperature and mean forecast for the two preceding hours, from the latest forecast received by $c$.
-\item[Past demand] Readings at $t-24$ h and $t-168$ h, plus mean demand in $(c-24\text{ h},c]$ when at least 72 of 96 readings exist.
-\end{description}
-\par\medskip
-At $h=24$ h, the desired daily reading is at $o$, after the cutoff. We substitute the latest published demand. The weekly reading must match its timestamp.
+\begin{frame}[t]{What we knew by 11:50 a.m.}
+\begin{center}\large
+\begin{tabular}{@{}lp{8cm}@{}}\toprule
+\textbf{Input} & \textbf{For a 6 p.m. prediction}\\\midrule
+Schedule & 6 p.m. on a weekday or weekend\\[3pt]
+Weather & Forecast temperature at 6 p.m. and over the two preceding hours\\[3pt]
+Demand & Yesterday at 6 p.m., last week at 6 p.m., and the most recent 24-hour average\\\bottomrule
+\end{tabular}\end{center}
 \cue{Through December 1 the archive held 3,366 of 3,367 expected timestamps. Sixty readings were stale, leaving 3,306 live readings for scoring. A stale historical input and a valid scoring target play different roles.}{Report, Data Preparation and Inputs for the Ridge Model. Feature builder.}
 \end{frame}
-\begin{frame}[t]{Ridge Regression}
-\panel{One fit for each building and forecast horizon}
-We fit one model per building and horizon. With standardized features $z_i$, measured demand $y_i$, and an unpenalized intercept $a$, we fit
-\[
+\begin{frame}[t]{We fit a ridge model for each building and horizon}
+\vspace{4mm}\[
  \min_{a,\,\beta}\quad
  \underbrace{\sum_i (y_i-a-z_i^\top\beta)^2}_{\text{error on training readings}}
  + \underbrace{\lambda\sum_j\beta_j^2}_{\text{penalty for large weights}} .
 \]
-Temperature terms interact with time-of-day groups. Gore Hall has morning, daytime and night groups. Building X uses one group across all hours.
-\par\medskip
-\par RidgeCV chooses $\lambda$ separately for each fit by leave-one-out validation over 25 log-spaced values from $0.01$ to $10{,}000$.
+\begin{center}Five buildings and two horizons give us ten models.\\We standardized the inputs and tested 25 penalty values from 0.01 to 10,000.\\Each fit selected its penalty by leave-one-out cross-validation.\end{center}
 \cue{Demand yesterday and the trailing average can move together. The penalty limits the size of their coefficients when several combinations fit the same readings. Standardization makes the penalty comparable across inputs.}{Report, Training and Testing the Ridge Models. Modeling pipeline and feature construction.}
 \end{frame}
-\begin{frame}[t]{Historical Test Design}
+\begin{frame}[t]{We tested on five successive periods}
 \begin{columns}[T,onlytextwidth]
 \column{.54\textwidth}\panel{Training history grew before each test}
 \begin{tikzpicture}[x=.79cm,y=.49cm,font=\scriptsize]
 \foreach \k in {1,...,5}{
 \node[anchor=east] at (0,-\k){Test \k};
 \fill[ink!65] (.08,-\k-.18) rectangle (1.4+.75*\k,-\k+.18);
-\fill[cyanbar] (1.4+.75*\k,-\k-.18) rectangle (2.15+.75*\k,-\k+.18);}
+\fill[pine] (1.4+.75*\k,-\k-.18) rectangle (2.15+.75*\k,-\k+.18);}
 \fill[ink!65] (.1,-6.2) rectangle (.4,-5.9);\node[anchor=west] at (.5,-6.05){Train};
-\fill[cyanbar] (2.6,-6.2) rectangle (2.9,-5.9);\node[anchor=west] at (3,-6.05){48 test times};
+\fill[pine] (2.6,-6.2) rectangle (2.9,-5.9);\node[anchor=west] at (3,-6.05){48 test times};
 \end{tikzpicture}
-\par\smallskip\scriptsize Schematic. Each test used the next 48 eligible forecast times.
-\column{.43\textwidth}\panel{What the comparison tells us}
-We tested ridge and the weekly rule on the same hours. Training targets had to fall before or at the first test cutoff.
-\par\medskip The split checked target time only. We also used some test dates to choose the time-of-day groups. Later weeks would give a more independent test.
+\column{.41\textwidth}\panel{48 forecasts per period}
+We compared both models on the same hours. Before each test, we retrained on the history available at the cutoff.
 \end{columns}
+\source{We chose time-of-day groups using some test dates. Later weeks would give a more independent check.}
 \cue{Training grew from 413 to 605 examples at six hours and from 396 to 589 at 24 hours. Live retraining is manual. It requires 48 usable examples per pair and switches versions once all fitted models are saved.}{Report, Training and Testing the Ridge Models. Saved forward test folds.}
 \end{frame}
-\begin{frame}[t]{Measuring Forecast Error}
-For each prediction, $e_i=\hat y_i-y_i$, measured in kilowatts.
-\begin{columns}[T,onlytextwidth]
-\column{.46\textwidth}
-\head{Mean absolute error}
-\[
-\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|e_i|
-\]
-Every extra kW of error adds the same amount to the total.
-\column{.48\textwidth}
-\head{Root mean squared error}
-\[
-\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}e_i^2}
-\]
-Squaring first gives occasional large misses more influence.
-\end{columns}
-\par\bigskip In the backtest we computed each metric within each building and period, then averaged. Mean RMSE was 38.48 kW for the weekly rule and 12.19 / 13.53 kW for ridge at 6 / 24 hours.
-\cue{A 10 kW overprediction and a 10 kW underprediction each add 10 kW to the absolute-error total. For bias, the same two errors cancel. Average fold RMSE differs from pooling all squared errors before taking a root.}{Report, Comparing Ridge with the Weekly Rule. Backtest summary.}
+\begin{frame}[t]{Temperature forecasts had similar errors at both horizons}
+\reportchart{eda/figures/06_forecast_error.png}{The weather forecasts missed by 1.28°C on average at 6 hours and 1.27°C at 24 hours. We matched 566 and 548 forecasts, respectively, to observed temperatures.}
+\cue{MAE measures the average size of a miss. RMSE gives larger misses more weight. Weather forecast accuracy alone does not explain why some day-ahead demand forecasts were worse.}{Report, Temperature and Forecast Analysis. Archived forecast errors.}
 \end{frame}
-\begin{frame}[t]{Results by Building}
-\panel{Average miss across the five historical tests}
-\begin{center}
-\begin{tabular}{lrrr}
-\toprule Mean MAE (kW) & Weekly rule & Ridge, 6 h & Ridge, 24 h\\\midrule
-Gore Hall & 28.70 & 8.02 & 8.19\\
-\textbf{Brown Hall} & \textbf{53.25} & \textbf{13.58} & \textbf{15.95}\\
-Building X & 16.24 & 8.38 & 8.69\\
-Lil Bob Gym & 39.24 & 9.66 & 11.98\\
-Morris Library & 30.42 & 8.50 & 9.30\\\bottomrule
-\end{tabular}
-\end{center}
-Brown Hall's six-hour MAE fell by 39.67 kW. Even with that improvement, it still had the highest ridge error at both horizons.
-\source{Means over five test periods. Both horizons had the same target hours and weekly benchmark.}
+\begin{frame}[t]{Brown Hall saw the largest improvement with ridge}
+\reportchart{modeling/figures/03_ridge_accuracy.png}{At Brown Hall, six-hour MAE fell from 53.25 to 13.58 kW. Even after that improvement, Brown Hall had the largest ridge errors at both horizons.}
 \cue{The day-ahead increase was more than 2 kW at Brown Hall and the gym. Forecast temperature MAE was 1.28 degrees at six hours and 1.27 at 24 hours, giving little evidence that weather accuracy alone explains the larger demand errors.}{Report, Temperature and Forecast Analysis and Comparing Ridge with the Weekly Rule.}
 \end{frame}
-\begin{frame}[t]{Variation Across Test Periods}
-\begin{columns}[T,onlytextwidth]
-\column{.62\textwidth}\panel{Day-ahead MAE by test period}
-\begin{tikzpicture}
-\begin{axis}[talk,xmin=.8,xmax=5.2,ymin=0,ymax=25,xtick={1,...,5},xlabel={Successive test period},ylabel={24-hour MAE (kW)}]
-\addplot[teal,mark=*] coordinates {(1,16.69)(2,20.13)(3,19.40)(4,14.05)(5,9.47)};
-\addlegendentry{Brown Hall}
-\addplot[rust,dashed,mark=square*] coordinates {(1,9.19)(2,9.69)(3,9.84)(4,8.12)(5,6.62)};
-\addlegendentry{Building X}
-\end{axis}
-\end{tikzpicture}
-\column{.34\textwidth}
-\head{Which way did we miss?}At Gore Hall the six-hour forecasts averaged 7.52 kW too low in one test and 5.88 kW too high in the next.
-\end{columns}
-\source{Ridge backtest. Each point averages 48 eligible forecasts for one building.}
+\begin{frame}[t]{Day-ahead errors varied more at Brown Hall}
+\reportchart{modeling/figures/04_ridge_accuracy_by_fold.png}{Across five test periods, day-ahead MAE ranged from 9.47 to 20.13 kW at Brown Hall. Building X stayed within a narrower range of 6.62 to 9.84 kW.}
 \cue{Nearby errors share weather and overlapping demand history. The spread of fold means describes variation across periods. A particular hour needs its own calibrated prediction interval.}{Report, Forecast Errors Analysis. Individual ridge fold records.}
 \end{frame}
-\begin{frame}[t]{Conclusions and Next Steps}
-\head{Test the fixed model on later weeks}Keep the time-of-day groups fixed, then measure accuracy through other seasons and longer breaks. For prediction intervals, check how often actual demand falls within the proposed ranges for each building and horizon.
-\par\medskip
-\head{Trace the 695 missing predictions}Compare eligible rounds with the server's submission receipts and logs. Distinguish hours before the first submission from downtime and late attempts, and identify when backups supplied a prediction.
-\par\bigskip
-\textbf{Ridge beat the weekly rule in all 50 comparisons. Our next check is why 695 eligible predictions had no submission.}
-\source{Cover photograph of Gore Hall by \href{https://commons.wikimedia.org/wiki/File:Udel_-_Gore_hall.jpg}{Raul654}, cropped and overlaid, \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0}.}
+\begin{frame}[t]{What we still need to check}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}\panel{Forecast accuracy}
+\bigvalue{50 of 50}\par
+Ridge beat the weekly rule in every comparison. Test the fixed model on later weeks and longer breaks.
+\column{.47\textwidth}\panel{Submission coverage}
+\bigvalue{695}\par
+Eligible predictions had no submission. Check the server receipts to find out when and why.
+\end{columns}
 \cue{Credit the team. John Henry Cooper led collection, demand analysis and ridge backtests. Gabriel Dokus built the initial models. Connor Vitz built the server and submission workflow. Hayden Taylor built the dashboard. Om Patel prepared the reports and helped fix the dashboard. AI assisted with coding and reporting.}{Report, Forecast Errors Analysis, Accuracy and Coverage of Our Live Forecasts, and Team Contributions and Use of AI.}
 \end{frame}
+{
+\setbeamercolor{background canvas}{bg=forest}
+\begin{frame}[plain,c]
+\centering
+{\color{white}\fontsize{36}{40}\selectfont Questions?\par}
+\vspace{4mm}
+{\color{white}\large Thank you for listening.}
+\end{frame}
+}
 \end{document}
