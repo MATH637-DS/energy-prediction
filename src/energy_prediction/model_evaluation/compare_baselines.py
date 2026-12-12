@@ -1,6 +1,6 @@
 """Score the saved src/models/baseline models and the Ridge model on the baselines' own test sets.
 
-uv run python -m energy_prediction.ridge.compare_baselines [--lookback-hours 24] [--out FILE]
+uv run python -m energy_prediction.model_evaluation.compare_baselines [--lookback-hours 24] [--out FILE]
 
 Run from the repository root (the baseline code is imported as ``src.models``).
 
@@ -26,7 +26,12 @@ import torch
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.config import ROOT
 from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
-from energy_prediction.ridge.modeling import TARGET, SeasonalNaive, ridge_model, training_rows
+from energy_prediction.ridge.modeling import (
+    TARGET,
+    SeasonalNaive,
+    ridge_model,
+    training_rows,
+)
 from src.models.baseline.neural_network_6h import SimpleNN
 from src.training.split_data import get_xy, load_saved_splits
 

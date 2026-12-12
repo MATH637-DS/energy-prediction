@@ -13,9 +13,9 @@ Across every building and both horizons, it is the most accurate model we have s
 All commands run from the repository root.
 
 ```bash
-uv run python -m energy_prediction.ridge.model_plots         # backtest + figures -> report/modeling/
-uv run python -m energy_prediction.ridge.modeling            # backtest only, prints per-fold table
-uv run python -m energy_prediction.ridge.compare_baselines   # Ridge vs the saved baseline models (temporary)
+uv run python -m energy_prediction.model_evaluation.model_plots         # backtest + figures -> report/modeling/
+uv run python -m energy_prediction.ridge.modeling                       # backtest only, prints per-fold table
+uv run python -m energy_prediction.model_evaluation.compare_baselines   # Ridge vs the saved baseline models (temporary)
 uv run pytest tests/test_features.py tests/test_modeling.py tests/test_model_plots.py
 ```
 
@@ -145,6 +145,12 @@ MAE by building, in kW:
 |---|---|
 | [`features.py`](features.py) | `build_features()`, `live_features()`, per-building `BUILDING_BLOCKS` |
 | [`modeling.py`](modeling.py) | `ridge_model`, `SeasonalNaive`, `PurgedTimeSeriesSplit`, `backtest` |
-| [`model_plots.py`](model_plots.py) | Writes the figures and CSVs in `report/modeling/` |
-| [`compare_baselines.py`](compare_baselines.py) | Temporary: scores Ridge against `artifacts/baseline/`. It imports `src.models`, so run it from the repo root |
-| [`compare_temp_memory.py`](compare_temp_memory.py) | Side experiment (longer temperature memory), not part of the model |
+
+Evaluation and experiments live in [`../model_evaluation/`](../model_evaluation/):
+
+| File | Purpose |
+|---|---|
+| [`model_plots.py`](../model_evaluation/model_plots.py) | Writes the figures and CSVs in `report/modeling/` |
+| [`feature_analysis.py`](../model_evaluation/feature_analysis.py) | Feature ablations and OLS / Lasso comparison -> `report/modeling/feature_analysis/` |
+| [`compare_baselines.py`](../model_evaluation/compare_baselines.py) | Temporary: scores Ridge against `artifacts/baseline/`. It imports `src.models`, so run it from the repo root |
+| [`compare_temp_memory.py`](../model_evaluation/compare_temp_memory.py) | Side experiment (longer temperature memory), not part of the model |

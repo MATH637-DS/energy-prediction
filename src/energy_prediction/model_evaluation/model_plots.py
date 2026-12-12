@@ -1,6 +1,6 @@
 """Figures for the Ridge model: feature covariance and backtest accuracy.
 
-    uv run python -m energy_prediction.ridge.model_plots [--out report/modeling] [--splits 5] [--test-days 2]
+    uv run python -m energy_prediction.model_evaluation.model_plots [--out report/modeling] [--splits 5] [--test-days 2]
 
 Writes to ``--out``:
 - figures/01_feature_covariance_6h.png, 02_feature_covariance_24h.png

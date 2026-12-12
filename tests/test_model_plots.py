@@ -2,9 +2,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from test_modeling import make_table
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.ridge.model_plots import (
+from energy_prediction.model_evaluation.model_plots import (
     accuracy_table,
     covariance_columns,
     feature_covariance,
@@ -15,7 +16,6 @@ from energy_prediction.ridge.model_plots import (
     summarize_folds,
 )
 from energy_prediction.ridge.modeling import backtest
-from test_modeling import make_table
 
 
 def test_feature_covariance_matches_numpy_on_training_rows() -> None:

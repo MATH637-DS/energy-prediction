@@ -1,6 +1,6 @@
 """Does a longer temperature memory help Ridge? Paired backtest of window variants.
 
-    uv run python -m energy_prediction.ridge.compare_temp_memory [--out report/modeling/temp_memory]
+    uv run python -m energy_prediction.model_evaluation.compare_temp_memory [--out report/modeling/temp_memory]
 
 Variants add a ``temp_long_{w}h`` column (``long_temperature`` below) to the
 current features:
@@ -33,6 +33,7 @@ from energy_prediction.analysis.plots import (
     finish,
 )
 from energy_prediction.config import ROOT
+from energy_prediction.model_evaluation.model_plots import plt, table_figure
 from energy_prediction.ridge.features import (
     HORIZONS,
     MIN_COVERAGE,
@@ -42,7 +43,6 @@ from energy_prediction.ridge.features import (
     forecast_series,
     latest_snapshot,
 )
-from energy_prediction.ridge.model_plots import plt, table_figure
 from energy_prediction.ridge.modeling import backtest, ridge_model, training_rows
 
 BASE = "current"

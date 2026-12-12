@@ -1,6 +1,7 @@
-"""Feature table for the 6 h and 24 h demand forecasts.
+"""Feature table for demand forecasts 1 h to 168 h ahead.
 
 One row per forecast origin (a whole UTC hour) for one building and horizon.
+Submissions use 6 h and 24 h; the dashboard curve uses models fitted at ANCHORS.
 Every input must already be available at the cutoff (10 min before the origin):
 demand readings count by ``published_at``, weather forecasts by ``received_at``.
 
@@ -10,12 +11,12 @@ origin, cutoff, target_time, horizon, building
 hour_local          target hour in America/New_York
 day_type            "weekday" or "weekend"
 block               per-building time-of-day block of the target hour
-temp_fc             forecast temperature at the target (latest snapshot by the cutoff)
-temp_fc_mean_2h     mean forecast over the 2 h before the target (same snapshot)
+temp_fc             forecast temperature at the target (latest snapshot by the cutoff);
+                    past the snapshot's range (~153 h), its forecast 24 h earlier
+temp_fc_mean_2h     mean forecast over the 2 h before the target (same snapshot and fallback)
 demand_day_lag      demand 24 h before the target if published by the cutoff,
                     else the latest published reading
-demand_day_lag_age_min  minutes between target - 24 h and the reading actually used
-demand_week_lag     demand 168 h before the target
+demand_week_lag     demand 168 h before the target; 336 h when that is after the cutoff (h = 168)
 demand_mean_24h     mean demand over the 24 h before the cutoff
 target_kw, target_scorable  the observed target (NaN / False if not observed yet)
 
@@ -24,11 +25,15 @@ Missing inputs stay NaN; the model decides what to drop.
 
 from bisect import bisect_right
 
+import numpy as np
 import pandas as pd
 
 from energy_prediction.analysis.loaders import STEP, to_local
 
-HORIZONS = (6, 24)
+HORIZONS = (6, 24)  # the horizons the API scores
+# Horizons fitted for the 1 h - 1 week dashboard curve.
+ANCHORS = (1, 6, 12, 18, 24, 48, 72, 96, 120, 144, 168)
+MAX_HORIZON = 168
 CUTOFF_BEFORE_ORIGIN = pd.Timedelta(minutes=10)
 TEMP_WINDOW_HOURS = 2
 MIN_COVERAGE = 0.75  # share of readings the 24 h mean needs
@@ -63,8 +68,8 @@ def forecast_origins(demand):
 
 def build_features(demand, forecasts, building, horizon, origins=None, blocks=None):
     """The feature table for one building and horizon, one row per origin."""
-    if horizon not in HORIZONS:
-        raise ValueError(f"horizon must be one of {HORIZONS}")
+    if not 1 <= horizon <= MAX_HORIZON:
+        raise ValueError(f"horizon must be between 1 and {MAX_HORIZON} hours")
     if origins is None:
         origins = forecast_origins(demand)
     if blocks is None:
@@ -92,20 +97,21 @@ def build_features(demand, forecasts, building, horizon, origins=None, blocks=No
     # Weather: everything comes from the newest snapshot received by the cutoff.
     temps = forecast_series(forecasts)
     snapshot = latest_snapshot(temps, cutoff)
-    table["temp_fc"] = forecast_at(temps, snapshot, target)
+    table["temp_fc"] = forecast_or_day_before(temps, snapshot, target)
     window = pd.DataFrame(
         {
-            k: forecast_at(temps, snapshot, target - pd.Timedelta(hours=k))
+            k: forecast_or_day_before(temps, snapshot, target - pd.Timedelta(hours=k))
             for k in range(1, TEMP_WINDOW_HOURS + 1)
         }
     )
     table[f"temp_fc_mean_{TEMP_WINDOW_HOURS}h"] = window.mean(axis=1).to_numpy()
 
     # Demand
-    value, age = day_lag(demand, building, target, cutoff)
-    table["demand_day_lag"] = value
-    table["demand_day_lag_age_min"] = age
-    table["demand_week_lag"] = published_value(demand, building, target - WEEK, cutoff)
+    table["demand_day_lag"] = day_lag(demand, building, target, cutoff)
+    week = published_value(demand, building, target - WEEK, cutoff)
+    two_weeks = published_value(demand, building, target - 2 * WEEK, cutoff)
+    # Only at h = 168 is the week-ago reading still in the future at the cutoff.
+    table["demand_week_lag"] = np.where(target - WEEK > cutoff, two_weeks, week)
     table["demand_mean_24h"] = trailing_mean(demand, building, cutoff)
 
     # Target
@@ -160,6 +166,14 @@ def forecast_at(temps, snapshot, valid_at):
     return temps.reindex(keys).to_numpy(dtype=float)
 
 
+def forecast_or_day_before(temps, snapshot, valid_at):
+    """Forecast at valid_at; where the snapshot has none (past its ~153 h range),
+    the same snapshot's forecast 24 h earlier."""
+    value = forecast_at(temps, snapshot, valid_at)
+    earlier = forecast_at(temps, snapshot, valid_at - DAY)
+    return np.where(np.isnan(value), earlier, value)
+
+
 def published_value(demand, building, times, cutoff):
     """Demand at exactly ``times``; NaN if missing or published after the cutoff."""
     rows = demand.reindex(times)
@@ -169,7 +183,7 @@ def published_value(demand, building, times, cutoff):
 
 def day_lag(demand, building, target, cutoff):
     """Demand 24 h before the target, or the latest published reading if that
-    time is still after the cutoff (the 24 h horizon). Returns (value, age in min).
+    time is still after the cutoff (horizons of 24 h and more).
     """
     yesterday = target - DAY
     exact = published_value(demand, building, yesterday, cutoff)
@@ -188,10 +202,7 @@ def day_lag(demand, building, target, cutoff):
     )
 
     use_exact = yesterday <= cutoff
-    value = pd.Series(exact).where(use_exact, latest[building])
-    used_at = pd.Series(yesterday).where(use_exact, latest["timestamp"])
-    age = (pd.Series(yesterday) - used_at) / pd.Timedelta(minutes=1)
-    return value.to_numpy(), age.where(value.notna()).to_numpy()
+    return pd.Series(exact).where(use_exact, latest[building]).to_numpy()
 
 
 def trailing_mean(demand, building, cutoff):

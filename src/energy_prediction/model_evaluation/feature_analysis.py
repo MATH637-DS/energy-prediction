@@ -1,6 +1,6 @@
 """Evidence for the feature set and the choice of Ridge, from the CV backtest.
 
-    uv run python -m energy_prediction.ridge.feature_analysis [--out report/modeling/feature_analysis]
+    uv run python -m energy_prediction.model_evaluation.feature_analysis [--out report/modeling/feature_analysis]
 
 Three paired comparisons. Every variant is scored on the same rows and CV folds
 as the live model ("full"), so per-fold differences are paired:
@@ -38,8 +38,8 @@ from energy_prediction.analysis.plots import (
     finish,
 )
 from energy_prediction.config import ROOT
+from energy_prediction.model_evaluation.model_plots import plt
 from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
-from energy_prediction.ridge.model_plots import plt
 from energy_prediction.ridge.modeling import (
     TARGET,
     PurgedTimeSeriesSplit,

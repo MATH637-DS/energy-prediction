@@ -18,7 +18,14 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
-from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
+from energy_prediction.ridge.features import (
+    ANCHORS,
+    HORIZONS,
+    MAX_HORIZON,
+    build_features,
+    forecast_origins,
+    live_features,
+)
 
 LAG_COLUMNS: list[str] = ["demand_day_lag", "demand_week_lag", "demand_mean_24h"]
 TARGET = "target_kw"
@@ -27,7 +34,7 @@ TARGET = "target_kw"
 def temperature_columns(table: pd.DataFrame) -> list[str]:
     """``temp_fc`` plus the window-mean columns, whatever their window lengths.
 
-    Also picks up ``temp_long_*`` columns that ``compare_temp_memory`` adds.
+    Also picks up ``temp_long_*`` columns that ``model_evaluation.compare_temp_memory`` adds.
     """
     windows = [
         c for c in table.columns if c.startswith(("temp_fc_mean_", "temp_long_"))
@@ -51,7 +58,7 @@ class RidgeFeatures(BaseEstimator, TransformerMixin):
     Categories are learned in ``fit`` so unseen slots in test data become all-zero.
 
     ``temperature`` and ``lags`` switch those feature groups off for ablation
-    studies (``feature_analysis.py``); the live model uses both.
+    studies (``model_evaluation.feature_analysis``); the live model uses both.
     """
 
     def __init__(self, temperature: bool = True, lags: bool = True) -> None:
@@ -199,6 +206,63 @@ def summarize(results: pd.DataFrame) -> pd.DataFrame:
         .unstack("model")
         .round(2)
     )
+
+
+# ---- 1 h - 1 week curve: Ridge at ANCHORS, linear blend in between ----------
+
+
+def fit_anchor_models(demand, forecasts, building, origins=None, anchors=ANCHORS):
+    """A Ridge model per anchor horizon for one building: {horizon: model}."""
+    if origins is None:
+        origins = forecast_origins(demand)
+    models = {}
+    for h in anchors:
+        rows = training_rows(build_features(demand, forecasts, building, h, origins))
+        models[h] = ridge_model().fit(rows, rows[TARGET].to_numpy())
+    return models
+
+
+def anchor_weights(h, anchors=ANCHORS):
+    """{anchor: weight} for horizon h: the anchor itself, or its two neighbours
+    weighted linearly by distance."""
+    if h in anchors:
+        return {h: 1.0}
+    if not anchors[0] < h < anchors[-1]:
+        raise ValueError(
+            f"horizon {h} is outside the anchors {anchors[0]}-{anchors[-1]}"
+        )
+    above = next(a for a in anchors if a > h)
+    below = max(a for a in anchors if a < h)
+    w = (h - below) / (above - below)
+    return {below: 1 - w, above: w}
+
+
+def predict_horizon(models, row, h):
+    """Blended prediction for a one-row feature table built at horizon h.
+    NaN when an input the model needs is missing."""
+    needed = [*LAG_COLUMNS, *temperature_columns(row)]
+    if row[needed].isna().any(axis=None):
+        return float("nan")
+    return sum(
+        w * float(models[a].predict(row)[0]) for a, w in anchor_weights(h).items()
+    )
+
+
+def forecast_curve(models, demand, forecasts, building, origin, horizons=None):
+    """Forecasts for one building from one origin, 1 h to MAX_HORIZON ahead."""
+    if horizons is None:
+        horizons = range(1, MAX_HORIZON + 1)
+    records = []
+    for h in horizons:
+        row = live_features(demand, forecasts, building, h, origin)
+        records.append(
+            {
+                "horizon": h,
+                "target_time": row["target_time"].iloc[0],
+                "prediction_kw": predict_horizon(models, row, h),
+            }
+        )
+    return pd.DataFrame(records)
 
 
 def main() -> None:

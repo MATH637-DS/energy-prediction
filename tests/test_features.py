@@ -60,7 +60,6 @@ def row(horizon, origin=ORIGIN, demand=None, forecasts=FORECASTS, **kwargs):
 def test_24h_day_lag_is_latest_published_reading():
     r = row(24)
     assert r["demand_day_lag"] == minutes(ORIGIN - pd.Timedelta(minutes=15))
-    assert r["demand_day_lag_age_min"] == 15
 
 
 def test_6h_day_lag_is_same_time_yesterday():
@@ -68,7 +67,6 @@ def test_6h_day_lag_is_same_time_yesterday():
     assert r["demand_day_lag"] == minutes(
         ORIGIN + pd.Timedelta(hours=6) - pd.Timedelta(hours=24)
     )
-    assert r["demand_day_lag_age_min"] == 0
 
 
 def test_reading_published_after_cutoff_is_not_used():
