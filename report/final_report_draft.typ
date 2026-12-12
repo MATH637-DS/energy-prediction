@@ -15,42 +15,40 @@ John Henry Cooper, Connor Vitz, Gabriel Dokus, Hayden Taylor, and Om Patel
 
 = Findings
 
-The goal of the project was to predict how much electricity five campus buildings would use in a particular hour. Each hour, our system takes the latest available readings and weather forecasts, and makes ten predictions of energy demand in kilowatts. The ten predictions are divided into two predictions per building, one for six hours ahead and one for 24 hours ahead. The project API simulates building demand using real Delaware weather. Each forecast must reach the API before the hour begins, even when a meter reading or a weather forecast arrives late. 
+We wanted to see how well we could predict electricity demand for five campus buildings. The project API uses real Delaware weather to simulate demand for each building. Every hour, we use the latest readings and weather forecasts to predict demand 6 and 24 hours ahead. That gives us ten predictions to submit before the hour starts, even if a reading comes in late.
 
-We checked the accuracy of our predictions against the actual readings. To do this, we use two metrics: mean absolute error (MAE) and root mean squared error (RMSE). MAE measures the average size of the errors in our predictions, while RMSE gives more weight to larger errors. Both metrics are measured in kilowatts (kW). 
+We compared our predictions with the actual meter readings using mean absolute error (MAE) and root mean squared error (RMSE). MAE tells us how far off our predictions were on average. RMSE gives more weight to the hours when we missed by a lot. We report both in kilowatts (kW).
 
-When comparing our first models, we found that using the previous day's electricity readings (taken every 15 minutes) to predict demand six hours ahead worked better than simply using the demand from the same time last week. However, for predictions 24 hours ahead, the improvement was much smaller.
+We first tried using the previous 24 hours of readings, taken every 15 minutes. At 6 hours ahead, both of our initial models did better on average than copying demand from the same time last week. At 24 hours ahead, linear regression barely improved on last week's reading, and the neural network had a higher MAE.
 
-Our current model uses ridge regression. It estimates each building's schedule, adjusts for the temperature forecast at the target, and uses demand already published when the prediction is made. In five successive test periods, we found that our model outperformed the baseline approach of copying the previous week's demand.
+Our current model uses ridge regression. For each building, we use its usual schedule, the forecast temperature for the hour we want to predict, and the demand readings we have when we make the forecast. We tested it on five periods in a row. Ridge had a lower MAE than copying last week's demand for every building in all five periods.
 
 #figure(tab((2fr, 1fr, 1fr), ([Evaluation], [6-hour MAE], [24-hour MAE]),
 [Weekly rule, backtest], [33.57 kW], [33.57 kW],
 [Ridge, same backtest], [9.63 kW], [10.82 kW],
-[Accepted forecasts, API scoreboard], [9.87 kW], [10.47 kW]), caption: [Backtest values average the five folds and five buildings equally. The scoreboard looks at eligible predictions submitted during the submission window.])
+[Accepted forecasts, API scoreboard], [9.87 kW], [10.47 kW]), caption: [We gave each building and each test period equal weight in the backtest. The API scoreboard shows the errors for the live predictions it could score.])
 
-The main issue was coverage. Using data from December 7, the API evaluated 810 submitted predictions out of 1,505 eligible opportunities. Brown Hall had the largest live mean absolute error (13.38 kW). So this deviation between buildings was higher than originally expected and one could expect different performance depending on the building.
-
+Our main issue with the live forecasts was how often we submitted them. For the week ending December 7, the API scored 810 of the 1,505 eligible predictions, giving us 53.8% coverage. Of the five buildings, our predictions were furthest off at Brown Hall, where we missed by 13.38 kW on average.
 
 #pagebreak()
 = Data Preparation
 
-Each observation contains one timestamp, five demand values, weather, a publication time, and quality and scoring flags. The target is to predictthe reading at exactly 6 hours and 24 hours ahead of the current time. 
+Every 15 minutes, the API records demand for all five buildings along with the weather. Each record tells us when the reading was taken, when it became available, and whether it was fresh enough to score a forecast. We used the meter reading exactly 6 or 24 hours after the forecast hour to check each prediction.
 
 #figure(tab((1.7fr, 1.2fr, 1fr, 1fr), ([Building], [API identifier], [Mean kW], [SD kW]),
 [Gore Hall], [classroom], [127.12], [62.25],
 [Brown Hall], [residence], [214.34], [54.18],
 [Building X], [laboratory], [267.98], [13.28],
 [Lil Bob Gym], [recreation], [163.96], [41.77],
-[Morris Library], [library], [157.63], [48.57]), caption: [Demand levels and standard deviations in the exploratory archive, October 27–November 20. The same error has a signifigantly different meaning for each of the buildings.])
+[Morris Library], [library], [157.63], [48.57]), caption: [Average demand and standard deviation from October 27 through November 20. Building X used the most power on average, but its demand varied the least.])
 
-== What entered the analysis
+== How we organized the readings
 
-We organized the readings by timestamp and placed them on a regular 15-minute timeline so each day could easily be compared to the previous day. We removed duplicate records and flagged conflicting readings recorded at the same time. We kept missing readings as empty slots to make sure that yesterday's demand still refered to the correct time.
+We sorted the readings by time and kept one slot for every 15 minutes. We removed duplicates and flagged any readings that gave different values for the same time. If a reading was missing, we left its slot empty. That way, when we looked back one day, we still got the same time the day before.
 
-The initial analysis used 2,291 readings up to November 20. The saved archive extends the readings to December 1. The extension contains 3,366 of the 3,367 expected timestamps since October 27 at 20:15 UTC, with one missing reading on November 20 at 02:00 UTC. Of the archived readings, 60 did not have a real time measurement to evaluate forecasts, leaving 3,306 usable readings.
+We used 2,291 readings through November 20 for our initial analysis. We kept collecting data through December 1. Starting from October 27 at 20:15 UTC, we had readings for 3,366 of the 3,367 times we expected. The only gap was November 20 at 02:00 UTC. Another 60 readings were marked stale, which left us with 3,306 readings we could use to check our predictions.
 
-The dashboard includes newer API readings and a seven-day performance summary. Since the dashboard, saved archive, and original training data cover time periods different periods and therefore use different datasets, each result below states which data 
-source it uses.
+The dashboard includes newer readings and shows how our forecasts did over seven days. Since the training data, saved readings, and dashboard cover different dates, we give the data source alongside each set of results.
 
 #pagebreak()
 = Day of Week and Time Analysis
