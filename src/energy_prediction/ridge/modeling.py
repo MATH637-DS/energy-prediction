@@ -49,12 +49,19 @@ class RidgeFeatures(BaseEstimator, TransformerMixin):
     - one-hot(block) x each temperature column: a temperature slope per block
     - lag columns as-is
     Categories are learned in ``fit`` so unseen slots in test data become all-zero.
+
+    ``temperature`` and ``lags`` switch those feature groups off for ablation
+    studies (``feature_analysis.py``); the live model uses both.
     """
+
+    def __init__(self, temperature: bool = True, lags: bool = True) -> None:
+        self.temperature = temperature
+        self.lags = lags
 
     def fit(self, X: pd.DataFrame, y: object = None) -> RidgeFeatures:
         self.slots_ = sorted(self._slot(X).unique())
         self.blocks_ = sorted(X["block"].unique())
-        self.temp_columns_ = temperature_columns(X)
+        self.temp_columns_ = temperature_columns(X) if self.temperature else []
         return self
 
     @staticmethod
@@ -68,7 +75,7 @@ class RidgeFeatures(BaseEstimator, TransformerMixin):
             in_block = (X["block"] == b).astype(float)
             for t in self.temp_columns_:
                 parts[f"{t}*block={b}"] = in_block * X[t]
-        for c in LAG_COLUMNS:
+        for c in LAG_COLUMNS if self.lags else []:
             parts[c] = X[c].astype(float)
         return pd.DataFrame(parts, index=X.index)
 
@@ -204,7 +211,9 @@ def main() -> None:
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    results = backtest_all(load_demand(), loaded.table, n_splits=args.splits, test_days=args.test_days)
+    results = backtest_all(
+        load_demand(), loaded.table, n_splits=args.splits, test_days=args.test_days
+    )
     pd.set_option("display.width", 160)
     print(summarize(results).to_string())
     if args.out:
