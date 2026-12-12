@@ -2,11 +2,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from energy_prediction.modeling import (
+from energy_prediction.ridge.features import ANCHORS, MAX_HORIZON
+from energy_prediction.ridge.modeling import (
     PurgedTimeSeriesSplit,
     RidgeFeatures,
     SeasonalNaive,
+    anchor_weights,
     backtest,
+    fit_anchor_models,
+    forecast_curve,
     ridge_model,
 )
 
@@ -86,3 +90,44 @@ def test_seasonal_naive_returns_week_lag() -> None:
     assert np.array_equal(
         SeasonalNaive().predict(table), table["demand_week_lag"].to_numpy()
     )
+
+
+class Constant:
+    """Stand-in fitted model that always predicts ``value``."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def predict(self, X):
+        return np.full(len(X), self.value)
+
+
+def test_anchor_weights_exact_and_between() -> None:
+    assert anchor_weights(24) == {24: 1.0}
+    assert anchor_weights(36) == {24: 0.5, 48: 0.5}
+    w = anchor_weights(100)
+    assert set(w) == {96, 120} and sum(w.values()) == pytest.approx(1)
+
+
+def test_anchor_weights_rejects_out_of_range() -> None:
+    with pytest.raises(ValueError):
+        anchor_weights(169)
+
+
+def test_forecast_curve_blends_anchor_models(synthetic_data) -> None:
+    demand, forecasts = synthetic_data
+    models = {h: Constant(float(h)) for h in ANCHORS}
+    origin = demand.index[-1].floor("h") - pd.Timedelta(days=1)
+    curve = forecast_curve(models, demand, forecasts, "residence", origin)
+    assert len(curve) == MAX_HORIZON
+    by_h = curve.set_index("horizon")["prediction_kw"]
+    # A constant model predicts its horizon, so the linear blend recovers h exactly.
+    assert by_h[6] == 6.0 and by_h[9] == pytest.approx(9.0)
+    # Synthetic snapshots reach 30 h (54 h with the day-before fill): NaN beyond.
+    assert np.isnan(by_h[100])
+
+
+def test_fit_anchor_models_one_per_anchor(synthetic_data) -> None:
+    demand, forecasts = synthetic_data
+    models = fit_anchor_models(demand, forecasts, "residence", anchors=(6, 24))
+    assert set(models) == {6, 24}

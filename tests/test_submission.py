@@ -10,7 +10,7 @@ import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS, ForecastLoad
 from energy_prediction.collection import demand as collection
-from energy_prediction.features import HORIZONS, FeatureBuilder
+from energy_prediction.ridge.features import HORIZONS
 from energy_prediction.submission import submit
 from energy_prediction.training import fit_models
 
@@ -91,17 +91,17 @@ def test_validate_rejects_bad_bundles(change) -> None:
         submit.validate_bundle(bundle)
 
 
-def test_make_bundle_with_trained_models(make_builder) -> None:
-    builder = make_builder()
-    models, _ = fit_models(builder)
-    bundle, sources = submit.make_bundle(ORIGIN, "ridge-test", models, builder)
+def test_make_bundle_with_trained_models(make_inputs) -> None:
+    demand, forecasts = make_inputs()
+    models, _ = fit_models(demand, forecasts)
+    bundle, sources = submit.make_bundle(ORIGIN, "ridge-test", models, demand, forecasts)
     assert bundle["origin_time"] == "2026-11-09T12:00:00Z"
     assert len(bundle["predictions"]) == 10
     assert set(sources.values()) == {"model"}
 
 
-def test_make_bundle_without_models_uses_fallback(make_builder) -> None:
-    bundle, sources = submit.make_bundle(ORIGIN, "fallback", {}, make_builder())
+def test_make_bundle_without_models_uses_fallback(make_inputs) -> None:
+    bundle, sources = submit.make_bundle(ORIGIN, "fallback", {}, *make_inputs())
     assert len(bundle["predictions"]) == 10
     assert set(sources.values()) == {"fallback_week_lag"}
 
@@ -205,7 +205,7 @@ class FakeAPI:
 def env(tmp_path, monkeypatch, synthetic_data):
     """Point every file at tmp_path and the data/model loaders at synthetic data."""
     demand, forecasts = synthetic_data
-    models, _ = fit_models(FeatureBuilder(demand, forecasts))
+    models, _ = fit_models(demand, forecasts)
     monkeypatch.setattr(submit, "SUBMISSIONS_DIR", tmp_path / "submissions")
     monkeypatch.setattr(submit, "DRY_RUN_DIR", tmp_path / "submissions" / "dry_run")
     monkeypatch.setattr(submit, "RECEIPTS_DIR", tmp_path / "receipts")

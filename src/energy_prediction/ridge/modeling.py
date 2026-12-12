@@ -1,6 +1,6 @@
 """Models and time-series cross-validation on the feature table from ``features.py``.
 
-uv run python -m energy_prediction.modeling [--splits 5] [--test-days 2] [--out FILE]
+uv run python -m energy_prediction.ridge.modeling [--splits 5] [--test-days 2] [--out FILE]
 """
 
 from __future__ import annotations
@@ -18,15 +18,28 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
-from energy_prediction.features import HORIZONS, FeatureBuilder
+from energy_prediction.ridge.features import (
+    ANCHORS,
+    HORIZONS,
+    MAX_HORIZON,
+    build_features,
+    forecast_origins,
+    live_features,
+)
 
 LAG_COLUMNS: list[str] = ["demand_day_lag", "demand_week_lag", "demand_mean_24h"]
 TARGET = "target_kw"
 
 
 def temperature_columns(table: pd.DataFrame) -> list[str]:
-    """``temp_fc`` plus the window-mean column, whatever its window length."""
-    return ["temp_fc", *[c for c in table.columns if c.startswith("temp_fc_mean_")]]
+    """``temp_fc`` plus the window-mean columns, whatever their window lengths.
+
+    Also picks up ``temp_long_*`` columns that ``model_evaluation.compare_temp_memory`` adds.
+    """
+    windows = [
+        c for c in table.columns if c.startswith(("temp_fc_mean_", "temp_long_"))
+    ]
+    return ["temp_fc", *windows]
 
 
 def training_rows(table: pd.DataFrame) -> pd.DataFrame:
@@ -43,12 +56,19 @@ class RidgeFeatures(BaseEstimator, TransformerMixin):
     - one-hot(block) x each temperature column: a temperature slope per block
     - lag columns as-is
     Categories are learned in ``fit`` so unseen slots in test data become all-zero.
+
+    ``temperature`` and ``lags`` switch those feature groups off for ablation
+    studies (``model_evaluation.feature_analysis``); the live model uses both.
     """
+
+    def __init__(self, temperature: bool = True, lags: bool = True) -> None:
+        self.temperature = temperature
+        self.lags = lags
 
     def fit(self, X: pd.DataFrame, y: object = None) -> RidgeFeatures:
         self.slots_ = sorted(self._slot(X).unique())
         self.blocks_ = sorted(X["block"].unique())
-        self.temp_columns_ = temperature_columns(X)
+        self.temp_columns_ = temperature_columns(X) if self.temperature else []
         return self
 
     @staticmethod
@@ -62,7 +82,7 @@ class RidgeFeatures(BaseEstimator, TransformerMixin):
             in_block = (X["block"] == b).astype(float)
             for t in self.temp_columns_:
                 parts[f"{t}*block={b}"] = in_block * X[t]
-        for c in LAG_COLUMNS:
+        for c in LAG_COLUMNS if self.lags else []:
             parts[c] = X[c].astype(float)
         return pd.DataFrame(parts, index=X.index)
 
@@ -161,17 +181,19 @@ def backtest(
 
 
 def backtest_all(
-    builder: FeatureBuilder,
+    demand: pd.DataFrame,
+    forecasts: pd.DataFrame,
     buildings: list[str] = BUILDINGS,
     horizons: tuple[int, ...] = HORIZONS,
     **kwargs: object,
 ) -> pd.DataFrame:
     """``backtest`` for every building and horizon, stacked."""
-    origins = builder.origins()
+    origins = forecast_origins(demand)
     frames = []
     for b in buildings:
         for h in horizons:
-            result = backtest(builder.build(b, h, origins), **kwargs)
+            table = build_features(demand, forecasts, b, h, origins)
+            result = backtest(table, **kwargs)
             frames.append(result.assign(building=b, horizon=h))
     return pd.concat(frames, ignore_index=True)
 
@@ -186,6 +208,63 @@ def summarize(results: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+# ---- 1 h - 1 week curve: Ridge at ANCHORS, linear blend in between ----------
+
+
+def fit_anchor_models(demand, forecasts, building, origins=None, anchors=ANCHORS):
+    """A Ridge model per anchor horizon for one building: {horizon: model}."""
+    if origins is None:
+        origins = forecast_origins(demand)
+    models = {}
+    for h in anchors:
+        rows = training_rows(build_features(demand, forecasts, building, h, origins))
+        models[h] = ridge_model().fit(rows, rows[TARGET].to_numpy())
+    return models
+
+
+def anchor_weights(h, anchors=ANCHORS):
+    """{anchor: weight} for horizon h: the anchor itself, or its two neighbours
+    weighted linearly by distance."""
+    if h in anchors:
+        return {h: 1.0}
+    if not anchors[0] < h < anchors[-1]:
+        raise ValueError(
+            f"horizon {h} is outside the anchors {anchors[0]}-{anchors[-1]}"
+        )
+    above = next(a for a in anchors if a > h)
+    below = max(a for a in anchors if a < h)
+    w = (h - below) / (above - below)
+    return {below: 1 - w, above: w}
+
+
+def predict_horizon(models, row, h):
+    """Blended prediction for a one-row feature table built at horizon h.
+    NaN when an input the model needs is missing."""
+    needed = [*LAG_COLUMNS, *temperature_columns(row)]
+    if row[needed].isna().any(axis=None):
+        return float("nan")
+    return sum(
+        w * float(models[a].predict(row)[0]) for a, w in anchor_weights(h).items()
+    )
+
+
+def forecast_curve(models, demand, forecasts, building, origin, horizons=None):
+    """Forecasts for one building from one origin, 1 h to MAX_HORIZON ahead."""
+    if horizons is None:
+        horizons = range(1, MAX_HORIZON + 1)
+    records = []
+    for h in horizons:
+        row = live_features(demand, forecasts, building, h, origin)
+        records.append(
+            {
+                "horizon": h,
+                "target_time": row["target_time"].iloc[0],
+                "prediction_kw": predict_horizon(models, row, h),
+            }
+        )
+    return pd.DataFrame(records)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--splits", type=int, default=5)
@@ -196,8 +275,9 @@ def main() -> None:
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    builder = FeatureBuilder(load_demand(), loaded.table)
-    results = backtest_all(builder, n_splits=args.splits, test_days=args.test_days)
+    results = backtest_all(
+        load_demand(), loaded.table, n_splits=args.splits, test_days=args.test_days
+    )
     pd.set_option("display.width", 160)
     print(summarize(results).to_string())
     if args.out:
