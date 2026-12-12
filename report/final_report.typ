@@ -50,7 +50,7 @@ John Henry Cooper, Connor Vitz, Gabriel Dokus, Hayden Taylor, and Om Patel
 
 Each hour, we predicted how much electrical power five campus buildings would draw exactly 6 and 24 hours later. The project API simulated demand using real Delaware weather. For the noon round, we had to submit ten predictions before noon, one for each building at 6~p.m. that day and another for each building at noon the next day.
 
-For the week ending December 11, we achieved *100% coverage* by submitting all 1,500 eligible predictions. Our forecasts missed by an average of *9.02~kW*, about *42% less* than the scoreboard’s weekly baseline of 15.65~kW. That baseline usually repeats the building’s demand at the same time one week earlier.
+For the week ending December 11, we achieved 100% coverage by submitting all 1,500 eligible predictions. Our forecasts missed by an average of 9.02 kW, about 42% less than the scoreboard’s weekly baseline of 15.65 kW. That baseline usually repeats the building’s demand at the same time one week earlier.
 
 #figure(tab((2fr, 1fr, 1fr), ([Evaluation and method], [6-hour MAE], [24-hour MAE]),
   [Backtest · Weekly baseline], [33.57~kW], [33.57~kW],
@@ -219,9 +219,9 @@ We chose the temperature periods after looking at data through December 1. That 
 
 == Updating the models
 
-We scheduled forecasts hourly and retrained the models by hand, about once a week or after a model change. Running `train-models` saved all ten models together with the training date, latest reading, sample sizes and selected penalties. The server kept earlier versions and switched only after all ten new models were saved.
+The server made forecasts automatically every hour. We retrained the models by hand, about once a week or after a model change. Running `train-models` saved all ten models in one version and recorded the training time, the latest reading and each model’s sample size and ridge penalty. The hourly job kept using the previous version until all ten new models were saved. We kept each version in a separate folder on the server.
 
-All submissions in the December 12 snapshot used the models we trained on December 3. On December 12, we retrained them with data through 21:00~UTC, about 920 examples per model. Subsequent submissions used the new version.
+All 236 hourly submissions in the December 12 snapshot used the models we trained on December 3. We then retrained with data through December 12 at 21:00~UTC. Each building had 919 training examples at 6 hours and 920 at 24 hours. The new version took effect after the period covered by the receipts.
 
 #pagebreak()
 = Comparing Ridge with the Weekly Baseline
@@ -308,7 +308,7 @@ We used a systemd timer on our Ubuntu server to collect readings one minute afte
 
 By December 12 at 21:00~UTC, we had collected 4,419 of 4,420 expected readings (99.98%). Only the November 20 reading at 02:00~UTC was missing. The API marked 81 readings as stale, leaving 4,338 (98.17% of those collected) for scoring. We could still use stale readings as inputs.
 
-Because the collector could recover missed readings, we checked the service log for delays. From December 1 at 15:38~UTC through December 12 at 21:01~UTC, all 1,078 scheduled runs and one manual run finished successfully. Each scheduled run started within four seconds of its scheduled time. The log showed no rate limits.
+The collector could recover missed readings later, so we checked the service log to see whether it ran on time. From December 1 at 15:38~UTC through December 12 at 21:01~UTC, all 1,078 scheduled runs and one manual run finished successfully. Each scheduled run started within four seconds of its scheduled time. The longest gap between starts was 15 minutes and 4 seconds. The log showed no rate limits.
 
 In our initial model comparison, requiring a live reading from the previous week ruled out five of 105 test rounds at 6 hours and three of 101 at 24 hours. We repeated the comparison allowing stale inputs for the weekly baseline while keeping the same scoring rules.
 
@@ -324,9 +324,9 @@ For a noon deadline, the submission window opened at 11:45~a.m. The collector ra
 + *Save and submit.* We needed one valid prediction for each building and horizon. We rounded each value to two decimal places and saved the ten predictions with their model version before sending them to `/v1/predictions`. The API locked the round after the first accepted submission. If we lost the response, we could resend the identical file and recover the receipt.
 + *Check the result.* We saved the receipt after acceptance. For network errors, rate limits and server errors, we retried while there was time. We stopped scheduling retries within 30 seconds of the deadline and logged failed or skipped submissions.
 
-== What we could check
+== Did we meet the hourly deadlines?
 
-We could preview a submission with a dry run and check what the API accepted against the saved receipts. From December 3 at 02:00~UTC through December 12 at 21:00~UTC, the API accepted all 236 hourly submissions on the first attempt. They arrived between 8 minutes 43 seconds and 8 minutes 52 seconds before the deadline.
+We could preview a submission with a dry run. To check the live forecasts, we matched each hourly round to its API receipt. From December 3 at 02:00~UTC through December 12 at 21:00~UTC, the API accepted all 236 submissions on the first attempt, between 8 minutes 43 seconds and 8 minutes 52 seconds before the deadline.
 
 We checked the timers and service logs manually, so a failed job could go unnoticed until someone checked. Once a deadline passed, we could still recover the observations, but we could no longer submit for that round.
 
@@ -344,7 +344,7 @@ For the week ending December 11 at 11~p.m., we submitted all 1,500 predictions t
   caption: [Team 5’s results from the #link("https://math637-scoreboard.dominique637.workers.dev/")[public scoreboard] for the week ending December 11. The scoreboard updates throughout the day.],
 )
 
-Coverage is the share of eligible predictions we submitted. The December 7 dashboard export showed 810 of 1,505 (53.8%), with an MAE of 10.135~kW. That week began November 30, before our first automated submission on December 3 at 02:00~UTC. The receipts show no missed rounds after we started. The later week fell entirely within that uninterrupted run.
+Coverage is the share of eligible predictions we submitted. The December 7 dashboard export showed 810 of 1,505 (53.8%), with an MAE of 10.135~kW. That week began November 30. All 695 missing predictions came from the first 70 hourly rounds, before we began submitting on December 3 at 02:00~UTC. The receipts confirm that we submitted all 98 remaining rounds. By December 11, the entire seven-day window fell within that uninterrupted run.
 
 == Comparing the two horizons
 
@@ -430,4 +430,4 @@ We checked all 50 ridge comparisons against the individual test periods and veri
 
 The training and test splits are in `data/training/` and the baseline models in `artifacts/baseline/`. We saved our exploratory figures and tables in `report/eda/` and the 100 backtest records in `report/modeling/backtest_folds.csv`. The December 7 dashboard export is in `docs/data/forecasts.json`.
 
-The December 12 snapshot in `data/` includes readings, weather forecasts, requests in `data/submissions/`, receipts in `data/receipts/`, the submission log and both service logs. The trained ridge models remain on the server.
+The December 12 snapshot in `data/` includes readings, weather forecasts, both service logs and the `submissions/` and `receipts/` folders. The file `submission_log.jsonl` records each prediction’s source. The trained ridge models remain on the server.
