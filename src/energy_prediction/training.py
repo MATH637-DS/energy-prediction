@@ -2,7 +2,7 @@
 
 uv run train-models [--model ridge]
 
-Saves one model per building and horizon to artifacts/models/<version>/ and
+Saves one model per building and anchor horizon (features.ANCHORS) to artifacts/models/<version>/ and
 points artifacts/models/current.json at it; submit-forecast uses that version.
 """
 
@@ -20,7 +20,7 @@ from sklearn.base import BaseEstimator
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.config import ARTIFACTS_DIR
-from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
+from energy_prediction.ridge.features import ANCHORS, build_features, forecast_origins
 from energy_prediction.ridge.modeling import ACTIVE_MODEL, MODELS, TARGET, training_rows
 
 MODELS_DIR = ARTIFACTS_DIR / "models"
@@ -32,7 +32,8 @@ Key = tuple[str, int]  # (building, horizon_hours)
 def fit_models(
     demand: pd.DataFrame, forecasts: pd.DataFrame, model_name: str = ACTIVE_MODEL
 ) -> tuple[dict[Key, BaseEstimator], list[dict[str, Any]]]:
-    """Fit ``MODELS[model_name]`` for every building and horizon.
+    """Fit ``MODELS[model_name]`` for every building and anchor horizon
+    (``ANCHORS``, which include the submitted 6 h and 24 h).
 
     Returns the fitted models and a summary record for each.
     """
@@ -42,7 +43,7 @@ def fit_models(
     models = {}
     summary = []
     for building in BUILDINGS:
-        for horizon in HORIZONS:
+        for horizon in ANCHORS:
             table = build_features(demand, forecasts, building, horizon, origins)
             rows = training_rows(table)
             if len(rows) < MIN_TRAINING_ROWS:
