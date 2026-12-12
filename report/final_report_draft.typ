@@ -142,7 +142,7 @@ For the ridge regression, it could look better in testing than in live forecasti
 
 
 == How we updated the models
-Forecasts are made automatically every hour, and for updating the model on the new data, that happens manually around once a week or after we change the model. Running `train-models` saves all of the models into a single version and records when they were last trained, what the training data was, the last forecast for the training set, and the penalty choice for the ridge regression. The hourly forecasts use the old version while the training happens but once the new 10 models are done training and saved, the next hour predictions uses the new models and the server keeps the old models stored elsewhere.
+Forecasts were made automatically every hour, but we retrained the models by hand. Running `train-models` fits all ten models and saves them together as one version. It records when the models were trained, the last reading in the training data, how many examples each model used, and the ridge penalty each one chose. The hourly job kept using the previous version until the new one was fully saved, and older versions stayed on the server in their own folders. We trained the first live version on December 3 and used it for every submission through December 12. On December 12, we retrained on data through 21:00 UTC, which gave each model about 920 examples, and later submissions used the new version.
 
 
 
@@ -218,9 +218,9 @@ We ran the collector on a DigitalOcean server using Ubuntu 24.04. A system timer
 [Too many requests], [We spaced requests 2.1 seconds apart. For a 429 response, we waited as long as the API requested. For network or server errors, we increased the wait between attempts, up to five attempts.],
 [Missing weather forecast], [If the API returned 404, we moved to the next hour. The model could use an earlier forecast if we had received it by the cutoff and it covered the target hour.]), caption: [We could recover missing history later. For a live prediction, we could only use data available by its cutoff.])
 
-Through December 1, we collected 99.97% of the expected quarter-hour readings. Of the 3,367 expected readings, 3,306 (98.19%) could be used to check forecast accuracy. Another 60 were marked stale. We could use those readings as past demand, but we lacked a fresh measurement to score a prediction for those times. Since the collector could catch up later, a nearly complete archive also does not tell us how often we submitted predictions on time.
+Through December 12 at 21:00 UTC, we collected 4,419 of the 4,420 expected quarter-hour readings (99.98%). The API never returned the reading for November 20 at 02:00 UTC. Of the readings we collected, 4,338 (98.17%) could be used to check forecast accuracy. Another 81 were marked stale. We could use those readings as past demand, but we lacked a fresh measurement to score a prediction for those times. Since the collector could catch up later, a nearly complete archive also does not tell us how often we submitted predictions on time.
 
-We could check the last and next scheduled runs and read the service log on the server. We monitored it manually, so a failed request could go unnoticed until someone checked. The files in the repository show which readings we collected. To measure how often collection ran late or how long each recovery took, we would also need the server logs.
+We could check the last and next scheduled runs and read the service log on the server. We monitored it manually, so a failed request could go unnoticed until someone checked. The service log covers December 1 at 15:38 UTC through December 12 at 21:01 UTC. In that time, the timer started the collector 1,078 times, and we started it by hand once. Every run finished without an error. Each scheduled run started within 4 seconds of its scheduled time, there was never more than 15 minutes between runs, and the API never asked us to slow down.
 
 #pagebreak()
 = Forecasting and Submitting Predictions
@@ -232,7 +232,7 @@ For a forecast due at noon, the API opened at 11:45. The collector ran at 11:46,
 + *Save and send the request.* We checked that each building and horizon appeared once, rounded demand to two decimal places, and saved the versioned JSON file before sending it to `/v1/predictions`. The API locks the round after the first accepted submission. If we lost the reply, we could resend the exact file so the API could recognize it.
 + *Record the result.* We saved a receipt when the API accepted the predictions. For network errors, rate limits, or server errors, we could try again until 30 seconds before the deadline. We logged failed attempts, skipped rounds, and unexpected errors separately. A dry run saved a preview in its own directory.
 
-Once the deadline passed, we could no longer submit for that hour, so the timer skipped missed rounds. A missing weather forecast could still affect a round that ran on time. For example, if one building’s ridge model lacked a temperature forecast for its target hour, we could use last week’s demand and still send all ten predictions. We would need the server logs to count how often we used a backup.
+Once the deadline passed, we could no longer submit for that hour, so the timer skipped missed rounds. A missing weather forecast could still affect a round that ran on time. For example, if one building’s ridge model lacked a temperature forecast for its target hour, we could use last week’s demand and still send all ten predictions. From December 3 at 02:00 UTC through December 12 at 21:00 UTC, the server submitted all 236 hourly rounds. The API accepted each one on the first attempt, between 51:08 and 51:17 past the hour, about 8 minutes 45 seconds before the deadline. All 2,360 predictions came from the ridge model, so we never needed a backup.
 
 We tested these steps with simulated API replies to check that the code validated all ten predictions, selected backups, and retried failed requests. We used the actual scoreboard and acceptance times on the next page to check how the system performed in use.
 
@@ -255,7 +255,7 @@ The December 7 scoreboard covers the week starting November 30 at 03:00 and endi
 
 The dashboard also showed ten hourly submissions in a row, from December 6 at 19:00 to December 7 at 04:00 UTC. The API accepted all ten between 51 minutes 10 seconds and 51 minutes 14 seconds past the preceding hour, nearly nine minutes before each deadline. Of those 100 predictions, only 15 had a matching demand reading in the export. Many of the target hours were still ahead, so we used the scoreboard’s larger set of evaluated predictions to report accuracy.
 
-Across the week, we missed 695 of the 1,505 eligible predictions. The API can count hours before our first submission, and 24 hour predictions take longer to reach their target than 6 hour predictions. From the scoreboard alone, we cannot tell how many misses came from starting late, server downtime, or a missed deadline. It also does not show which model version or backup produced each result. Our overall MAE of 10.135 kW describes the 810 predictions the API scored. The ten recent submissions show that we met those ten deadlines.
+Across the week, we missed 695 of the 1,505 eligible predictions. The API can count hours before our first submission, and 24 hour predictions take longer to reach their target than 6 hour predictions. The server logs show that most of these misses came from starting late. The scoreboard week began November 30 at 03:00 UTC, but our first automated submission was for December 3 at 02:00 UTC, so 71 of the week's 168 hourly rounds came before we started submitting. We submitted all 97 rounds after that, with no downtime or missed deadlines. Every one of those submissions used the ridge models trained on December 3, with no backups. Our overall MAE of 10.135 kW describes the 810 predictions the API scored. The ten recent submissions show that we met those ten deadlines.
 
 #pagebreak()
 = The Server and Dashboard
@@ -264,7 +264,7 @@ We used Python to collect readings, prepare inputs, make predictions, and check 
 
 == Why we used a server
 
-We used a 1 GB Ubuntu Droplet that cost 5 US dollars per month. A laptop could run the code, but we could miss a deadline if it went to sleep or lost its connection. Running it on several laptops also risked two people submitting for the same hour. A hosted job that started fresh every hour would have to restore the models, saved requests, and last collection position before the deadline. On one server, we could keep these files, the receipts, and the shared lock together. We decided that using a server would be the better option considering the cost was not too high.
+We used a 1 GB Ubuntu Droplet that cost 6 US dollars per month. A laptop could run the code, but we could miss a deadline if it went to sleep or lost its connection. Running it on several laptops also risked two people submitting for the same hour. A hosted job that started fresh every hour would have to restore the models, saved requests, and last collection position before the deadline. On one server, we could keep these files, the receipts, and the shared lock together. We decided that using a server would be the better option considering the cost was not too high.
 
 == How the dashboard works
 
@@ -296,7 +296,7 @@ Drafted both progress and final reports. Helped to fix and improve the dashboard
 
 == How we used AI and checked the results
 
-We used AI to help write code and prepare the reports. Claude was used to helping update training, submissions, backup forecasts, duplicate readings, and the server guide. 
+We used AI to help write code and prepare the reports. We used Claude to help write code and documentation for the server, and to summarize the server logs for this report. 
 
 For the draft of the final report, we used Codex to help summarize the results of the different parts of the project and integrate figures and tables into the final report.
 
@@ -304,4 +304,4 @@ Our checks included counting distinct timestamps and stale readings, comparing r
 
 == Where we saved the results
 
-The original training and test splits are in `data/training/`, and the saved baseline models are in `artifacts/baseline/`. The tables and data behind our exploratory figures are in `report/eda/`. We saved the 100 model and test-period records in `report/modeling/backtest_folds.csv`. The live scores and recent acceptance times came from the December 7 dashboard export at 03:52 in `docs/data/forecasts.json`. The full weather forecasts, active ridge models, receipts, and submission logs are stored on the server.
+The original training and test splits are in `data/training/`, and the saved baseline models are in `artifacts/baseline/`. The tables and data behind our exploratory figures are in `report/eda/`. We saved the 100 model and test-period records in `report/modeling/backtest_folds.csv`. The live scores and recent acceptance times came from the December 7 dashboard export at 03:52 in `docs/data/forecasts.json`. A snapshot of the server's data from December 12 is in `data/`. It includes the readings and weather forecasts, each submitted request in `data/submissions/`, the receipts in `data/receipts/`, the submission log, and the service logs for collection and submission. The trained ridge models are stored on the server.
