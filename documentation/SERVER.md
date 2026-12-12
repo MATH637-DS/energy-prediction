@@ -144,7 +144,7 @@ To remove someone, run `nano /root/.ssh/authorized_keys`, delete their line, the
 
 ## Still to do
 
-- [ ] **Dashboard:** GitHub Pages still builds from the repo's data, not the server's, so it doesn't show new readings.
+- [x] **Dashboard:** GitHub Pages refreshes demand from the API, backfills readings after the repository's saved cursor, and caches the updated history between hourly deployments.
 - [ ] **Monitoring:** nothing alerts anyone if collection stops.
 - [ ] **Backups:** the latest data exists only on the server.
 - [ ] **Data to GitHub:** server data (including receipts) isn't in the repo yet.
