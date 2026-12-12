@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from energy_prediction.dashboard import export_dashboard
+from energy_prediction.dashboard import export_dashboard, observations_after
 
 
 def api_response(request: httpx.Request) -> httpx.Response:
@@ -28,6 +28,8 @@ def api_response(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
             json={
+                "next_cursor": 2,
+                "has_more": False,
                 "data": [
                     {
                         "cursor": 1,
@@ -147,7 +149,9 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
     )
     transport = httpx.MockTransport(api_response)
     with httpx.Client(base_url="https://api.test", transport=transport) as client:
-        dashboard = export_dashboard(client, observations_file)
+        dashboard = export_dashboard(
+            client, observations_file, persist_observations=True
+        )
 
     assert dashboard["updated_at"] == "2026-12-03T16:20:00Z"
     assert "models" not in dashboard
@@ -171,6 +175,44 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
     assert performance["overall"]["coverage"] == 0.9
     assert performance["by_horizon"]["6"]["coverage"] == 0.9
     assert performance["by_building"]["classroom"]["coverage"] == 0.8
+    persisted = [
+        json.loads(line)
+        for line in observations_file.read_text(encoding="utf-8").splitlines()
+    ]
+    assert [row["cursor"] for row in persisted] == [1, 2]
+
+
+def test_observations_after_reads_all_pages() -> None:
+    calls = []
+
+    def paged_response(request: httpx.Request) -> httpx.Response:
+        cursor = int(request.url.params["after"])
+        calls.append(cursor)
+        end = min(cursor + 96, 200)
+        rows = [
+            {
+                "cursor": item,
+                "timestamp": f"2026-12-03T{item // 60:02d}:{item % 60:02d}:00Z",
+                "demand_kw": {},
+            }
+            for item in range(cursor + 1, end + 1)
+        ]
+        return httpx.Response(
+            200,
+            json={
+                "data": rows,
+                "next_cursor": end,
+                "has_more": end < 200,
+            },
+        )
+
+    transport = httpx.MockTransport(paged_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        rows = observations_after(client, cursor=0, latest_cursor=200)
+
+    assert calls == [0, 96, 192]
+    assert len(rows) == 200
+    assert rows[-1]["cursor"] == 200
 
 
 def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:

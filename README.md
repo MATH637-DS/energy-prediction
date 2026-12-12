@@ -90,6 +90,9 @@ The Pages workflow refreshes its public, static data bundle from the API every
 hour and when manually dispatched. It retrieves your recent accepted
 submissions, actual demand readings, current status, and scoreboard metrics,
 then publishes them in [`docs/data/forecasts.json`](docs/data/forecasts.json).
+It backfills observations after the latest saved API cursor, and caches the
+updated observation history between workflow runs so the initial gap is not
+downloaded repeatedly.
 Because GitHub Pages is public, the team's accepted predictions and matched
 actuals included in the bundle will be public too. API keys are used only by
 the workflow and are never included in the published site.
@@ -101,8 +104,11 @@ Actions → New repository secret** with the name `API_KEY`. If needed, set
 listed in the API status response to its scoreboard entry. Do not put the API
 key in a repository variable, a data file, or browser code.
 
-Each refresh makes up to four authenticated read requests. This uses the
-team's shared API quota; the hourly schedule is about 96 requests per day.
+Each refresh uses three fixed authenticated read requests plus one request per
+page of new observations; a one-time backfill may need several pages. The
+history cache keeps subsequent hourly refreshes to the new observations only.
+This uses the team's shared API quota; the hourly schedule is about 96 requests
+per day once caught up.
 To generate the bundle locally, set `API_KEY` in your environment and run:
 
 ```bash

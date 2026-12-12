@@ -1,0 +1,61 @@
+{
+  "submission_id": "bd58c92d-bee6-4de3-a7be-89058cbb0d5e",
+  "team_id": "team-5",
+  "origin_time": "2026-12-12T18:00:00.000Z",
+  "submitted_at": "2026-12-12T17:51:14.000Z",
+  "model_version": "ridge-20261203-0058",
+  "immutable": true,
+  "duplicate": false,
+  "predictions": [
+    {
+      "building_id": "classroom",
+      "horizon_hours": 6,
+      "demand_kw": 111.99
+    },
+    {
+      "building_id": "classroom",
+      "horizon_hours": 24,
+      "demand_kw": 86.33
+    },
+    {
+      "building_id": "laboratory",
+      "horizon_hours": 6,
+      "demand_kw": 283.32
+    },
+    {
+      "building_id": "laboratory",
+      "horizon_hours": 24,
+      "demand_kw": 266.77
+    },
+    {
+      "building_id": "library",
+      "horizon_hours": 6,
+      "demand_kw": 237.87
+    },
+    {
+      "building_id": "library",
+      "horizon_hours": 24,
+      "demand_kw": 176.92
+    },
+    {
+      "building_id": "recreation",
+      "horizon_hours": 6,
+      "demand_kw": 211.98
+    },
+    {
+      "building_id": "recreation",
+      "horizon_hours": 24,
+      "demand_kw": 244.39
+    },
+    {
+      "building_id": "residence",
+      "horizon_hours": 6,
+      "demand_kw": 306.05
+    },
+    {
+      "building_id": "residence",
+      "horizon_hours": 24,
+      "demand_kw": 216.59
+    }
+  ]
+}

@@ -57,25 +57,36 @@ def load_saved_observations(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def latest_observations(
-    client: httpx.Client, latest_reading: dict[str, Any] | None
+def observations_after(
+    client: httpx.Client, cursor: int, latest_cursor: int
 ) -> list[dict[str, Any]]:
-    if latest_reading is None:
-        return []
-    cursor = latest_reading.get("cursor")
-    if not isinstance(cursor, int) or cursor < 1:
-        raise ValueError("API latest_reading must include a positive cursor")
-    page = get_json(
-        client,
-        "/v1/observations",
-        {
-            "after": max(0, cursor - OBSERVATION_PAGE_SIZE),
-            "limit": OBSERVATION_PAGE_SIZE,
-        },
-    )
-    observations = page.get("data")
-    if not isinstance(observations, list):
-        raise ValueError("API observations response must include a data array")
+    observations = []
+    while cursor < latest_cursor:
+        page = get_json(
+            client,
+            "/v1/observations",
+            {"after": cursor, "limit": OBSERVATION_PAGE_SIZE},
+        )
+        rows = page.get("data")
+        next_cursor = page.get("next_cursor")
+        has_more = page.get("has_more")
+        if not isinstance(rows, list):
+            raise ValueError("API observations response must include a data array")
+        if not isinstance(next_cursor, int) or isinstance(next_cursor, bool):
+            raise ValueError("API observations response must include next_cursor")
+        if not isinstance(has_more, bool):
+            raise ValueError("API observations response must include has_more")
+        if next_cursor <= cursor and has_more:
+            raise ValueError("API observations cursor did not advance")
+        observations.extend(rows)
+        cursor = next_cursor
+        if not has_more:
+            break
+    if cursor < latest_cursor:
+        raise ValueError(
+            "API observations ended before the latest reading cursor "
+            f"({cursor} < {latest_cursor})"
+        )
     return observations
 
 
@@ -88,6 +99,16 @@ def merge_observations(
     for row in recent:
         by_timestamp[timestamp_text(parse_time(row["timestamp"]))] = row
     return sorted(by_timestamp.values(), key=lambda row: parse_time(row["timestamp"]))
+
+
+def save_observations(path: Path, observations: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = path.with_suffix(path.suffix + ".tmp")
+    temporary_path.write_text(
+        "".join(json.dumps(row, allow_nan=False) + "\n" for row in observations),
+        encoding="utf-8",
+    )
+    temporary_path.replace(path)
 
 
 def history_rows(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -295,6 +316,7 @@ def export_dashboard(
     client: httpx.Client,
     observations_file: Path = OBSERVATIONS_FILE,
     configured_team_id: str | None = None,
+    persist_observations: bool = False,
 ) -> dict[str, Any]:
     status = get_json(client, "/v1/status")
     latest_reading = status.get("latest_reading")
@@ -302,8 +324,29 @@ def export_dashboard(
         raise ValueError("API latest_reading must be an object or null")
 
     saved = load_saved_observations(observations_file)
-    recent = latest_observations(client, latest_reading)
+    if latest_reading is None:
+        recent = []
+    else:
+        latest_cursor = latest_reading.get("cursor")
+        if (
+            not isinstance(latest_cursor, int)
+            or isinstance(latest_cursor, bool)
+            or latest_cursor < 1
+        ):
+            raise ValueError("API latest_reading must include a positive cursor")
+        saved_cursor = max(
+            (
+                row["cursor"]
+                for row in saved
+                if isinstance(row.get("cursor"), int)
+                and not isinstance(row.get("cursor"), bool)
+            ),
+            default=0,
+        )
+        recent = observations_after(client, saved_cursor, latest_cursor)
     observations = merge_observations(saved, recent)
+    if persist_observations:
+        save_observations(observations_file, observations)
     rows = history_rows(observations)
     submissions_response = get_json(client, "/v1/submissions")
     submissions = submissions_response.get("submissions")
@@ -363,12 +406,19 @@ def main() -> None:
         )
     base_url = os.environ.get("API_BASE_URL") or DEFAULT_API_BASE_URL
     team_id = os.environ.get("API_TEAM_ID")
+    history_file_setting = os.environ.get("DASHBOARD_HISTORY_FILE")
+    history_file = Path(history_file_setting) if history_file_setting else OBSERVATIONS_FILE
     with httpx.Client(
         base_url=base_url,
         headers={"Authorization": f"Bearer {api_key}"},
         timeout=30,
     ) as client:
-        dashboard = export_dashboard(client, configured_team_id=team_id)
+        dashboard = export_dashboard(
+            client,
+            observations_file=history_file,
+            configured_team_id=team_id,
+            persist_observations=history_file_setting is not None,
+        )
 
     DASHBOARD_FILE.parent.mkdir(parents=True, exist_ok=True)
     temporary_file = DASHBOARD_FILE.with_suffix(".json.tmp")

@@ -39,11 +39,24 @@ jobs:
         uses: astral-sh/setup-uv@v6
       - name: Install project dependencies
         run: uv sync --frozen
+      - name: Restore dashboard observation history
+        uses: actions/cache@v4
+        with:
+          path: .dashboard-cache/observations.jsonl
+          key: dashboard-observations-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dashboard-observations-
+      - name: Seed dashboard observation history
+        run: |
+          mkdir -p .dashboard-cache
+          if [ ! -f .dashboard-cache/observations.jsonl ]; then
+            cp data/observations.jsonl .dashboard-cache/observations.jsonl
+          fi
       - name: Generate dashboard data from API results
         env:
           API_KEY: ${{ secrets.API_KEY }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           API_TEAM_ID: ${{ vars.API_TEAM_ID }}
+          DASHBOARD_HISTORY_FILE: .dashboard-cache/observations.jsonl
         run: uv run --frozen --no-sync python -m energy_prediction.dashboard
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

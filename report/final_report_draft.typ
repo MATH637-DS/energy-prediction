@@ -219,7 +219,9 @@ We chose the temperature periods after looking at data through December 1. That 
 
 == Updating the models
 
-We scheduled predictions hourly and handled retraining manually, about once a week or after a model change. Running `train-models` saved all ten models together with the training date, the latest reading used, sample sizes and selected penalties. The server kept using the previous version until all ten new models were saved. The next submission then used the new version.
+We scheduled forecasts hourly and retrained the models by hand, about once a week or after a model change. Running `train-models` saved all ten models together with the training date, latest reading, sample sizes and selected penalties. The server kept earlier versions and switched only after all ten new models were saved.
+
+All submissions in the December 12 snapshot used the models we trained on December 3. On December 12, we retrained them with data through 21:00~UTC, about 920 examples per model. Subsequent submissions used the new version.
 
 #pagebreak()
 = Comparing Ridge with the Weekly Baseline
@@ -304,11 +306,13 @@ We used a systemd timer on our Ubuntu server to collect readings one minute afte
 
 == What did we lose when data were missing?
 
-Through December 1, we had 99.97% of the expected quarter-hour readings. After accounting for stale weather, 98.19% of the expected readings were usable as targets. We could recover data later, so the completeness of the archive alone tells us little about when the readings reached our server.
+By December 12 at 21:00~UTC, we had collected 4,419 of 4,420 expected readings (99.98%). Only the November 20 reading at 02:00~UTC was missing. The API marked 81 readings as stale, leaving 4,338 (98.17% of those collected) for scoring. We could still use stale readings as inputs.
 
-Stale readings also affected our initial model comparison. We required a live reading from the previous week, which ruled out five of the 105 test rounds at 6 hours and three of the 101 rounds at 24 hours. We checked how much this choice mattered by allowing those older, flagged readings as inputs to the weekly baseline while keeping the same rules for scoring targets.
+Because the collector could recover missed readings, we checked the service log for delays. From December 1 at 15:38~UTC through December 12 at 21:01~UTC, all 1,078 scheduled runs and one manual run finished successfully. Each scheduled run started within four seconds of its scheduled time. The log showed no rate limits.
 
-With the extra rounds, the baseline’s 6-hour MAE rose from 26.87 to 27.22~kW. Its 24-hour MAE rose from 26.58 to 26.78~kW. The difference was small in this sample. Those rounds also covered different hours and weather conditions, so we cannot attribute the entire increase to stale data.
+In our initial model comparison, requiring a live reading from the previous week ruled out five of 105 test rounds at 6 hours and three of 101 at 24 hours. We repeated the comparison allowing stale inputs for the weekly baseline while keeping the same scoring rules.
+
+With the extra rounds, the baseline’s MAE rose from 26.87 to 27.22~kW at 6 hours and from 26.58 to 26.78~kW at 24 hours. Those rounds covered different hours and weather conditions, so we cannot attribute the entire increase to stale data.
 
 #pagebreak()
 = Forecasting and Submitting Predictions
@@ -322,11 +326,11 @@ For a noon deadline, the submission window opened at 11:45~a.m. The collector ra
 
 == What we could check
 
-We could preview a submission with a dry run and inspect the receipts and logs on the server. In the December 7 dashboard export, the API accepted ten consecutive hourly submissions between 8 minutes 46 seconds and 8 minutes 50 seconds before their deadlines. That gave us a direct check on how much time we had left for retries during those rounds.
+We could preview a submission with a dry run and check what the API accepted against the saved receipts. From December 3 at 02:00~UTC through December 12 at 21:00~UTC, the API accepted all 236 hourly submissions on the first attempt. They arrived between 8 minutes 43 seconds and 8 minutes 52 seconds before the deadline.
 
 We checked the timers and service logs manually, so a failed job could go unnoticed until someone checked. Once a deadline passed, we could still recover the observations, but we could no longer submit for that round.
 
-A missing input could lead to a backup forecast even when the submission arrived on time. The scoreboard counts an accepted backup just like a model prediction. To find out how often we relied on backups and how accurate they were, we would need to match the server’s prediction logs to each target reading.
+The scoreboard counts an accepted backup just like a model prediction. For example, if we lacked a temperature forecast for one building, we could still submit last week’s demand for that building. The submission log showed that the ridge models supplied all 2,360 predictions. We never needed a backup during this period.
 
 #pagebreak()
 = Accuracy and Coverage of Our Live Forecasts
@@ -340,7 +344,7 @@ For the week ending December 11 at 11~p.m., we submitted all 1,500 predictions t
   caption: [Team 5’s results from the #link("https://math637-scoreboard.dominique637.workers.dev/")[public scoreboard] for the week ending December 11. The scoreboard updates throughout the day.],
 )
 
-Coverage is the share of eligible predictions we submitted. The earlier seven-day summary in the December 7 dashboard export showed 810 out of 1,505, or 53.8%. The two summaries cover overlapping weeks. The later result establishes full coverage for that window, although we cannot tell from the scoreboard why we missed earlier rounds.
+Coverage is the share of eligible predictions we submitted. The December 7 dashboard export showed 810 of 1,505 (53.8%), with an MAE of 10.135~kW. That week began November 30, before our first automated submission on December 3 at 02:00~UTC. The receipts show no missed rounds after we started. The later week fell entirely within that uninterrupted run.
 
 == Comparing the two horizons
 
@@ -414,10 +418,16 @@ We met throughout the project to discuss the data, model choices and results. We
 
 == How we used AI
 
-We used Claude to help write and revise the training and submission code, including how we handled duplicate readings, selected backup predictions and documented the server. We used Codex to help analyze the saved forecasts, check the comparisons, draft and edit the report, and prepare the tables and figures.
+We used Claude to help write and revise the training and submission code, handle duplicate readings, select backup predictions, document the server and summarize its logs. We used Codex to help analyze the saved forecasts, check the comparisons, draft and edit the report, and prepare the tables and figures.
 
 == How we checked the results
 
 We checked the observation counts against the 15-minute timeline and compared the API’s scoring flags with the age of the weather readings. We loaded the saved models and compared their predictions with the actual readings in the test sets. For the neural network, we also compared training and test errors to see how well the fit carried over to later hours.
 
-We checked all 50 ridge comparisons against the individual test periods and verified the December 11 totals against Team 5’s scoreboard results. The project tests use simulated API responses to check how the code handles rejected submissions and retries. We based our reliability assessment on accepted submissions and the API’s coverage figures.
+We checked all 50 ridge comparisons against the individual test periods and verified the December 11 totals against Team 5’s scoreboard results. The project tests use simulated API responses to check rejected submissions and retries. We checked reliability against the receipts, service logs and API coverage figures.
+
+== Where we saved the results
+
+The training and test splits are in `data/training/` and the baseline models in `artifacts/baseline/`. We saved our exploratory figures and tables in `report/eda/` and the 100 backtest records in `report/modeling/backtest_folds.csv`. The December 7 dashboard export is in `docs/data/forecasts.json`.
+
+The December 12 snapshot in `data/` includes readings, weather forecasts, requests in `data/submissions/`, receipts in `data/receipts/`, the submission log and both service logs. The trained ridge models remain on the server.
