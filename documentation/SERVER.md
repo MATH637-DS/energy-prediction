@@ -85,8 +85,8 @@ scp root@<SERVER_IP>:/opt/energy/energy-prediction/data/weather_forecasts.jsonl 
 
 ### Pause / resume
 ```bash
-systemctl stop energy-collect.timer energy-submit.timer     # pause both
-systemctl start energy-collect.timer energy-submit.timer    # resume both
+systemctl stop energy-collect.timer energy-submit.timer energy-curve.timer     # pause all three
+systemctl start energy-collect.timer energy-submit.timer energy-curve.timer    # resume all three
 ```
 
 ### Server health
@@ -99,9 +99,9 @@ uptime       # how long since last reboot
 ### Update the code from GitHub
 Saves the server's data, pulls, then puts the data back. Avoid running it between :45 and :00, when a submission may be in progress:
 ```bash
-systemctl stop energy-collect.timer energy-submit.timer
+systemctl stop energy-collect.timer energy-submit.timer energy-curve.timer
 sudo -u energy bash -c 'set -e; cd /opt/energy/energy-prediction; B=/opt/energy/data-backup-$(date +%Y%m%d-%H%M); cp -a data "$B"; git checkout -- data; git pull; cp -a "$B"/. data/; ~/.local/bin/uv sync --frozen; echo "UPDATE OK"'
-systemctl start energy-collect.timer energy-submit.timer
+systemctl start energy-collect.timer energy-submit.timer energy-curve.timer
 ```
 
 ---

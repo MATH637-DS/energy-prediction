@@ -22,6 +22,7 @@ energy-prediction = "energy_prediction:main"
 collect-demand = "energy_prediction.collection.demand:main"
 train-models = "energy_prediction.training:main"
 submit-forecast = "energy_prediction.submission.submit:main"
+forecast-curve = "energy_prediction.curve:main"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

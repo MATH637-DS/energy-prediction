@@ -1,0 +1,11 @@
+[Unit]
+Description=Write the forecast curve every hour at :08
+
+[Timer]
+# After the :01 collection; long before the :51 submission.
+OnCalendar=*:08
+Persistent=false
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

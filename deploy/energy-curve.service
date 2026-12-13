@@ -1,0 +1,12 @@
+[Unit]
+Description=MATH637 1 h - 1 week forecast curve for the dashboard
+
+[Service]
+Type=oneshot
+User=energy
+Group=energy
+WorkingDirectory=/opt/energy/energy-prediction
+Environment=PYTHONUNBUFFERED=1
+# Same lock as collection and submission, so it never reads half-written data.
+ExecStart=/usr/bin/flock -w 300 /opt/energy/api.lock /opt/energy/.local/bin/uv run --frozen forecast-curve
+TimeoutStartSec=15min

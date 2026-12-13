@@ -1,8 +1,12 @@
 import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.ridge.features import HORIZONS
+from energy_prediction.ridge.features import ANCHORS, HORIZONS
 from energy_prediction.training import fit_models, load_current, save_models
+
+
+def test_anchors_include_the_submitted_horizons() -> None:
+    assert set(HORIZONS) <= set(ANCHORS)
 
 
 def test_fit_models_covers_every_building_and_horizon(make_inputs) -> None:
