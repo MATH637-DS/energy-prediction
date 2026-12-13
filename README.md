@@ -99,7 +99,7 @@ The collection server also publishes its 1–168-hour Ridge forecast curve to
 [`docs/data/model-curve.json`](docs/data/model-curve.json). The hourly curve
 job needs a fine-grained GitHub token with **Contents: read and write** for
 this repository, configured privately on the server as `GITHUB_TOKEN`, plus
-`GITHUB_REPOSITORY=jhcooper/energy-prediction` (and optionally
+`GITHUB_REPOSITORY=MATH637-DS/energy-prediction` (and optionally
 `GITHUB_BRANCH=main`). The resulting commit triggers a Pages deployment. The
 dashboard slider controls how far ahead of the model's current origin the
 forecast line is shown. These curve forecasts are separate from API-accepted

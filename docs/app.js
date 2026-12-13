@@ -223,23 +223,33 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     });
   }
 
-  const modelLinePoints = (options.modelRows || []).map(
-    (row) => `${x(Date.parse(row.target_time))},${y(row.demand_kw)}`,
-  );
-  if (modelLinePoints.length > 0) {
-    appendSvg(chart, "polyline", {
-      points: modelLinePoints.join(" "),
-      class: "model-forecast-line",
-    });
+  // Rows with null demand were dropped, so a jump in horizon_hours is a gap:
+  // start a new segment there instead of drawing a line across it.
+  const modelSegments = [];
+  let previousHorizon = null;
+  for (const row of options.modelRows || []) {
+    if (previousHorizon === null || row.horizon_hours - previousHorizon > 1) {
+      modelSegments.push([]);
+    }
+    modelSegments[modelSegments.length - 1].push(row);
+    previousHorizon = row.horizon_hours;
   }
-  if ((options.modelRows || []).length === 1) {
-    const row = options.modelRows[0];
-    appendSvg(chart, "circle", {
-      cx: x(Date.parse(row.target_time)),
-      cy: y(row.demand_kw),
-      r: 4,
-      class: "model-forecast-point",
-    });
+  for (const segment of modelSegments) {
+    if (segment.length === 1) {
+      appendSvg(chart, "circle", {
+        cx: x(Date.parse(segment[0].target_time)),
+        cy: y(segment[0].demand_kw),
+        r: 4,
+        class: "model-forecast-point",
+      });
+    } else {
+      appendSvg(chart, "polyline", {
+        points: segment
+          .map((row) => `${x(Date.parse(row.target_time))},${y(row.demand_kw)}`)
+          .join(" "),
+        class: "model-forecast-line",
+      });
+    }
   }
 
   const axisTimes = [...new Set(timestamps)];
