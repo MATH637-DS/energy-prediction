@@ -92,7 +92,8 @@ submissions, actual demand readings, current status, and scoreboard metrics,
 then publishes them in [`docs/data/forecasts.json`](docs/data/forecasts.json).
 It backfills observations after the latest saved API cursor, and caches the
 updated observation history between workflow runs so the initial gap is not
-downloaded repeatedly.
+downloaded repeatedly. Each run also merges in the checked-in observation
+snapshot so a restored cache cannot hide newer repository data.
 
 The collection server also publishes its 1–168-hour Ridge forecast curve to
 [`docs/data/model-curve.json`](docs/data/model-curve.json). The hourly curve

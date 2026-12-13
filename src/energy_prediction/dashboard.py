@@ -336,6 +336,7 @@ def export_dashboard(
     configured_team_id: str | None = None,
     persist_observations: bool = False,
     model_curve_file: Path = DASHBOARD_CURVE_FILE,
+    seed_observations_file: Path | None = None,
 ) -> dict[str, Any]:
     status = get_json(client, "/v1/status")
     latest_reading = status.get("latest_reading")
@@ -343,6 +344,10 @@ def export_dashboard(
         raise ValueError("API latest_reading must be an object or null")
 
     saved = load_saved_observations(observations_file)
+    if seed_observations_file is not None:
+        saved = merge_observations(
+            saved, load_saved_observations(seed_observations_file)
+        )
     if latest_reading is None:
         recent = []
     else:
@@ -430,6 +435,7 @@ def main() -> None:
     history_file = (
         Path(history_file_setting) if history_file_setting else OBSERVATIONS_FILE
     )
+    seed_history_file = OBSERVATIONS_FILE if history_file_setting else None
     with httpx.Client(
         base_url=base_url,
         headers={"Authorization": f"Bearer {api_key}"},
@@ -440,6 +446,7 @@ def main() -> None:
             observations_file=history_file,
             configured_team_id=team_id,
             persist_observations=history_file_setting is not None,
+            seed_observations_file=seed_history_file,
         )
 
     DASHBOARD_FILE.parent.mkdir(parents=True, exist_ok=True)

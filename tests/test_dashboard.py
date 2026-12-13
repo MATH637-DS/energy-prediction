@@ -203,6 +203,53 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
     assert [row["cursor"] for row in persisted] == [1, 2]
 
 
+def test_export_dashboard_merges_checked_in_history_with_cached_history(
+    tmp_path,
+) -> None:
+    seed_file = tmp_path / "seed-observations.jsonl"
+    seed_file.write_text(
+        json.dumps(
+            {
+                "cursor": 1,
+                "timestamp": "2026-12-03T15:45:00Z",
+                "demand_kw": {"classroom": 140.0},
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    observations_file = tmp_path / "cached-observations.jsonl"
+    observations_file.write_text(
+        json.dumps(
+            {
+                "cursor": 2,
+                "timestamp": "2026-12-03T16:00:00Z",
+                "demand_kw": {"classroom": 145.0},
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    transport = httpx.MockTransport(api_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        dashboard = export_dashboard(
+            client,
+            observations_file,
+            persist_observations=True,
+            seed_observations_file=seed_file,
+        )
+
+    assert [row["timestamp"] for row in dashboard["historical_demand"]] == [
+        "2026-12-03T15:45:00Z",
+        "2026-12-03T16:00:00Z",
+    ]
+    persisted = [
+        json.loads(line)
+        for line in observations_file.read_text(encoding="utf-8").splitlines()
+    ]
+    assert [row["cursor"] for row in persisted] == [1, 2]
+
+
 def test_observations_after_reads_all_pages() -> None:
     calls = []
 
