@@ -48,10 +48,9 @@ John Henry Cooper, Connor Vitz, Gabriel Dokus, Hayden Taylor, and Om Patel
 
 = Findings
 
-Each hour, we predicted how much electrical power five campus buildings would draw exactly 6 and 24 hours later. The project API simulated demand using real Delaware weather. For the noon round, we had to submit ten predictions before noon, one for each building at 6~p.m. that day and another for each building at noon the next day.
+Each hour, we predicted how much electrical power five campus buildings would draw exactly 6 and 24 hours later. The project API simulated demand using real Delaware weather. For example, before noon, we were required to submit ten predictions: five forecasting demand at 6 p.m. that day and five forecasting demand at noon the following day, one for each building at each forecasting horizon.
 
-For the week ending December 11, we achieved 100% coverage by submitting all 1,500 eligible predictions. Our forecasts missed by an average of 9.02 kW, about 42% less than the scoreboard’s weekly baseline of 15.65 kW. That baseline usually repeats the building’s demand at the same time one week earlier.
-
+For the week ending December 11, we achieved 100% coverage by submitting all 1,500 eligible predictions. Our forecasts had an average MAE of 9.02 kW, approximately 42% lower than the scoreboard’s weekly baseline of 15.65 kW. The weekly baseline typically uses each building’s observed electricity demand from the corresponding time one week earlier as its prediction.
 #figure(tab((2fr, 1fr, 1fr), ([Evaluation and method], [6-hour MAE], [24-hour MAE]),
   [Backtest · Weekly baseline], [33.57~kW], [33.57~kW],
   [Backtest · Ridge regression], [9.63~kW], [10.82~kW],
@@ -62,14 +61,14 @@ For the week ending December 11, we achieved 100% coverage by submitting all 1,5
 
 == What helped us predict demand
 
-Gore Hall followed a regular weekday schedule, while Brown Hall’s demand changed considerably with temperature. Using last week’s demand helped capture the schedule but could leave us far off when the weather changed. We used ridge regression to estimate how much the schedule, forecast temperature and recent demand mattered for each building and horizon.
+Gore Hall followed a regular weekday schedule, while Brown Hall’s demand changed considerably with temperature. Although the weekly baseline captured recurring patterns in electricity demand, it was less reliable when weather conditions differed significantly from those of the previous week. We used ridge regression to estimate the relative influence of building schedules, forecasted temperatures, and recent electricity demand for each building and forecasting horizon.
 
-Ridge beat the weekly baseline in all five backtest periods for every building at both horizons. In live use, Brown Hall still had the largest average error at 12.83~kW. Gore Hall had the smallest at 7.22~kW. A campus-wide average of 9.02~kW would understate how far off our predictions typically were at Brown Hall.
+Our ridge regression model beat the weekly baseline in all five backtest periods, for every building, and at both the 6-hour and 24-hour horizons. In live use, Brown Hall still had the largest average error at 12.83~kW. Gore Hall had the smallest at 7.22~kW. These differences highlight the importance of evaluating forecasting performance at the building level, as the overall MAE of 9.02~kW masks considerable variation in prediction accuracy.
 
 #pagebreak()
 = Data Preparation
 
-The API provided a reading every 15 minutes for Gore Hall, Brown Hall, Building~X, Lil Bob Gym and Morris Library. Each record included the demand for all five buildings, observed weather, a timestamp, a publication time and a flag indicating whether the API could score that reading. Our target was instantaneous demand in kilowatts (kW) at the specified time.
+The API provided a reading every 15 minutes for Gore Hall, Brown Hall, Building~X, Lil Bob Gym and Morris Library. Each record included the demand for all five buildings, observed weather, a timestamp, a publication time, and a flag indicating whether the API could score that reading. Our target was instantaneous demand in kilowatts (kW) at the specified horizon. 
 
 #figure(tab((1.55fr, 1.25fr, 1fr, 1fr), ([Building], [Building use], [Mean (kW)], [SD (kW)]),
   [Gore Hall], [Classroom], [127.12], [62.25],
@@ -82,9 +81,9 @@ The API provided a reading every 15 minutes for Gore Hall, Brown Hall, Building~
 
 == Preparing the readings
 
-We sorted the records by time, removed identical copies and checked for conflicting values at the same timestamp. The loader stops if it finds a conflict. We left gaps in the 15-minute timeline so that looking back one day would still give us the correct time. We used campus time to identify the hour and day of the week.
+We standardized the observed timestamps, sorted the records chronologically, and verified that observations aligned with the 15-minute sampling grid. Duplicate timestamps were either rejected or resolved by retaining the earliest published observation, depending on the preprocessing implementation. Historical input windows were constructed using exact timestamps rather than row positions to preserve temporal consistency despite missing observations. Incomplete training windows were excluded. For later models, we also derived calendar features, including the hour of the day, day of the week, and weekend indicators, using local Eastern Time.
 
-From October 27 through December 1, we had 3,366 of the 3,367 expected timestamps. The only gap was at 9~p.m. on November 19, campus time. An additional 60 records had weather observations more than 90 minutes old. These records still contained demand values that we could use as inputs. The API marked them as stale and excluded them from scoring, leaving 3,306 usable target readings.
+From October 27 through December 1, we had 3,366 of the 3,367 expected timestamps. The only missing reading was at 9~p.m. on November 19, campus time. An additional 60 records had weather observations more than 90 minutes old. Although these records still contained demand values that we could use as historical inputs, the API marked them as stale and excluded them from scoring. This left 3,306 eligible target timestamps.
 
 == How we measured accuracy
 
@@ -100,7 +99,7 @@ We grouped the readings by campus hour and separated weekdays from weekends. Gor
 #chart("eda/figures/02_hourly_profile.png", (1609, 777), (0, 119, 1082, 325),
   [Average demand at Gore Hall (left) and Brown Hall (right) by hour. Blue shows weekdays and orange shows weekends. The vertical scales differ.])
 
-At Gore Hall, weekday demand more than doubled around 8~a.m. and fell sharply around 6~p.m. We saw little of that morning rise on weekends. Morris Library had a similar increase around 8~a.m., but its demand stayed high until about 10~p.m. The readings suggest different operating schedules. We had no occupancy records to confirm when either building was open.
+At Gore Hall, weekday demand more than doubled around 8~a.m. and fell sharply around 6~p.m. We saw little of that morning rise on weekends. Morris Library had a similar increase around 8~a.m., but its demand stayed high until about 10~p.m. The readings suggest different operating schedules.
 
 #figure(tab((1.45fr, 1fr, 1fr, 1fr, 1fr),
   ([Building], [Weekday kW], [Weekend kW], [Daily corr.], [Weekly corr.]),
@@ -112,9 +111,9 @@ At Gore Hall, weekday demand more than doubled around 8~a.m. and fell sharply ar
   caption: [Weekday and weekend means from the initial analysis. The last two columns show the correlation between demand and the same building’s demand 24 or 168 hours earlier.],
 )
 
-On weekends, Brown Hall and the gym averaged about 18 and 23~kW more, respectively. Building~X varied the least between weekdays and weekends. Although it had the highest average demand, its standard deviation was the lowest of the five buildings.
+On weekends, Brown Hall and the gym had an average demand approximately 18 and 23~kW higher, respectively, than on weekdays. Building~X exhibited the smallest difference in average demand between weekdays and weekends. Although Building~X had the highest average demand, its standard deviation was the lowest of the five buildings.
 
-For Gore Hall, last week’s reading was more closely related to current demand than yesterday’s. Brown Hall showed the opposite pattern. We kept both readings as inputs and let each model estimate how much weight to give them.
+For Gore Hall, electricity demand was more strongly correlated with demand at the same time one week earlier. We included both historical demand features in our final ridge regression models, allowing each model to estimate their relative importance.
 
 #pagebreak()
 = Temperature and Forecast Accuracy
@@ -124,13 +123,12 @@ We compared each building’s daily average demand with the daily average outdoo
 #chart("eda/figures/05_temperature_response.png", (1605, 774), (0, 116, 1066, 326),
   [Daily demand and observed temperature at Gore Hall (left) and Brown Hall (right). Each point represents one day. The lines show the fitted relationship for each building.])
 
-A 1~°C drop in average temperature was associated with 9.02~kW more demand at Brown Hall and 6.62~kW more at Lil Bob Gym. The corresponding increases were 4.43~kW at Morris Library, 2.60~kW at Gore Hall and 1.84~kW at Building~X. Temperature alone explained about 98% of the variation in Brown Hall’s daily averages and only 14% at Gore Hall.
+A 1~°C drop in average temperature was associated with 9.02~kW more demand at Brown Hall, a 6.62~kW increase at Lil Bob Gym, a 4.43~kW at Morris Library, a 2.60~kW at Gore Hall, and a 1.84~kW at Building~X. Temperature alone explained about 98% of the variation in Brown Hall’s daily averages, while it explained only 14% of the variation for Gore Hall.
 
-For example, on November 15, Brown Hall averaged 251~kW when the temperature averaged 6.7~°C. A week later, it averaged 181~kW at 14.6~°C. Both days were Sundays. Repeating the first Sunday’s readings would have put us about 70~kW too high on average for the second. These two days come from the longer archive through December 1.
-
+The relationship between temperature and electricity demand at Brown Hall is illustrated by observations from two consecutive Sundays, November 15 and November 22. As the average daily temperature increased from 6.7 °C to 14.6 °C, average electricity demand decreased from 251 kW to 181 kW. Despite both observations occurring on the same day of the week, the weekly baseline would have overestimated demand on November 22 by approximately 70 kW on average. This example, drawn from the extended dataset through December 1, demonstrates the importance of incorporating temperature into our forecasting models.
 == How accurate were the weather forecasts?
 
-We had to predict demand before we knew the actual temperature at the target hour. We checked the archived 6-hour and 24-hour weather forecasts against the temperatures observed at those hours.
+Since the actual temperature at the target hour was unknown at the time of prediction, our final ridge regression models relied on temperature forecasts. To assess their accuracy, we compared the archived 6-hour and 24-hour temperature forecasts with the corresponding observed temperatures.
 
 #figure(tab((1.15fr, 0.9fr, 1fr, 1fr, 1fr),
   ([Lead time], [Matches], [Bias (°C)], [MAE (°C)], [RMSE (°C)]),
@@ -139,16 +137,16 @@ We had to predict demand before we knew the actual temperature at the target hou
   caption: [Weather forecasts through November 20. Negative bias means the forecasts were too cold on average.],
 )
 
-The two horizons had similar average temperature errors. A miss during a cold morning at Brown Hall could still matter more than the same miss at Building~X. To measure how much weather errors affected demand predictions, we would need to rerun the same forecasts with the observed temperatures and compare the errors.
+Temperature forecast errors were similar across both forecasting horizons. However, given Brown Hall’s greater sensitivity to temperature, an error in the temperature forecast could have a larger impact on its demand predictions than on those for Building~X. To quantify the impact of temperature forecast errors on demand prediction accuracy, we would need to generate predictions using observed temperatures in place of forecasted temperatures and compare the resulting errors.
 
 #pagebreak()
 = Training and Testing the Initial Models
 
-We first tested whether a full day of recent readings could improve on the weekly baseline. We prepared both 6-hour and 24-hour histories for the 6-hour forecast. All four models we compare here used 24 hours of history. Each of the 96 quarter hours contributed five demand readings, the observed temperature and a flag for stale data, giving us 672 inputs.
+We first tested whether a full day of recent observations could improve upon the weekly baseline. We prepared both 6-hour and 24-hour historical input windows for the 6-hour forecasting horizon. All four models compared here used 24 hours of history. Each of the 96 quarter-hour observations contributed five demand readings, the observed temperature, and a binary indicator for stale data, giving us 672 input features.
 
-We kept stale inputs and dropped windows with missing or late readings. One missing quarter hour could rule out a full day of overlapping input windows. We standardized the inputs using the training data. For each horizon, we fit a linear regression and a neural network to predict demand for all five buildings. The network shared a hidden layer of 32 ReLU units across the five outputs. We trained it for 1,000 epochs with Adam at a fixed learning rate of 0.01 to minimize mean squared error.
+We retained stale observations as inputs but excluded windows containing missing observations or readings unavailable at the submission deadline. A single missing quarter-hour observation could invalidate up to 96 overlapping input windows. We standardized the inputs using statistics derived exclusively from the training data. For each forecasting horizon, we trained a linear regression model and a neural network to predict demand for all five buildings. The neural network consisted of a single hidden layer of 32 neurons with ReLU activation and an output layer of five neurons. We trained it for 1,000 epochs using the Adam optimizer with a fixed learning rate of 0.01 to minimize mean squared error.
 
-We set the test boundary 80% of the way through the eligible hourly rounds. For training, we used windows starting every 15 minutes whose targets had been published by the first test cutoff. This gave us 1,643 training examples at 6 hours and 1,515 at 24 hours. We could compare all three methods on 100 of the 105 hourly test rounds at 6 hours and 98 of the 101 at 24 hours.
+We established a chronological train-test boundary at the 80% mark of the eligible hourly prediction rounds. Training examples were generated at 15-minute intervals, provided that their target observations had been published before the first test submission deadline. This resulted in 1,643 training examples for the 6-hour horizon and 1,515 for the 24-hour horizon. We evaluated all three forecasting methods on a common subset of hourly test rounds: 100 of the 105 rounds for the 6-hour horizon and 98 of the 101 rounds for the 24-hour horizon.
 
 #figure({
   set text(size: 10.5pt)
@@ -172,27 +170,27 @@ We set the test boundary 80% of the way through the eligible hourly rounds. For 
   )
 }, caption: [Errors in kW on targets from November 15–20. Building rows show MAE. The pooled scores use all 500 predictions at 6 hours and 490 at 24 hours for each method.])
 
-Linear regression reduced MAE by about 30% at 6 hours and only 1% at 24 hours. Its day-ahead RMSE was higher than the weekly baseline’s, so the small improvement in average absolute error came with some large misses.
+Linear regression reduced MAE by about 30% at 6 hours and only 1% at 24 hours. The 24-hour horizon RMSE was higher than the weekly baseline’s, so the small improvement in average absolute error came with some large misses.
 
-The network’s 6-hour MAE rose from 4.77~kW in training to 20.97~kW in testing. At 24 hours it rose from 5.32 to 39.17~kW. Building~X had the largest day-ahead gap, from 5.51 to 49.40~kW. These gaps suggest overfitting. We next tested whether a smaller set of inputs tied to each building’s schedule and weather could predict demand more consistently.
+The network’s 6-hour MAE rose from 4.77~kW in training to 20.97~kW in testing. At the 24-hour horizon, it rose from 5.32 to 39.17~kW. Building~X had the largest day-ahead gap, from 5.51 to 49.40~kW. These gaps suggest model overfitting, so we then tested whether a smaller set of inputs tied to each building’s schedule and weather could predict demand more consistently.
 
 #pagebreak()
 = Inputs for the Ridge Models
 
-For the initial models, we used the data available five minutes before the forecast round. For ridge regression, we moved the cutoff to ten minutes before the hour to give us more time to submit and retry. We used the same rule when preparing historical examples and making live predictions. For a noon round, the cutoff was 11:50~a.m.
+For the initial models, we used the data available five minutes before the forecast deadline. For our final ridge regression models, we moved the cutoff to ten minutes before the deadline to give us more time to submit and retry. We used the same rule when preparing historical examples and making live predictions. For example, our 12:00~p.m. submission had a data cutoff of 11:50~a.m.
 
-#figure(tab((1.25fr, 3fr), ([Input], [What we used]),
-  [Building schedule], [The local hour we wanted to predict and whether it fell on a weekday or weekend.],
-  [Outdoor temperature], [From the latest weather forecast received by the cutoff, we took the temperature for the target hour and the mean of the available forecasts for the two preceding hours.],
-  [Demand one day earlier], [The reading 24 hours before the target if that time had passed and the reading was available. If that time was still ahead of the cutoff, we used the latest published demand.],
-  [Demand one week earlier], [The building’s reading exactly 168 hours before the target, provided it had been published by the cutoff.],
-  [Average demand], [The mean of the published readings over the preceding 24 hours. We required at least 72 of the 96 quarter-hour readings.]),
-  caption: [Inputs for each building’s 6-hour and 24-hour forecasts.],
+#figure(tab((1.25fr, 3fr), ([Input], [Description]),
+  [Calendar features], [The local hour of the target time and whether it fell on a weekday or weekend.],
+  [Outdoor temperature], [The forecasted temperature at the target hour and the mean forecasted temperature over the two preceding hours, obtained from the latest weather forecast available by the submission cutoff.],
+  [Demand one day earlier], [The observed demand 24 hours before the target time, provided the reading was available by the submission cutoff. If this time had not yet occurred, we used the latest published demand reading.],
+  [Demand one week earlier], [The building's observed demand exactly 168 hours before the target time, provided it had been published by the submission cutoff.],
+  [Average demand], [The mean demand over the 24 hours preceding the submission cutoff, requiring at least 72 of the 96 expected quarter-hour observations.]),
+  caption: [Input features for each building's 6-hour and 24-hour ridge regression forecasts.],
 )
 
-== Which readings could we use at 11:50~a.m.?
+== Availability of historical demand readings
 
-For today’s 6~p.m. forecast, we could use yesterday’s 6~p.m. reading. For tomorrow’s noon forecast, the equivalent reading would be today’s noon demand. At 11:50~a.m., that reading was still ten minutes away, so we used the latest published reading and recorded how old it was.
+Consider the noon forecasting round, for which the data cutoff was 11:50~a.m. For the 6-hour forecast targeting 6~p.m. that day, the demand reading from 24 hours earlier was already available. However, for the 24-hour forecast targeting noon the following day, the corresponding historical reading would be that day's noon demand, which was not yet available at the submission cutoff. In this case, we used the most recently published demand reading and recorded its age.
 
 == Why we included two temperature inputs
 
@@ -221,7 +219,7 @@ We chose the temperature periods after looking at data through December 1. That 
 
 The server made forecasts automatically every hour. We retrained the models by hand, about once a week or after a model change. Running `train-models` saved all ten models in one version and recorded the training time, the latest reading and each model’s sample size and ridge penalty. The hourly job kept using the previous version until all ten new models were saved. We kept each version in a separate folder on the server.
 
-All 236 hourly submissions in the December 12 snapshot used the models we trained on December 3. We then retrained with data through December 12 at 21:00~UTC. Each building had 919 training examples at 6 hours and 920 at 24 hours. The new version took effect after the period covered by the receipts.
+All 236 hourly submissions in the December 12 snapshot used the models we trained on December 3. We then retrained with data through December 12. Each building had 919 training examples at 6 hours and 920 at 24 hours. The new version took effect after the period covered by the receipts.
 
 #pagebreak()
 = Comparing Ridge with the Weekly Baseline
@@ -242,27 +240,27 @@ Ridge had a lower MAE than the weekly baseline in *all 50 comparisons* across fi
 #chart("modeling/figures/03_ridge_accuracy.png", (1613, 507), (0, 113, 831, 394),
   [MAE in kW for ridge at 6 hours (blue, left) and 24 hours (orange, right). The whiskers span the five period averages. Black dashes mark the weekly baseline.])
 
-Ridge reduced MAE by 71% at 6 hours and 68% at 24 hours. Mean RMSE fell from 38.48~kW to 12.19 and 13.53~kW, respectively. Brown Hall gained the most at 6 hours, with a 39.67~kW drop in MAE. The longer horizon made the least difference at Gore Hall and Building~X. Gore Hall followed a predictable schedule, while Building~X drew fairly steady power all day.
+Ridge reduced MAE by 71% at the 6-hour horizon and 68% at the 24-hour horizon. Mean RMSE fell from 38.48~kW to 12.19 and 13.53~kW, respectively. Brown Hall gained the most at the 6-hour horizon, with a 39.67~kW drop in MAE. The longer horizon made the least difference at Gore Hall and Building~X. Gore Hall followed a predictable schedule, while Building~X drew fairly steady power all day.
 
 We chose ridge because it consistently improved on the weekly baseline and could use forecast weather and each building’s schedule. The initial models used earlier dates and a different cutoff, so their scores cannot tell us how all three models would rank on the same hours.
 
 #pagebreak()
 = Forecast Uncertainty and Error Patterns
 
-Brown Hall’s day-ahead MAE averaged 15.95~kW. Looking at each test period separately showed how much that average could hide. In the period beginning November 23, the model missed by 20.13~kW on average. In the period beginning November 29, the average miss was 9.47~kW.
+Brown Hall's mean MAE across the day-ahead test periods was 15.95~kW. However, forecasting accuracy varied considerably across individual test periods. In the period beginning November 23, the model had an MAE of 20.13~kW, compared to 9.47~kW in the period beginning November 29. These differences highlight the importance of evaluating forecasting performance across individual test periods rather than relying solely on aggregate error metrics.
 
 #chart("modeling/figures/04_ridge_accuracy_by_fold.png", (1611, 777), (541, 116, 1070, 328),
   [MAE by test period for Brown Hall (left) and Building~X (right). Each point represents 48 forecasts at 6 hours (blue) or 24 hours (orange). The vertical scales differ.])
 
-Building~X’s day-ahead MAE varied less, from 6.62 to 9.84~kW. Even at the shorter horizon, Brown Hall’s MAE ranged from 7.09 to 16.59~kW. These ranges describe how the average error changed across the five periods. An individual prediction could miss by more than the highest average.
+Building~X's day-ahead MAE exhibited less variation, ranging from 6.62 to 9.84~kW. Even at the shorter 6-hour forecasting horizon, Brown Hall's MAE ranged from 7.09 to 16.59~kW. These ranges reflect variation in forecasting performance across the five test periods rather than the magnitude of individual prediction errors, which could exceed the highest reported MAE.
 
 == Did we predict too much or too little?
 
-For Gore Hall, our 6-hour predictions averaged 7.52~kW below actual demand in the period beginning November 25. In the next period they averaged 5.88~kW above it. These errors partly cancel when we average signed errors. Both still count toward MAE and RMSE.
+For Gore Hall, our 6-hour forecasts underestimated actual demand by an average of 7.52~kW during the period beginning November 25 and overestimated it by an average of 5.88~kW during the following period. Although positive and negative prediction errors can partially cancel when calculating mean signed error, both contribute to MAE and RMSE regardless of their direction.
 
 == How certain are these estimates?
 
-Nearby forecasts share much of their demand history and often experience the same weather. If several errors come from the same cold spell, treating them as independent observations can make our estimate of average accuracy appear more precise than it is. Five short periods give us limited evidence about how the model will perform in a different season.
+Forecasts generated at nearby time intervals share much of the same historical demand data and are often subject to similar weather conditions. Consequently, prediction errors may be temporally correlated. Treating these errors as independent observations could underestimate the uncertainty associated with our performance estimates. Furthermore, evaluating the model across only five short test periods provides limited evidence of its ability to generalize to different seasons.
 
 Our forecasts give one value for each hour. To estimate a prediction interval, we would collect errors on later weeks for each building and horizon using the weather forecasts available at the time. We could then use the middle 90% of those signed errors to form a range around each prediction and check how often the actual demand fell inside that range in another set of weeks.
 
@@ -294,25 +292,24 @@ A lasting change in opening hours would affect our forecasts differently. If a b
 #pagebreak()
 = Collection and Missing Data
 
-We used a systemd timer on our Ubuntu server to collect readings one minute after each quarter hour. The collector requested up to 96 timestamps at a time. After saving each group of readings to a JSON Lines file, it saved the API’s cursor so the next request could pick up where it left off. It also requested the weather forecast available at each hour since the last weather check.
+We automated data collection on our Ubuntu server using a systemd timer that ran one minute after each 15-minute interval. The collector retrieved up to 96 timestamps per API request. After storing each batch of observations in a JSON Lines file, it saved the API's pagination cursor, allowing subsequent requests to resume from where the previous request ended. The collector also retrieved the weather forecasts issued at each hour since the previous weather forecast collection.
 
 #figure(tab((1.2fr, 2.8fr), ([Problem], [How we handled it]),
   [Missed collection], [When the collector restarted, it used the saved cursor to request the readings it had missed.],
   [Interrupted save], [If we saved a page of readings but lost the cursor update, the next request could return the same page. The loader removed identical copies.],
   [Request failure], [We spaced requests 2.1 seconds apart and allowed up to five attempts. We followed the API’s wait time for rate limits and increased the delay after network or server errors.],
-  [Missing weather forecast], [If the API had no forecast for that hour, we moved to the next hour. An earlier forecast could still supply the target temperature if we had received it by the cutoff.]),
-  caption: [How the collector recovered from interruptions and gaps in the data.],
+[Missing weather forecast], [If the API had no forecast for a particular hour, the collector skipped that hour and continued collecting subsequent forecasts. For demand prediction, an earlier weather forecast could still provide the target temperature, provided it had been received by the submission cutoff.]),  caption: [How the collector recovered from interruptions and gaps in the data.],
 )
 
 == What did we lose when data were missing?
 
-By December 12 at 21:00~UTC, we had collected 4,419 of 4,420 expected readings (99.98%). Only the November 20 reading at 02:00~UTC was missing. The API marked 81 readings as stale, leaving 4,338 (98.17% of those collected) for scoring. We could still use stale readings as inputs.
+By December 12 at 4:00~p.m. EST, we had collected 4,419 of the 4,420 expected observations (99.98%). The only missing observation was at 9:00~p.m. EST on November 19. The API marked 81 observations as stale, leaving 4,338 (98.17% of those collected) eligible for scoring. Although stale observations were excluded as target values, they could still be used as historical inputs.
 
-The collector could recover missed readings later, so we checked the service log to see whether it ran on time. From December 1 at 15:38~UTC through December 12 at 21:01~UTC, all 1,078 scheduled runs and one manual run finished successfully. Each scheduled run started within four seconds of its scheduled time. The longest gap between starts was 15 minutes and 4 seconds. The log showed no rate limits.
+Since the collector could recover missed observations in subsequent runs, we examined the service logs to evaluate its scheduling reliability. From December 1 at 10:38~a.m. EST through December 12 at 4:01~p.m. EST, all 1,078 scheduled runs and one manually initiated run completed successfully. Each scheduled run began within four seconds of its designated start time, and the longest interval between consecutive runs was 15 minutes and 4 seconds. No API rate limit violations were recorded.
 
 In our initial model comparison, requiring a live reading from the previous week ruled out five of 105 test rounds at 6 hours and three of 101 at 24 hours. We repeated the comparison allowing stale inputs for the weekly baseline while keeping the same scoring rules.
 
-With the extra rounds, the baseline’s MAE rose from 26.87 to 27.22~kW at 6 hours and from 26.58 to 26.78~kW at 24 hours. Those rounds covered different hours and weather conditions, so we cannot attribute the entire increase to stale data.
+With the extra rounds, the baseline’s MAE rose from 26.87 to 27.22~kW at the 6-hour horizon, and from 26.58 to 26.78~kW at the 24-hour horizon. Those rounds covered different hours and weather conditions, so we cannot attribute the entire increase to stale data.
 
 #pagebreak()
 = Forecasting and Submitting Predictions
@@ -326,7 +323,7 @@ For a noon deadline, the submission window opened at 11:45~a.m. The collector ra
 
 == Did we meet the hourly deadlines?
 
-We could preview a submission with a dry run. To check the live forecasts, we matched each hourly round to its API receipt. From December 3 at 02:00~UTC through December 12 at 21:00~UTC, the API accepted all 236 submissions on the first attempt, between 8 minutes 43 seconds and 8 minutes 52 seconds before the deadline.
+We used dry runs to preview prediction submissions before sending them to the API. To verify the reliability of live submissions, we matched each hourly prediction round with its corresponding API receipt. From December 2 at 9:00~p.m. EST through December 12 at 4:00~p.m. EST, the API accepted all 236 submissions on the first attempt, with each submission accepted between 8 minutes and 43 seconds and 8 minutes and 52 seconds before the deadline.
 
 We checked the timers and service logs manually, so a failed job could go unnoticed until someone checked. Once a deadline passed, we could still recover the observations, but we could no longer submit for that round.
 
@@ -335,7 +332,7 @@ The scoreboard counts an accepted backup just like a model prediction. For examp
 #pagebreak()
 = Accuracy and Coverage of Our Live Forecasts
 
-For the week ending December 11 at 11~p.m., we submitted all 1,500 predictions that counted toward our score. The API excluded 30 predictions because the readings for those hours did not meet its quality requirements. Predictions still waiting for a target reading also fell outside the totals.
+For the week ending December 11 at 11~p.m. EST, we achieved 100% coverage by submitting all 1,500 predictions eligible for scoring. The API excluded 30 predictions because their corresponding target observations did not meet its data quality requirements. Predictions whose target observations had not yet been published were also excluded from the evaluation.
 
 #figure(tab((1.1fr, 0.95fr, 1fr, 1.4fr, 1fr), ([Horizon], [MAE (kW)], [RMSE (kW)], [Scored / eligible], [Coverage]),
   [6 hours], [9.339], [12.266], [795 / 795], [100%],
@@ -344,11 +341,11 @@ For the week ending December 11 at 11~p.m., we submitted all 1,500 predictions t
   caption: [Team 5’s results from the #link("https://math637-scoreboard.dominique637.workers.dev/")[public scoreboard] for the week ending December 11. The scoreboard updates throughout the day.],
 )
 
-Coverage is the share of eligible predictions we submitted. The December 7 dashboard export showed 810 of 1,505 (53.8%), with an MAE of 10.135~kW. That week began November 30. All 695 missing predictions came from the first 70 hourly rounds, before we began submitting on December 3 at 02:00~UTC. The receipts confirm that we submitted all 98 remaining rounds. By December 11, the entire seven-day window fell within that uninterrupted run.
+Coverage is defined as the proportion of eligible predictions successfully submitted. The December 7 dashboard export reported 810 of 1,505 eligible predictions (53.8% coverage), with an MAE of 10.135~kW. The corresponding evaluation week began on November 30. All 695 missing predictions were attributable to the first 70 hourly prediction rounds, before we began submitting forecasts on December 2 at 9:00~p.m. EST. The API receipts confirm successful submissions for all 98 remaining rounds. By December 11, the entire seven-day evaluation window fell within our period of uninterrupted submissions, resulting in 100% coverage.
 
 == Comparing the two horizons
 
-Our 6-hour predictions had the lower MAE in the backtest. During this week, the day-ahead forecasts had the lower MAE. The two live averages covered different hours. By 11~p.m. on December 11, for example, we could check the noon forecast for 6~p.m. that day. We still had to wait until noon on December 12 to check the other forecast. This 18-hour delay across five buildings explains why the API scored 90 fewer day-ahead predictions.
+Our 6-hour forecasts achieved a lower MAE in the backtesting analysis, whereas the 24-hour forecasts achieved a lower MAE during the live evaluation week. However, the two horizons were evaluated over different sets of prediction rounds due to the difference in target observation availability. For example, by 11~p.m. EST on December 11, the 6-hour forecasts submitted for that day's noon round could already be evaluated, while the corresponding 24-hour forecasts could not be evaluated until noon the following day. This 18-hour difference in target times across five buildings accounts for the 90 fewer day-ahead predictions evaluated by the API. Therefore, a direct comparison of the two MAE values may not accurately reflect their relative forecasting performance.
 
 #figure(tab((1.65fr, 1fr, 1fr, 1.3fr), ([Building], [MAE (kW)], [RMSE (kW)], [Scored / eligible]),
   [Gore Hall], [7.215], [9.449], [300 / 300],
@@ -368,7 +365,7 @@ We used Python to collect readings, prepare the inputs, train the models and mak
 
 == Why we used a server
 
-We needed a computer that would be running every 15 minutes, including overnight and on weekends. A laptop could run our code, but it could miss a deadline if it went to sleep or lost its connection. Running the same job on several laptops also risked submitting twice for the same hour.
+We needed a computer that could reliably run scheduled tasks every 15 minutes. Using a laptop risked missed deadlines due to sleep mode or connection issues, while using multiple laptops risked duplicate submissions.
 
 We chose a DigitalOcean Droplet running Ubuntu 24.04. The 1 GB server listed in our setup guide cost \$6 per month and could run all ten ridge models. A hosted job that started from scratch every hour would have to retrieve the current models, saved requests and collection position each time. The Droplet kept those files and receipts together between runs. We were responsible for monitoring the server and backing up its data.
 
@@ -378,7 +375,7 @@ The dashboard let us select a building and time range, compare accepted predicti
 
 We could have hosted the dashboard on the Droplet, but we wanted the public site to run independently of the server making submissions. Having each visitor request the data directly from the API would have exposed the team key and used more of our shared request allowance. We used GitHub Actions to retrieve the results and GitHub Pages to publish a static copy.
 
-We scheduled the workflow for 17 minutes past each hour. It could also run after relevant changes to the main branch or when we started it manually. Using a key stored as a repository secret, it retrieved the current status, recent readings, accepted predictions and scoreboard. It combined the readings with the saved history and matched predictions to actual demand by building and target time.
+We scheduled the workflow to run at 17 minutes past each hour, after relevant changes to the main branch, or upon manual execution. Using an API key stored securely as a repository secret, the workflow retrieved the current API status, recent observations, accepted predictions, and scoreboard results. It merged new observations with the historical data and matched each prediction to its corresponding observed demand by building and target timestamp.
 
 The browser checked the published file every five minutes, but it could only show the last successful update. When we checked the site, it still showed the December 7 export. We used the public scoreboard directly for the December 11 results.
 
@@ -406,8 +403,7 @@ We would also add an alert for a missed submission or an overdue dashboard updat
 
 *John Henry Cooper* wrote the code to collect data from the API. He analyzed how demand changed with time and temperature and helped develop and test the ridge models.
 
-*Gabriel Dokus* organized the quarter-hour readings into training examples and created the chronological training and test sets. He trained and saved the initial linear regression and neural network models for both horizons.
-
+*Gabriel Dokus* developed the data preprocessing pipeline and implemented chronological training and test splits. He trained and evaluated linear regression and neural network models for both horizons and conducted further experiments with feature engineering, historical lookback periods, and hyperparameter tuning.
 *Connor Vitz* set up and documented the server. He implemented model versioning, automated submissions, backup forecasts and receipt storage. He also configured the timers for collection and submission.
 
 *Hayden Taylor* built the dashboard and added the accepted forecasts alongside actual demand. He updated the site to handle changes in the API responses and display the scoreboard results.
@@ -418,7 +414,7 @@ We met throughout the project to discuss the data, model choices and results. We
 
 == How we used AI
 
-We used Claude to help write and revise the training and submission code, handle duplicate readings, select backup predictions, document the server and summarize its logs. We used Codex to help analyze the saved forecasts, check the comparisons, draft and edit the report, and prepare the tables and figures.
+We used Claude and ChatGPT to help write and revise the training and submission code, handle duplicate readings, select backup predictions, document the server and summarize its logs. We used Codex and ChatGPT to help analyze the saved forecasts, check the comparisons, draft and edit the report, and prepare the tables and figures.
 
 == How we checked the results
 
