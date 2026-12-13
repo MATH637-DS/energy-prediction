@@ -5,7 +5,11 @@ import json
 import httpx
 import pytest
 
-from energy_prediction.dashboard import export_dashboard, observations_after
+from energy_prediction.dashboard import (
+    export_dashboard,
+    load_model_curve,
+    observations_after,
+)
 
 
 def api_response(request: httpx.Request) -> httpx.Response:
@@ -147,14 +151,28 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
         + "\n",
         encoding="utf-8",
     )
+    model_curve_file = tmp_path / "model-curve.json"
+    model_curve = {
+        "origin": "2026-12-03T16:00:00Z",
+        "generated_at": "2026-12-03T16:08:00Z",
+        "model_version": "ridge-test",
+        "forecasts": [
+            {"building": "classroom", "horizon_hours": 1, "demand_kw": 145.0}
+        ],
+    }
+    model_curve_file.write_text(json.dumps(model_curve), encoding="utf-8")
     transport = httpx.MockTransport(api_response)
     with httpx.Client(base_url="https://api.test", transport=transport) as client:
         dashboard = export_dashboard(
-            client, observations_file, persist_observations=True
+            client,
+            observations_file,
+            persist_observations=True,
+            model_curve_file=model_curve_file,
         )
 
     assert dashboard["updated_at"] == "2026-12-03T16:20:00Z"
     assert "models" not in dashboard
+    assert dashboard["model_curve"] == model_curve
     assert len(dashboard["historical_demand"]) == 10
     assert dashboard["system_status"]["latest_collected_reading"]["demand_kw"][
         "classroom"
@@ -166,7 +184,10 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
     assert accepted[0]["actual_kw"] == 145.0
     assert "model_version" not in accepted[0]
     assert accepted[1]["actual_kw"] is None
-    assert "model_version" not in dashboard["system_status"]["latest_accepted_submission"]
+    assert (
+        "model_version"
+        not in dashboard["system_status"]["latest_accepted_submission"]
+    )
 
     performance = dashboard["performance"]
     assert performance["overall"]["mae_kw"] == 3.2
@@ -213,6 +234,23 @@ def test_observations_after_reads_all_pages() -> None:
     assert calls == [0, 96, 192]
     assert len(rows) == 200
     assert rows[-1]["cursor"] == 200
+
+
+def test_load_model_curve_for_dashboard(tmp_path) -> None:
+    curve_file = tmp_path / "model-curve.json"
+    curve = {
+        "origin": "2026-12-03T16:00:00Z",
+        "generated_at": "2026-12-03T16:08:00Z",
+        "model_version": "ridge-test",
+        "forecasts": [
+            {"building": "classroom", "horizon_hours": 1, "demand_kw": 145.0},
+            {"building": "classroom", "horizon_hours": 168, "demand_kw": 150.0},
+        ],
+    }
+    curve_file.write_text(json.dumps(curve), encoding="utf-8")
+
+    assert load_model_curve(curve_file) == curve
+    assert load_model_curve(tmp_path / "missing.json") is None
 
 
 def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:

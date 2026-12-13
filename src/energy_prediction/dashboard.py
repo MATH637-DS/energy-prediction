@@ -17,6 +17,7 @@ BUILDINGS = ["classroom", "residence", "laboratory", "recreation", "library"]
 DEFAULT_API_BASE_URL = "https://math637-energy-api.dominique637.workers.dev"
 OBSERVATIONS_FILE = DATA_DIR / "observations.jsonl"
 DASHBOARD_FILE = ROOT / "docs" / "data" / "forecasts.json"
+DASHBOARD_CURVE_FILE = ROOT / "docs" / "data" / "model-curve.json"
 OBSERVATION_PAGE_SIZE = 96
 
 
@@ -109,6 +110,23 @@ def save_observations(path: Path, observations: list[dict[str, Any]]) -> None:
         encoding="utf-8",
     )
     temporary_path.replace(path)
+
+
+def load_model_curve(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    curve = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(curve, dict)
+        or not isinstance(curve.get("origin"), str)
+        or not isinstance(curve.get("generated_at"), str)
+        or not isinstance(curve.get("forecasts"), list)
+    ):
+        raise TypeError(
+            f"{path}: model curve must contain origin, generated_at, "
+            "and a forecasts array"
+        )
+    return curve
 
 
 def history_rows(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -317,6 +335,7 @@ def export_dashboard(
     observations_file: Path = OBSERVATIONS_FILE,
     configured_team_id: str | None = None,
     persist_observations: bool = False,
+    model_curve_file: Path = DASHBOARD_CURVE_FILE,
 ) -> dict[str, Any]:
     status = get_json(client, "/v1/status")
     latest_reading = status.get("latest_reading")
@@ -373,6 +392,7 @@ def export_dashboard(
         "updated_at": timestamp_text(parse_time(server_time)),
         "historical_demand": rows,
         "accepted_forecasts": accepted_forecasts,
+        "model_curve": load_model_curve(model_curve_file),
         "performance": performance_data(scoreboard, team),
         "system_status": {
             "latest_collected_reading": (
@@ -407,7 +427,9 @@ def main() -> None:
     base_url = os.environ.get("API_BASE_URL") or DEFAULT_API_BASE_URL
     team_id = os.environ.get("API_TEAM_ID")
     history_file_setting = os.environ.get("DASHBOARD_HISTORY_FILE")
-    history_file = Path(history_file_setting) if history_file_setting else OBSERVATIONS_FILE
+    history_file = (
+        Path(history_file_setting) if history_file_setting else OBSERVATIONS_FILE
+    )
     with httpx.Client(
         base_url=base_url,
         headers={"Authorization": f"Bearer {api_key}"},

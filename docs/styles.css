@@ -309,6 +309,16 @@ h1 span {
   accent-color: var(--green);
 }
 
+.forecast-toolbar input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.forecast-status {
+  margin: 0;
+  font-size: 11px;
+}
+
 .range-labels {
   display: flex;
   justify-content: space-between;
@@ -419,8 +429,19 @@ h2 {
   vector-effect: non-scaling-stroke;
 }
 
+.model-forecast-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
 .history-point,
-.history-forecast-point {
+.history-forecast-point,
+.model-forecast-point {
   stroke: var(--surface);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
@@ -431,6 +452,10 @@ h2 {
 }
 
 .history-forecast-point {
+  fill: var(--green);
+}
+
+.model-forecast-point {
   fill: var(--green);
 }
 
@@ -462,6 +487,10 @@ h2 {
   width: 17px;
   height: 2px;
   margin-left: 2px;
+  background: #806b70;
+}
+
+.legend-model-forecast {
   background: var(--green);
 }
 

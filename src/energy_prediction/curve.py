@@ -9,26 +9,34 @@ features.ANCHORS) and blends neighbouring anchors for the hours in between
   {"origin", "generated_at", "model_version",
    "forecasts": [{"building", "horizon_hours", "target_time", "demand_kw"}, ...]}
 
+When GITHUB_TOKEN and GITHUB_REPOSITORY are configured in .env, also publishes
+the curve to docs/data/model-curve.json for the GitHub Pages dashboard.
 demand_kw is null where an input was missing. Never touches submissions.
 """
 
 from __future__ import annotations
 
+import base64
+import json
 import math
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pandas as pd
+from dotenv import load_dotenv
 
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
-from energy_prediction.config import DATA_DIR
+from energy_prediction.config import DATA_DIR, ROOT
 from energy_prediction.ridge.features import ANCHORS
 from energy_prediction.ridge.modeling import forecast_curve
 from energy_prediction.submission.submit import iso, write_json
 from energy_prediction.training import load_current
 
 CURVE_FILE = DATA_DIR / "curves" / "latest.json"
+DASHBOARD_CURVE_PATH = "docs/data/model-curve.json"
 
 
 def anchor_models(models: dict[tuple[str, int], Any], building: str) -> dict[int, Any]:
@@ -78,11 +86,69 @@ def build_curve(
     }
 
 
+def publish_curve(
+    curve: dict[str, Any],
+    client: httpx.Client,
+    repository: str,
+    branch: str = "main",
+) -> None:
+    """Commit the latest curve JSON where the Pages workflow can bundle it."""
+    path = f"/repos/{repository}/contents/{DASHBOARD_CURVE_PATH}"
+    existing = client.get(path, params={"ref": branch})
+    if existing.status_code == 404:
+        sha = None
+    else:
+        existing.raise_for_status()
+        payload = existing.json()
+        sha = payload.get("sha")
+        if not isinstance(sha, str):
+            raise ValueError("GitHub curve file response must include its SHA")
+
+    content = json.dumps(curve, indent=2, allow_nan=False).encode("utf-8")
+    body = {
+        "message": f"Update model forecast curve ({curve['origin']})",
+        "content": base64.b64encode(content).decode("ascii"),
+        "branch": branch,
+    }
+    if sha is not None:
+        body["sha"] = sha
+    response = client.put(path, json=body)
+    response.raise_for_status()
+
+
 def main(path: Path = CURVE_FILE) -> None:
+    load_dotenv(ROOT / ".env")
     version, models, _ = load_current()
     origin = pd.Timestamp.now(tz="UTC").floor("h")
     curve = build_curve(models, version, load_demand(), load_forecasts().table, origin)
     write_json(path, curve)
+    github_token = os.environ.get("GITHUB_TOKEN")
+    github_repository = os.environ.get("GITHUB_REPOSITORY")
+    if github_token and github_repository:
+        github_branch = os.environ.get("GITHUB_BRANCH", "main")
+        with httpx.Client(
+            base_url="https://api.github.com",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {github_token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+            timeout=30,
+        ) as client:
+            publish_curve(curve, client, github_repository, github_branch)
+        print(
+            f"Published dashboard curve to "
+            f"{github_repository}/{DASHBOARD_CURVE_PATH}"
+        )
+    elif github_token or github_repository:
+        raise RuntimeError(
+            "Set both GITHUB_TOKEN and GITHUB_REPOSITORY to publish the dashboard curve"
+        )
+    else:
+        print(
+            "Dashboard curve was not published; configure GITHUB_TOKEN and "
+            "GITHUB_REPOSITORY in .env"
+        )
     missing = sum(f["demand_kw"] is None for f in curve["forecasts"])
     print(
         f"Wrote {len(curve['forecasts'])} forecasts from {curve['origin']} "

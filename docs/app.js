@@ -9,6 +9,9 @@ const buildings = {
 const elements = {
   building: document.querySelector("#building-select"),
   historyRange: document.querySelector("#history-range"),
+  forecastHorizon: document.querySelector("#forecast-horizon"),
+  forecastHorizonOutput: document.querySelector("#forecast-horizon-output"),
+  forecastStatus: document.querySelector("#forecast-status"),
   updated: document.querySelector("#updated-at"),
   latestReading: document.querySelector("#latest-reading"),
   latestReadingTime: document.querySelector("#latest-reading-time"),
@@ -134,6 +137,12 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
         kind: `${row.horizon_hours}-hour accepted forecast`,
       })),
     ),
+    ...(options.modelRows || []).map((row) => ({
+      row,
+      timestamp: Date.parse(row.target_time),
+      value: row.demand_kw,
+      kind: `Ridge model forecast · ${row.horizon_hours} hours ahead`,
+    })),
   ].sort((left, right) => left.timestamp - right.timestamp);
   chart.replaceChildren();
   historyGraphState = {
@@ -210,6 +219,25 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       cy: y(rows[0][valueKey]),
       r: 4,
       class: "history-point",
+    });
+  }
+
+  const modelLinePoints = (options.modelRows || []).map(
+    (row) => `${x(Date.parse(row.target_time))},${y(row.demand_kw)}`,
+  );
+  if (modelLinePoints.length > 0) {
+    appendSvg(chart, "polyline", {
+      points: modelLinePoints.join(" "),
+      class: "model-forecast-line",
+    });
+  }
+  if ((options.modelRows || []).length === 1) {
+    const row = options.modelRows[0];
+    appendSvg(chart, "circle", {
+      cx: x(Date.parse(row.target_time)),
+      cy: y(row.demand_kw),
+      r: 4,
+      class: "model-forecast-point",
     });
   }
 
@@ -391,6 +419,43 @@ function getHistoricalForecastRows(historyRows) {
     );
 }
 
+function getModelForecastRows() {
+  const curve = dashboardData.model_curve;
+  const selectedHorizon = Number(elements.forecastHorizon.value);
+  const availableRows = Array.isArray(curve?.forecasts)
+    ? curve.forecasts.filter(
+        (row) =>
+          row.building === elements.building.value &&
+          Number.isInteger(row.horizon_hours) &&
+          row.horizon_hours >= 1 &&
+          row.horizon_hours <= 168 &&
+          Number.isFinite(row.demand_kw) &&
+          Number.isFinite(Date.parse(row.target_time)),
+      )
+    : [];
+  const rows = availableRows
+    .filter((row) => row.horizon_hours <= selectedHorizon)
+    .sort((left, right) => left.horizon_hours - right.horizon_hours);
+
+  elements.forecastHorizon.disabled = availableRows.length === 0;
+  elements.forecastHorizonOutput.textContent =
+    selectedHorizon === 168
+      ? "1 week (168 hours)"
+      : `${selectedHorizon} ${selectedHorizon === 1 ? "hour" : "hours"}`;
+  if (!curve) {
+    elements.forecastStatus.textContent = "Model forecast curve is not available yet.";
+  } else if (availableRows.length === 0) {
+    elements.forecastStatus.textContent =
+      "No model forecast values are available for this building.";
+  } else if (rows.length === 0) {
+    elements.forecastStatus.textContent =
+      `No model forecast values are available within ${selectedHorizon} hours.`;
+  } else {
+    elements.forecastStatus.textContent = `Ridge forecast generated ${formatEasternTime(curve.generated_at)} · ${rows.length} hourly values shown.`;
+  }
+  return rows;
+}
+
 function renderSystemStatus() {
   const status = dashboardData.system_status;
   const latestReading = status.latest_collected_reading;
@@ -553,6 +618,7 @@ function render() {
   renderSystemStatus();
   const historicalRows = getHistoryRows();
   const historicalForecasts = getHistoricalForecastRows(historicalRows);
+  const modelForecasts = getModelForecastRows();
   renderChart(elements.historyChart, elements.historyEmpty, historicalRows, "demand_kw", {
     label: `${buildings[elements.building.value]} observed demand`,
     overlays: [
@@ -562,6 +628,7 @@ function render() {
         timeKey: "target_time",
       },
     ],
+    modelRows: modelForecasts,
   });
   renderAcceptedForecasts();
   renderPerformance();
@@ -607,11 +674,18 @@ async function loadData() {
   }
 }
 
-for (const control of [elements.building, elements.historyRange]) {
+for (const control of [
+  elements.building,
+  elements.historyRange,
+  elements.forecastHorizon,
+]) {
   control.addEventListener("change", () => {
     if (dashboardData) render();
   });
 }
+elements.forecastHorizon.addEventListener("input", () => {
+  if (dashboardData) render();
+});
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) loadData();

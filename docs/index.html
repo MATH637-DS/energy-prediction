@@ -82,14 +82,37 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">OBSERVED ELECTRICITY DEMAND</p>
-            <h2 id="history-title">Observed demand & past forecasts</h2>
+            <h2 id="history-title">Observed demand & model forecast</h2>
           </div>
           <span class="unit-label">MEASURED & PREDICTED · KILOWATTS</span>
         </div>
         <p class="section-copy">
-          Forecast markers show accepted predictions at target times with an observed reading.
-          Hover over a point to see its Eastern-time timestamp and value.
+          Ridge forecasts cover 1 hour to 1 week ahead. Accepted submissions are marked when
+          their actual demand is available. Hover over a point to inspect its value.
         </p>
+        <div class="forecast-toolbar">
+          <label for="forecast-horizon">
+            <span>DISPLAY HORIZON</span>
+            <output id="forecast-horizon-output" for="forecast-horizon">24 hours</output>
+          </label>
+          <input
+            id="forecast-horizon"
+            type="range"
+            min="1"
+            max="168"
+            step="1"
+            value="24"
+            aria-describedby="forecast-horizon-bounds forecast-status"
+            disabled
+          />
+          <div id="forecast-horizon-bounds" class="range-labels">
+            <span>1 hour</span>
+            <span>1 week</span>
+          </div>
+          <p id="forecast-status" class="forecast-status" role="status">
+            Model forecast curve is not available.
+          </p>
+        </div>
         <div class="chart-wrap">
           <svg
             id="history-chart"
@@ -113,8 +136,10 @@
         <div class="chart-legend">
           <span class="legend-line" aria-hidden="true"></span>
           <span>Observed demand</span>
+          <span class="legend-line legend-model-forecast" aria-hidden="true"></span>
+          <span>Model forecast</span>
           <span class="legend-point" aria-hidden="true"></span>
-          <span>Accepted forecast</span>
+          <span>Accepted forecast with actual</span>
         </div>
       </section>
 
