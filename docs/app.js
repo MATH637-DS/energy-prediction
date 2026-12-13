@@ -42,6 +42,7 @@ const elements = {
 };
 
 const svgNamespace = "http://www.w3.org/2000/svg";
+const modelCurveStaleAfterMs = 2 * 60 * 60 * 1000;
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
@@ -421,6 +422,10 @@ function getHistoricalForecastRows(historyRows) {
 
 function getModelForecastRows() {
   const curve = dashboardData.model_curve;
+  const generatedAt = Date.parse(curve?.generated_at);
+  const isStale =
+    Number.isFinite(generatedAt) &&
+    Date.now() - generatedAt > modelCurveStaleAfterMs;
   const selectedHorizon = Number(elements.forecastHorizon.value);
   const availableRows = Array.isArray(curve?.forecasts)
     ? curve.forecasts.filter(
@@ -442,6 +447,7 @@ function getModelForecastRows() {
     selectedHorizon === 168
       ? "1 week (168 hours)"
       : `${selectedHorizon} ${selectedHorizon === 1 ? "hour" : "hours"}`;
+  elements.forecastStatus.classList.toggle("is-stale", isStale);
   if (!curve) {
     elements.forecastStatus.textContent = "Model forecast curve is not available yet.";
   } else if (availableRows.length === 0) {
@@ -452,6 +458,10 @@ function getModelForecastRows() {
       `No model forecast values are available within ${selectedHorizon} hours.`;
   } else {
     elements.forecastStatus.textContent = `Ridge forecast generated ${formatEasternTime(curve.generated_at)} · ${rows.length} hourly values shown.`;
+  }
+  if (isStale) {
+    elements.forecastStatus.textContent +=
+      " Warning: this curve is more than 2 hours old.";
   }
   return rows;
 }

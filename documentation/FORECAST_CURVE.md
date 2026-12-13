@@ -46,6 +46,5 @@ Every hour at **:08 UTC**, the Droplet writes a fresh curve for all five buildin
   between are linearly interpolated.
 - Weather forecasts only reach about 153 h ahead. For the last ~15 h of the curve, the temperature
   input is the same hour one day earlier.
-- `generated_at` shows how fresh the curve is. If it's more than about 2 h old, the hourly job has
-  probably stopped. Worth showing on the status panel.
+- The dashboard displays `generated_at` and flags curves more than 2 h old as stale.
 - Code: `src/energy_prediction/curve.py` (writer) and `deploy/energy-curve.{service,timer}` (schedule).
