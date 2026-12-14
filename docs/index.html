@@ -88,7 +88,8 @@
         </div>
         <p class="section-copy">
           Ridge forecasts cover 1 hour to 1 week ahead. Accepted submissions are marked when
-          their actual demand is available. Hover over a point to inspect its value.
+          their actual demand is available. Use the legend checkboxes to toggle observed demand
+          and accepted forecasts; hover over the chart to inspect values.
         </p>
         <div class="forecast-toolbar">
           <label for="forecast-horizon">
@@ -134,12 +135,23 @@
           </p>
         </div>
         <div class="chart-legend">
-          <span class="legend-line" aria-hidden="true"></span>
-          <span>Observed demand</span>
+          <label class="chart-legend-toggle">
+            <input id="observed-toggle" type="checkbox" checked />
+            <span class="legend-line legend-observed-demand" aria-hidden="true"></span>
+            <span>Observed demand</span>
+          </label>
           <span class="legend-line legend-model-forecast" aria-hidden="true"></span>
           <span>Model forecast</span>
-          <span class="legend-line legend-accepted-forecast" aria-hidden="true"></span>
-          <span>Accepted forecast with actual</span>
+          <label class="chart-legend-toggle">
+            <input id="accepted-6-toggle" type="checkbox" checked />
+            <span class="legend-line legend-accepted-forecast-6h" aria-hidden="true"></span>
+            <span>Accepted forecast · 6h</span>
+          </label>
+          <label class="chart-legend-toggle">
+            <input id="accepted-24-toggle" type="checkbox" checked />
+            <span class="legend-line legend-accepted-forecast-24h" aria-hidden="true"></span>
+            <span>Accepted forecast · 24h</span>
+          </label>
         </div>
       </section>
 

@@ -22,6 +22,9 @@ const elements = {
   historyChart: document.querySelector("#history-chart"),
   historyTooltip: document.querySelector("#history-tooltip"),
   historyEmpty: document.querySelector("#history-empty"),
+  observedToggle: document.querySelector("#observed-toggle"),
+  accepted6Toggle: document.querySelector("#accepted-6-toggle"),
+  accepted24Toggle: document.querySelector("#accepted-24-toggle"),
   acceptedRows: document.querySelector("#accepted-rows"),
   evaluationPeriod: document.querySelector("#evaluation-period"),
   overallMae: document.querySelector("#overall-mae"),
@@ -123,8 +126,9 @@ function appendSvg(chart, tag, attributes) {
 function renderChart(chart, empty, rows, valueKey, options = {}) {
   const overlays = options.overlays || [];
   const timeKey = options.timeKey || "timestamp";
+  const visibleRows = options.showObservedDemand ? rows : [];
   const points = [
-    ...rows.map((row) => ({
+    ...visibleRows.map((row) => ({
       row,
       timestamp: Date.parse(row[timeKey]),
       value: row[valueKey],
@@ -156,7 +160,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   empty.hidden = points.length > 0;
   chart.setAttribute(
     "aria-label",
-    `${options.label}, ${rows.length} observations and ${points.length - rows.length} forecasts`,
+    `${options.label}, ${visibleRows.length} observations and ${points.length - visibleRows.length} forecasts`,
   );
   if (points.length === 0) return;
 
@@ -207,17 +211,19 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     label.textContent = value.toFixed(0);
   }
 
-  const linePoints = rows.map(
-    (row) => `${x(Date.parse(row[timeKey]))},${y(row[valueKey])}`,
-  );
-  appendSvg(chart, "polyline", {
-    points: linePoints.join(" "),
-    class: "history-line",
-  });
-  if (rows.length === 1) {
+  if (visibleRows.length > 0) {
+    const linePoints = visibleRows.map(
+      (row) => `${x(Date.parse(row[timeKey]))},${y(row[valueKey])}`,
+    );
+    appendSvg(chart, "polyline", {
+      points: linePoints.join(" "),
+      class: "history-line",
+    });
+  }
+  if (visibleRows.length === 1) {
     appendSvg(chart, "circle", {
-      cx: x(Date.parse(rows[0][timeKey])),
-      cy: y(rows[0][valueKey]),
+      cx: x(Date.parse(visibleRows[0][timeKey])),
+      cy: y(visibleRows[0][valueKey]),
       r: 4,
       class: "history-point",
     });
@@ -313,19 +319,6 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       drawSegment();
     }
 
-    for (const row of overlay.rows) {
-      const timestamp = Date.parse(row[overlay.timeKey]);
-      const point = appendSvg(chart, "circle", {
-        cx: x(timestamp),
-        cy: y(row[overlay.valueKey]),
-        r: 5,
-        class: "history-forecast-point",
-        "data-horizon": row.horizon_hours,
-      });
-      const title = document.createElementNS(svgNamespace, "title");
-      title.textContent = `${row.horizon_hours}-hour accepted forecast: ${formatDemand(row[overlay.valueKey])}`;
-      point.append(title);
-    }
   }
 
   const plottedPoints = points.map((point) => ({
@@ -459,7 +452,8 @@ function getHistoricalForecastRows(historyRows) {
         row.building_id === elements.building.value &&
         Number.isFinite(row.prediction_kw) &&
         Number.isFinite(row.actual_kw) &&
-        (row.horizon_hours === 6 || row.horizon_hours === 24) &&
+        ((row.horizon_hours === 6 && elements.accepted6Toggle.checked) ||
+          (row.horizon_hours === 24 && elements.accepted24Toggle.checked)) &&
         Number.isFinite(Date.parse(row.target_time)),
     )
     .filter((row) => {
@@ -690,6 +684,7 @@ function render() {
         timeKey: "target_time",
       },
     ],
+    showObservedDemand: elements.observedToggle.checked,
     modelRows: modelForecasts,
   });
   renderAcceptedForecasts();
@@ -740,6 +735,9 @@ for (const control of [
   elements.building,
   elements.historyRange,
   elements.forecastHorizon,
+  elements.observedToggle,
+  elements.accepted6Toggle,
+  elements.accepted24Toggle,
 ]) {
   control.addEventListener("change", () => {
     if (dashboardData) render();
