@@ -67,6 +67,7 @@ let historyGraphState = {
   crosshairX: null,
   crosshairY: null,
   selectionMarker: null,
+  selectedPoint: null,
 };
 
 function formatTime(value) {
@@ -158,6 +159,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     crosshairX: null,
     crosshairY: null,
     selectionMarker: null,
+    selectedPoint: null,
   };
   elements.historyTooltip.hidden = true;
   empty.hidden = points.length > 0;
@@ -366,7 +368,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   const selectionMarker = appendSvg(chart, "circle", {
     cx: 0,
     cy: 0,
-    r: 7,
+    r: 6,
     class: "graph-selection-marker",
     display: "none",
   });
@@ -375,13 +377,29 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     crosshairX,
     crosshairY,
     selectionMarker,
+    selectedPoint: null,
   };
+}
+
+function keepSelectionMarkerCircular(point) {
+  const transform = elements.historyChart.getScreenCTM();
+  if (!transform) return;
+
+  const scaleX = Math.hypot(transform.a, transform.b);
+  const scaleY = Math.hypot(transform.c, transform.d);
+  if (scaleX === 0 || scaleY === 0) return;
+
+  historyGraphState.selectionMarker.setAttribute(
+    "transform",
+    `translate(${point.x} ${point.y}) scale(${1 / scaleX} ${1 / scaleY}) translate(${-point.x} ${-point.y})`,
+  );
 }
 
 function updateHistorySelection(index) {
   const point = historyGraphState.points[index];
   if (!point) return;
 
+  historyGraphState.selectedPoint = point;
   historyGraphState.crosshairX.setAttribute("x1", point.x);
   historyGraphState.crosshairX.setAttribute("x2", point.x);
   historyGraphState.crosshairY.setAttribute("y1", point.y);
@@ -392,6 +410,7 @@ function updateHistorySelection(index) {
     "class",
     `graph-selection-marker ${point.markerClass}`,
   );
+  keepSelectionMarkerCircular(point);
   for (const marker of [
     historyGraphState.crosshairX,
     historyGraphState.crosshairY,
@@ -406,6 +425,7 @@ function updateHistorySelection(index) {
 }
 
 function clearHistorySelection() {
+  historyGraphState.selectedPoint = null;
   for (const marker of [
     historyGraphState.crosshairX,
     historyGraphState.crosshairY,
@@ -448,6 +468,12 @@ elements.historyChart.addEventListener("pointermove", (event) => {
 
 elements.historyChart.addEventListener("pointerleave", () => {
   clearHistorySelection();
+});
+
+window.addEventListener("resize", () => {
+  if (historyGraphState.selectedPoint) {
+    keepSelectionMarkerCircular(historyGraphState.selectedPoint);
+  }
 });
 
 function getHistoryRows() {
