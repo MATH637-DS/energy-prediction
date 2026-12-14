@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/**"
       - "data/observations.jsonl"
+      - "data/receipts/**"
       - "src/energy_prediction/dashboard.py"
       - "src/energy_prediction/modeling.py"
       - "src/energy_prediction/submission/**"

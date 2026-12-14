@@ -38,9 +38,9 @@ submission bundles as monthly snapshots under `docs/data/submission-history/`,
 so the dashboard can show older scored forecasts than the API's recent list.
 
 The dashboard already has a 1 h–168 h horizon control and labels the Ridge
-curve separately from API-accepted forecasts. Until the token is configured,
-the site can show recent accepted submissions from the API, but not the
-Droplet's model curve or full archived submission history.
+curve separately from API-accepted forecasts. It also reads historical
+accepted submissions from the checked-in `data/receipts/` files, independently
+of the curve publishing token.
 
 ## Good to know
 - The model is trained at fixed horizons (1, 6, 12, 18, 24, then every 24 h up to 168 h). The hours in

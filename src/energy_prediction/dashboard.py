@@ -18,7 +18,7 @@ DEFAULT_API_BASE_URL = "https://math637-energy-api.dominique637.workers.dev"
 OBSERVATIONS_FILE = DATA_DIR / "observations.jsonl"
 DASHBOARD_FILE = ROOT / "docs" / "data" / "forecasts.json"
 DASHBOARD_CURVE_FILE = ROOT / "docs" / "data" / "model-curve.json"
-DASHBOARD_SUBMISSION_HISTORY_DIR = ROOT / "docs" / "data" / "submission-history"
+DASHBOARD_RECEIPTS_DIR = DATA_DIR / "receipts"
 OBSERVATION_PAGE_SIZE = 96
 
 
@@ -130,33 +130,25 @@ def load_model_curve(path: Path) -> dict[str, Any] | None:
     return curve
 
 
-def load_submission_history(directory: Path) -> list[dict[str, Any]]:
+def load_receipt_history(directory: Path) -> list[dict[str, Any]]:
     if not directory.is_dir():
         return []
     submissions = []
     for path in sorted(directory.glob("*.json")):
-        archive = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(archive, dict) or not isinstance(
-            archive.get("submissions"), list
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(receipt, dict)
+            or not isinstance(receipt.get("origin_time"), str)
+            or not isinstance(receipt.get("submitted_at"), str)
+            or not isinstance(receipt.get("predictions"), list)
         ):
             raise TypeError(
-                f"{path}: submission history must contain a submissions array"
+                f"{path}: receipt must include origin_time, submitted_at, "
+                "and predictions"
             )
-        for submission in archive["submissions"]:
-            if (
-                not isinstance(submission, dict)
-                or not isinstance(submission.get("origin_time"), str)
-                or not isinstance(submission.get("predictions"), list)
-            ):
-                raise TypeError(
-                    f"{path}: each archived submission must include origin_time "
-                    "and a predictions array"
-                )
-            parse_time(submission["origin_time"])
-            submitted_at = submission.get("submitted_at")
-            if submitted_at is not None and not isinstance(submitted_at, str):
-                raise TypeError(f"{path}: submitted_at must be a string or null")
-            submissions.append(submission)
+        parse_time(receipt["origin_time"])
+        parse_time(receipt["submitted_at"])
+        submissions.append(receipt)
     return submissions
 
 
@@ -391,7 +383,7 @@ def export_dashboard(
     persist_observations: bool = False,
     model_curve_file: Path = DASHBOARD_CURVE_FILE,
     seed_observations_file: Path | None = None,
-    submission_history_dir: Path = DASHBOARD_SUBMISSION_HISTORY_DIR,
+    receipt_dir: Path = DASHBOARD_RECEIPTS_DIR,
 ) -> dict[str, Any]:
     status = get_json(client, "/v1/status")
     latest_reading = status.get("latest_reading")
@@ -443,7 +435,7 @@ def export_dashboard(
                 "and predictions"
             )
     submissions = merge_submissions(
-        load_submission_history(submission_history_dir), submissions
+        load_receipt_history(receipt_dir), submissions
     )
     accepted_forecasts = submission_forecasts(submissions, observations)
 

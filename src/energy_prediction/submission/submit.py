@@ -122,44 +122,6 @@ def file_name(origin: pd.Timestamp) -> str:
     return iso(origin).replace(":", "-") + ".json"
 
 
-def load_accepted_submission_history() -> list[dict[str, Any]]:
-    """Load accepted forecast bundles from the server's saved submissions."""
-    accepted_at_by_origin = {}
-    if LOG_FILE.is_file():
-        for line_number, line in enumerate(
-            LOG_FILE.read_text(encoding="utf-8").splitlines(), start=1
-        ):
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            if record.get("outcome") != "accepted":
-                continue
-            origin = record.get("origin_time")
-            accepted_at = record.get("logged_at")
-            if not isinstance(origin, str) or not isinstance(accepted_at, str):
-                raise ValueError(
-                    f"{LOG_FILE}:{line_number}: accepted submission log "
-                    "must include origin_time and logged_at"
-                )
-            accepted_at_by_origin[origin] = accepted_at
-
-    history = []
-    for path in sorted(SUBMISSIONS_DIR.glob("*.json")):
-        if not (RECEIPTS_DIR / path.name).is_file():
-            continue
-        bundle = json.loads(path.read_text(encoding="utf-8"))
-        validate_bundle(bundle)
-        origin = bundle["origin_time"]
-        history.append(
-            {
-                "origin_time": origin,
-                "submitted_at": accepted_at_by_origin.get(origin),
-                "predictions": bundle["predictions"],
-            }
-        )
-    return sorted(history, key=lambda submission: submission["origin_time"])
-
-
 def write_json(path: Path, data: Any) -> bytes:
     """Write ``data`` atomically and return the exact bytes written."""
     path.parent.mkdir(parents=True, exist_ok=True)
