@@ -392,11 +392,28 @@ h2 {
 }
 
 .graph-selection-marker {
-  fill: var(--surface);
-  stroke: var(--green);
-  stroke-width: 2.5;
+  fill: var(--muted);
+  stroke: none;
   pointer-events: none;
   vector-effect: non-scaling-stroke;
+}
+
+.graph-selection-marker-observed {
+  fill: #806b70;
+}
+
+.graph-selection-marker-model {
+  fill: var(--green);
+}
+
+.graph-selection-marker-accepted-6h {
+  fill: #aa7f74;
+  fill-opacity: 0.9;
+}
+
+.graph-selection-marker-accepted-24h {
+  fill: #bc998f;
+  fill-opacity: 0.82;
 }
 
 .chart-tooltip {
@@ -418,6 +435,25 @@ h2 {
   stroke: var(--border);
   stroke-dasharray: 2 5;
   stroke-width: 1;
+}
+
+.now-line {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.now-label {
+  fill: var(--muted);
+  font-size: 9px;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 3px;
+  pointer-events: none;
 }
 
 .axis-label {
@@ -447,17 +483,18 @@ h2 {
 .history-forecast-line {
   fill: none;
   stroke: #aa7f74;
-  stroke-dasharray: 1 4;
+  stroke-dasharray: 5 4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-opacity: 0.68;
+  stroke-opacity: 0.9;
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
 .history-forecast-line[data-horizon="24"] {
   stroke: #bc998f;
-  stroke-opacity: 0.56;
+  stroke-dasharray: 1 4;
+  stroke-opacity: 0.82;
 }
 
 .history-point,
@@ -532,10 +569,10 @@ h2 {
 .legend-accepted-forecast-6h {
   background: repeating-linear-gradient(
     90deg,
-    #aa7f74 0 1px,
-    transparent 1px 4px
+    #aa7f74 0 5px,
+    transparent 5px 9px
   );
-  opacity: 0.68;
+  opacity: 0.9;
 }
 
 .legend-accepted-forecast-24h {
@@ -544,7 +581,7 @@ h2 {
     #bc998f 0 1px,
     transparent 1px 4px
   );
-  opacity: 0.56;
+  opacity: 0.82;
 }
 
 .table-scroll {

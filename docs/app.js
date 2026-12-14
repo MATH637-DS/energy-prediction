@@ -133,6 +133,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       timestamp: Date.parse(row[timeKey]),
       value: row[valueKey],
       kind: "Observed demand",
+      markerClass: "graph-selection-marker-observed",
     })),
     ...overlays.flatMap((overlay) =>
       overlay.rows.map((row) => ({
@@ -140,6 +141,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
         timestamp: Date.parse(row[overlay.timeKey]),
         value: row[overlay.valueKey],
         kind: `${row.horizon_hours}-hour accepted forecast`,
+        markerClass: `graph-selection-marker-accepted-${row.horizon_hours}h`,
       })),
     ),
     ...(options.modelRows || []).map((row) => ({
@@ -147,6 +149,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       timestamp: Date.parse(row.target_time),
       value: row.demand_kw,
       kind: `Ridge model forecast · ${row.horizon_hours} hours ahead`,
+      markerClass: "graph-selection-marker-model",
     })),
   ].sort((left, right) => left.timestamp - right.timestamp);
   chart.replaceChildren();
@@ -160,7 +163,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   empty.hidden = points.length > 0;
   chart.setAttribute(
     "aria-label",
-    `${options.label}, ${visibleRows.length} observations and ${points.length - visibleRows.length} forecasts`,
+    `${options.label}, ${visibleRows.length} observations and ${points.length - visibleRows.length} forecasts; vertical line marks now`,
   );
   if (points.length === 0) return;
 
@@ -169,8 +172,10 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   const padding = { top: 16, right: 18, bottom: 38, left: 58 };
   const values = points.map((point) => point.value);
   const timestamps = points.map((point) => point.timestamp);
-  const firstTime = timestamps[0];
-  const timeSpan = timestamps[timestamps.length - 1] - firstTime;
+  const nowTimestamp = Date.now();
+  const firstTime = Math.min(timestamps[0], nowTimestamp);
+  const lastTime = Math.max(timestamps[timestamps.length - 1], nowTimestamp);
+  const timeSpan = lastTime - firstTime;
   const low = Math.min(...values);
   const high = Math.max(...values);
   const spread = high - low || Math.max(high * 0.1, 1);
@@ -258,10 +263,10 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     }
   }
 
-  const axisTimes = [...new Set(timestamps)];
-  for (const index of [
-    ...new Set([0, Math.floor((axisTimes.length - 1) / 2), axisTimes.length - 1]),
-  ]) {
+  const axisTimes = [
+    ...new Set([firstTime, firstTime + timeSpan / 2, lastTime]),
+  ];
+  for (const index of axisTimes.keys()) {
     const label = appendSvg(chart, "text", {
       x: x(axisTimes[index]),
       y: height - 8,
@@ -321,6 +326,22 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
 
   }
 
+  const nowX = x(nowTimestamp);
+  appendSvg(chart, "line", {
+    x1: nowX,
+    x2: nowX,
+    y1: padding.top,
+    y2: height - padding.bottom,
+    class: "now-line",
+  });
+  const nowLabel = appendSvg(chart, "text", {
+    x: nowX + (nowX >= width - padding.right - 32 ? -4 : 4),
+    y: padding.top + 10,
+    "text-anchor": nowX >= width - padding.right - 32 ? "end" : "start",
+    class: "now-label",
+  });
+  nowLabel.textContent = "Now";
+
   const plottedPoints = points.map((point) => ({
     ...point,
     x: x(point.timestamp),
@@ -367,6 +388,10 @@ function updateHistorySelection(index) {
   historyGraphState.crosshairY.setAttribute("y2", point.y);
   historyGraphState.selectionMarker.setAttribute("cx", point.x);
   historyGraphState.selectionMarker.setAttribute("cy", point.y);
+  historyGraphState.selectionMarker.setAttribute(
+    "class",
+    `graph-selection-marker ${point.markerClass}`,
+  );
   for (const marker of [
     historyGraphState.crosshairX,
     historyGraphState.crosshairY,
