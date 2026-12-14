@@ -271,6 +271,48 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   }
 
   for (const overlay of overlays) {
+    const rowsByHorizon = new Map();
+    for (const row of overlay.rows) {
+      const horizonRows = rowsByHorizon.get(row.horizon_hours) || [];
+      horizonRows.push(row);
+      rowsByHorizon.set(row.horizon_hours, horizonRows);
+    }
+
+    for (const [horizon, horizonRows] of rowsByHorizon) {
+      let segment = [];
+      let previousTimestamp = null;
+      const drawSegment = () => {
+        if (segment.length < 2) return;
+        appendSvg(chart, "polyline", {
+          points: segment
+            .map(
+              (row) =>
+                `${x(Date.parse(row[overlay.timeKey]))},${y(row[overlay.valueKey])}`,
+            )
+            .join(" "),
+          class: "history-forecast-line",
+          "data-horizon": horizon,
+        });
+      };
+
+      for (const row of horizonRows.sort(
+        (left, right) =>
+          Date.parse(left[overlay.timeKey]) - Date.parse(right[overlay.timeKey]),
+      )) {
+        const timestamp = Date.parse(row[overlay.timeKey]);
+        if (
+          previousTimestamp !== null &&
+          timestamp - previousTimestamp > 60 * 60 * 1000
+        ) {
+          drawSegment();
+          segment = [];
+        }
+        segment.push(row);
+        previousTimestamp = timestamp;
+      }
+      drawSegment();
+    }
+
     for (const row of overlay.rows) {
       const timestamp = Date.parse(row[overlay.timeKey]);
       const point = appendSvg(chart, "circle", {

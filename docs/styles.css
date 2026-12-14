@@ -444,6 +444,20 @@ h2 {
   vector-effect: non-scaling-stroke;
 }
 
+.history-forecast-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-dasharray: 2 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.history-forecast-line[data-horizon="24"] {
+  stroke: var(--green-dark);
+}
+
 .history-point,
 .history-forecast-point,
 .model-forecast-point {
@@ -499,17 +513,25 @@ h2 {
   background: var(--green);
 }
 
-.legend-point {
-  width: 8px;
-  height: 8px;
-  margin-left: 15px;
+.legend-accepted-forecast {
+  position: relative;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--green) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.legend-accepted-forecast::after {
+  position: absolute;
+  top: -2px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
   border: 1px solid var(--surface);
   border-radius: 50%;
   background: var(--green);
-}
-
-.legend-point-24 {
-  background: var(--green-dark);
+  content: "";
 }
 
 .table-scroll {

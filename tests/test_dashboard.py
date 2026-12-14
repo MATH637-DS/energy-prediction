@@ -250,6 +250,63 @@ def test_export_dashboard_merges_checked_in_history_with_cached_history(
     assert [row["cursor"] for row in persisted] == [1, 2]
 
 
+def test_export_dashboard_includes_archived_submissions(tmp_path) -> None:
+    history_dir = tmp_path / "submission-history"
+    history_dir.mkdir()
+    (history_dir / "2026-12.json").write_text(
+        json.dumps(
+            {
+                "submissions": [
+                    {
+                        "origin_time": "2026-12-03T09:45:00Z",
+                        "submitted_at": None,
+                        "predictions": [
+                            {
+                                "building_id": "classroom",
+                                "horizon_hours": 6,
+                                "demand_kw": 139.0,
+                            }
+                        ],
+                    },
+                    {
+                        "origin_time": "2026-12-03T10:00:00Z",
+                        "submitted_at": None,
+                        "predictions": [
+                            {
+                                "building_id": "classroom",
+                                "horizon_hours": 6,
+                                "demand_kw": 1.0,
+                            }
+                        ],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    transport = httpx.MockTransport(api_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        dashboard = export_dashboard(
+            client,
+            tmp_path / "observations.jsonl",
+            submission_history_dir=history_dir,
+        )
+
+    forecasts = dashboard["accepted_forecasts"]
+    assert len(forecasts) == 3
+    older = next(
+        row for row in forecasts if row["target_time"] == "2026-12-03T15:45:00Z"
+    )
+    assert older["prediction_kw"] == 139.0
+    assert older["actual_kw"] == 140.0
+    assert older["accepted_at"] is None
+    api_duplicate = next(
+        row for row in forecasts if row["target_time"] == "2026-12-03T16:00:00Z"
+    )
+    assert api_duplicate["prediction_kw"] == 142.5
+    assert api_duplicate["accepted_at"] == "2026-12-03T09:50:00Z"
+
+
 def test_observations_after_reads_all_pages() -> None:
     calls = []
 

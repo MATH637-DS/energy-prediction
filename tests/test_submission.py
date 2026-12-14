@@ -233,6 +233,24 @@ def test_run_submits_and_saves_receipt(env) -> None:
     assert log_lines(env)[-1]["outcome"] == "accepted"
 
 
+def test_load_accepted_submission_history_excludes_unaccepted_bundles(env) -> None:
+    assert run_with(FakeAPI()) == 0
+    unaccepted = good_bundle()
+    unaccepted["origin_time"] = "2026-11-09T13:00:00Z"
+    unaccepted_path = env / "submissions" / submit.file_name(
+        pd.Timestamp(unaccepted["origin_time"])
+    )
+    unaccepted_path.write_text(json.dumps(unaccepted), encoding="utf-8")
+
+    history = submit.load_accepted_submission_history()
+
+    assert len(history) == 1
+    assert history[0]["origin_time"] == "2026-11-09T12:00:00Z"
+    assert history[0]["submitted_at"] == log_lines(env)[-1]["logged_at"]
+    accepted_bundle = json.loads((env / "submissions" / NAME).read_text())
+    assert history[0]["predictions"] == accepted_bundle["predictions"]
+
+
 def test_run_skips_when_window_closed(env) -> None:
     api = FakeAPI(submission_open=False)
     assert run_with(api) == 0

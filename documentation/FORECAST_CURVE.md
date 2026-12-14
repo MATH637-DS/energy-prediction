@@ -29,17 +29,18 @@ Every hour at **:08 UTC**, the Droplet writes a fresh curve for all five buildin
 - All times are UTC.
 - `demand_kw` can be `null` if an input was missing. Show a gap, not a zero.
 
-## What's left to build
-1. **Get the file to GitHub Pages.** The dashboard bundle (`docs/data/forecasts.json`) is built by
-   GitHub Actions from the API only; it can't see the Droplet. Pick one:
-   - the Droplet pushes `latest.json` to the repo, or
-   - the Actions job fetches it from the Droplet.
+## GitHub Pages publishing
+The Pages workflow cannot read files directly from the Droplet. When
+`GITHUB_TOKEN` and `GITHUB_REPOSITORY` are configured in the Droplet's private
+`.env`, the hourly curve job publishes the latest curve to
+`docs/data/model-curve.json`. It also publishes accepted 6 h and 24 h
+submission bundles as monthly snapshots under `docs/data/submission-history/`,
+so the dashboard can show older scored forecasts than the API's recent list.
 
-   The file contains no secrets, but keep the API key and the SSH key out of anything public.
-2. **A horizon control from 1 h to 1 week**, per building, plotted against `target_time`.
-3. **Label it separately from the accepted API forecasts.** The accepted 6 h and 24 h forecasts come
-   from the submission receipts the dashboard already uses. The brief says accepted forecasts must
-   be clearly labelled, so don't merge the two.
+The dashboard already has a 1 h–168 h horizon control and labels the Ridge
+curve separately from API-accepted forecasts. Until the token is configured,
+the site can show recent accepted submissions from the API, but not the
+Droplet's model curve or full archived submission history.
 
 ## Good to know
 - The model is trained at fixed horizons (1, 6, 12, 18, 24, then every 24 h up to 168 h). The hours in

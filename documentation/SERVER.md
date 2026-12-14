@@ -8,7 +8,7 @@
 - **Model:** the active model in `modeling.py` (`ACTIVE_MODEL`), trained by hand with `train-models`
 - **Code:** `/opt/energy/energy-prediction`, run as the `energy` user
 - **API key:** `/opt/energy/energy-prediction/.env`
-- **Dashboard curve publishing:** add `GITHUB_TOKEN` (fine-grained token with Contents read/write permission for this repository) and `GITHUB_REPOSITORY=MATH637-DS/energy-prediction` to the server's private `.env`; `GITHUB_BRANCH=main` is optional.
+- **Dashboard publishing:** add `GITHUB_TOKEN` (fine-grained token with Contents read/write permission for this repository) and `GITHUB_REPOSITORY=MATH637-DS/energy-prediction` to the server's private `.env`; `GITHUB_BRANCH=main` is optional. The hourly curve job publishes both the model curve and monthly archives of accepted submissions.
 - **Data:** `data/observations.jsonl`, `data/weather_forecasts.jsonl`, `data/collection_state.json`
 - **Submissions:** `data/submissions/` (sent bundles), `data/receipts/` (API receipts), `data/submission_log.jsonl`
 - **Trained models:** `artifacts/models/` (`current.json` points at the one in use)
@@ -149,4 +149,4 @@ To remove someone, run `nano /root/.ssh/authorized_keys`, delete their line, the
 - [ ] **Dashboard forecast curve:** configure the server `.env` with the GitHub publishing token and repository so the hourly `energy-curve` job updates `docs/data/model-curve.json` and triggers a Pages deployment.
 - [ ] **Monitoring:** nothing alerts anyone if collection stops.
 - [ ] **Backups:** the latest data exists only on the server.
-- [ ] **Data to GitHub:** server data (including receipts) isn't in the repo yet.
+- [ ] **Data to GitHub:** raw server data and receipts remain on the Droplet; only accepted forecast bundles are published as dashboard history.
