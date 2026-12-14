@@ -446,16 +446,18 @@ h2 {
 
 .history-forecast-line {
   fill: none;
-  stroke: #a14f3b;
+  stroke: #aa7f74;
+  stroke-dasharray: 1 4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.5;
+  stroke-opacity: 0.68;
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
 .history-forecast-line[data-horizon="24"] {
-  stroke: #c17d67;
-  stroke-dasharray: 6 4;
+  stroke: #bc998f;
+  stroke-opacity: 0.56;
 }
 
 .history-point,
@@ -528,15 +530,21 @@ h2 {
 }
 
 .legend-accepted-forecast-6h {
-  background: #a14f3b;
+  background: repeating-linear-gradient(
+    90deg,
+    #aa7f74 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.68;
 }
 
 .legend-accepted-forecast-24h {
   background: repeating-linear-gradient(
     90deg,
-    #c17d67 0 6px,
-    transparent 6px 10px
+    #bc998f 0 1px,
+    transparent 1px 4px
   );
+  opacity: 0.56;
 }
 
 .table-scroll {
