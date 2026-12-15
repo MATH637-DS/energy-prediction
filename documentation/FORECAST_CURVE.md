@@ -42,6 +42,15 @@ curve separately from API-accepted forecasts. It also reads historical
 accepted submissions from the checked-in `data/receipts/` files, independently
 of the curve publishing token.
 
+## Server status
+The same commit also updates `docs/data/server-status.json`, a short health
+summary from `src/energy_prediction/status.py`: the latest reading and weather
+forecast, the latest accepted round and model version, counts of accepted,
+failed and skipped submissions, each timer job's last run and result, and the
+last 10 problems (failed runs, retries or backup predictions). If the summary
+can't be built, it contains an `error` field instead and the curve still
+publishes.
+
 ## Good to know
 - The model is trained at fixed horizons (1, 6, 12, 18, 24, then every 24 h up to 168 h). The hours in
   between are linearly interpolated.

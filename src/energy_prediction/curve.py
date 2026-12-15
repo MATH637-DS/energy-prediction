@@ -10,13 +10,13 @@ features.ANCHORS) and blends neighbouring anchors for the hours in between
    "forecasts": [{"building", "horizon_hours", "target_time", "demand_kw"}, ...]}
 
 When GITHUB_TOKEN and GITHUB_REPOSITORY are configured in .env, also publishes
-the curve to docs/data/model-curve.json for the GitHub Pages dashboard.
+the curve to docs/data/model-curve.json and a server health summary
+(status.py) to docs/data/server-status.json, in one commit, for the dashboard.
 demand_kw is null where an input was missing. Never touches submissions.
 """
 
 from __future__ import annotations
 
-import base64
 import json
 import math
 import os
@@ -32,11 +32,21 @@ from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_fore
 from energy_prediction.config import DATA_DIR, ROOT
 from energy_prediction.ridge.features import ANCHORS
 from energy_prediction.ridge.modeling import forecast_curve
+from energy_prediction.status import build_status
 from energy_prediction.submission.submit import iso, write_json
 from energy_prediction.training import load_current
 
 CURVE_FILE = DATA_DIR / "curves" / "latest.json"
 DASHBOARD_CURVE_PATH = "docs/data/model-curve.json"
+SERVER_STATUS_PATH = "docs/data/server-status.json"
+
+
+def server_status() -> dict[str, Any]:
+    """The status summary, or the error that stopped it, so the curve still publishes."""
+    try:
+        return build_status()
+    except Exception as e:  # noqa: BLE001 - a status bug must not block the curve
+        return {"generated_at": iso(datetime.now(UTC)), "error": repr(e)}
 
 
 def anchor_models(models: dict[tuple[str, int], Any], building: str) -> dict[int, Any]:
@@ -86,34 +96,52 @@ def build_curve(
     }
 
 
-def publish_curve(
-    curve: dict[str, Any],
+def publish_files(
+    files: dict[str, Any],
+    message: str,
     client: httpx.Client,
     repository: str,
     branch: str = "main",
 ) -> None:
-    """Commit the latest curve JSON where the Pages workflow can bundle it."""
-    path = f"/repos/{repository}/contents/{DASHBOARD_CURVE_PATH}"
-    existing = client.get(path, params={"ref": branch})
-    if existing.status_code == 404:
-        sha = None
-    else:
-        existing.raise_for_status()
-        payload = existing.json()
-        sha = payload.get("sha")
-        if not isinstance(sha, str):
-            raise ValueError("GitHub curve file response must include its SHA")
-
-    content = json.dumps(curve, indent=2, allow_nan=False).encode("utf-8")
-    body = {
-        "message": f"Update model forecast curve ({curve['origin']})",
-        "content": base64.b64encode(content).decode("ascii"),
-        "branch": branch,
-    }
-    if sha is not None:
-        body["sha"] = sha
-    response = client.put(path, json=body)
-    response.raise_for_status()
+    """Commit several JSON files in one commit with GitHub's Git Data API."""
+    repo = f"/repos/{repository}"
+    for attempt in range(2):  # retry once if someone pushed in between
+        ref = client.get(f"{repo}/git/ref/heads/{branch}")
+        ref.raise_for_status()
+        parent = ref.json()["object"]["sha"]
+        commit = client.get(f"{repo}/git/commits/{parent}")
+        commit.raise_for_status()
+        tree = client.post(
+            f"{repo}/git/trees",
+            json={
+                "base_tree": commit.json()["tree"]["sha"],
+                "tree": [
+                    {
+                        "path": path,
+                        "mode": "100644",
+                        "type": "blob",
+                        "content": json.dumps(data, indent=2, allow_nan=False),
+                    }
+                    for path, data in files.items()
+                ],
+            },
+        )
+        tree.raise_for_status()
+        new = client.post(
+            f"{repo}/git/commits",
+            json={
+                "message": message,
+                "tree": tree.json()["sha"],
+                "parents": [parent],
+            },
+        )
+        new.raise_for_status()
+        update = client.patch(
+            f"{repo}/git/refs/heads/{branch}", json={"sha": new.json()["sha"]}
+        )
+        if update.status_code != 422 or attempt == 1:
+            update.raise_for_status()
+            return
 
 
 def main(path: Path = CURVE_FILE) -> None:
@@ -135,10 +163,16 @@ def main(path: Path = CURVE_FILE) -> None:
             },
             timeout=30,
         ) as client:
-            publish_curve(curve, client, github_repository, github_branch)
+            publish_files(
+                {DASHBOARD_CURVE_PATH: curve, SERVER_STATUS_PATH: server_status()},
+                f"Update model forecast curve ({curve['origin']})",
+                client,
+                github_repository,
+                github_branch,
+            )
         print(
-            f"Published dashboard curve to "
-            f"{github_repository}/{DASHBOARD_CURVE_PATH}"
+            f"Published {DASHBOARD_CURVE_PATH} and {SERVER_STATUS_PATH} "
+            f"to {github_repository}"
         )
     elif github_token or github_repository:
         raise RuntimeError(

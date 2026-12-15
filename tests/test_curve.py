@@ -1,4 +1,3 @@
-import base64
 import json
 
 import httpx
@@ -7,7 +6,7 @@ import pandas as pd
 import pytest
 
 from energy_prediction.analysis.loaders import BUILDINGS
-from energy_prediction.curve import anchor_models, build_curve, publish_curve
+from energy_prediction.curve import anchor_models, build_curve, publish_files
 from energy_prediction.ridge.features import ANCHORS, MAX_HORIZON
 
 
@@ -48,34 +47,64 @@ def test_models_without_anchors_ask_for_retraining() -> None:
         anchor_models(old, "residence")
 
 
-@pytest.mark.parametrize("existing_sha", [None, "existing-sha"])
-def test_publish_curve_creates_or_updates_github_contents(existing_sha) -> None:
-    curve = {
-        "origin": "2026-12-03T16:00:00Z",
-        "forecasts": [
-            {"building": "classroom", "horizon_hours": 1, "demand_kw": 145.0}
-        ],
+@pytest.mark.parametrize("conflicts", [0, 1])
+def test_publish_files_makes_one_commit_with_every_file(conflicts) -> None:
+    files = {
+        "docs/data/model-curve.json": {"origin": "2026-12-03T16:00:00Z"},
+        "docs/data/server-status.json": {"submissions": {"failed": 0}},
     }
     requests = []
 
-    def github_response(request: httpx.Request) -> httpx.Response:
+    def github(request: httpx.Request) -> httpx.Response:
         requests.append(request)
+        path = request.url.path
+        if request.method == "GET" and "/git/ref/" in path:
+            return httpx.Response(200, json={"object": {"sha": "parent"}})
         if request.method == "GET":
-            if existing_sha is None:
-                return httpx.Response(404)
-            return httpx.Response(200, json={"sha": existing_sha})
-        return httpx.Response(200, json={"content": {"sha": "new-sha"}})
+            return httpx.Response(200, json={"tree": {"sha": "base-tree"}})
+        if path.endswith("/git/trees"):
+            return httpx.Response(201, json={"sha": "new-tree"})
+        if path.endswith("/git/commits"):
+            return httpx.Response(201, json={"sha": "new-commit"})
+        failed = sum(r.method == "PATCH" for r in requests) <= conflicts
+        return httpx.Response(422 if failed else 200, json={})
 
-    transport = httpx.MockTransport(github_response)
     with httpx.Client(
-        base_url="https://api.github.test", transport=transport
+        base_url="https://api.github.test", transport=httpx.MockTransport(github)
     ) as client:
-        publish_curve(curve, client, "jhcooper/energy-prediction")
+        publish_files(files, "Update curve", client, "team/repo")
 
-    assert [request.method for request in requests] == ["GET", "PUT"]
-    assert requests[0].url.path.endswith("/docs/data/model-curve.json")
-    payload = json.loads(requests[1].content)
-    assert payload.get("sha") == existing_sha
-    assert payload["branch"] == "main"
-    published = json.loads(base64.b64decode(payload["content"]))
-    assert published == curve
+    patches = [r for r in requests if r.method == "PATCH"]
+    assert len(patches) == conflicts + 1
+    assert patches[-1].url.path == "/repos/team/repo/git/refs/heads/main"
+    assert json.loads(patches[-1].content) == {"sha": "new-commit"}
+    tree = json.loads(
+        next(r for r in requests if r.url.path.endswith("/trees")).content
+    )
+    assert tree["base_tree"] == "base-tree"
+    assert {e["path"]: json.loads(e["content"]) for e in tree["tree"]} == files
+    commit = json.loads(
+        next(r for r in requests if r.url.path.endswith("/commits")).content
+    )
+    assert commit == {
+        "message": "Update curve",
+        "tree": "new-tree",
+        "parents": ["parent"],
+    }
+
+
+def test_publish_files_gives_up_after_two_conflicts() -> None:
+    def github(request: httpx.Request) -> httpx.Response:
+        if request.method == "PATCH":
+            return httpx.Response(422, json={})
+        return httpx.Response(
+            200, json={"object": {"sha": "p"}, "tree": {"sha": "t"}, "sha": "s"}
+        )
+
+    with (
+        httpx.Client(
+            base_url="https://api.github.test", transport=httpx.MockTransport(github)
+        ) as client,
+        pytest.raises(httpx.HTTPStatusError),
+    ):
+        publish_files({"a.json": {}}, "m", client, "team/repo")

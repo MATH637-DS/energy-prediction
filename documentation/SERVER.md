@@ -8,6 +8,7 @@
 - **Model:** the active model in `modeling.py` (`ACTIVE_MODEL`), trained by hand with `train-models`
 - **Code:** `/opt/energy/energy-prediction`, run as the `energy` user
 - **API key:** `/opt/energy/energy-prediction/.env`
+- **Server status:** each hourly curve commit also updates `docs/data/server-status.json` (latest reading, latest accepted round, accepted/failed/skipped counts, each job's last result and recent problems), built by `src/energy_prediction/status.py`
 - **Dashboard curve publishing:** add `GITHUB_TOKEN` (fine-grained token with Contents read/write permission for this repository) and `GITHUB_REPOSITORY=MATH637-DS/energy-prediction` to the server's private `.env`; `GITHUB_BRANCH=main` is optional. Historical accepted forecasts are read from the checked-in receipt files by the Pages workflow.
 - **Data:** `data/observations.jsonl`, `data/weather_forecasts.jsonl`, `data/collection_state.json`
 - **Submissions:** `data/submissions/` (sent bundles), `data/receipts/` (API receipts), `data/submission_log.jsonl`
