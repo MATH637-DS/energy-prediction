@@ -8,6 +8,8 @@ const buildings = {
 
 const elements = {
   building: document.querySelector("#building-select"),
+  buildingPhotos: document.querySelectorAll(".building-photo img"),
+  buildingCaption: document.querySelector(".building-photo figcaption"),
   historyRange: document.querySelector("#history-range"),
   forecastHorizon: document.querySelector("#forecast-horizon"),
   forecastHorizonOutput: document.querySelector("#forecast-horizon-output"),
@@ -19,6 +21,16 @@ const elements = {
   latestSubmissionTime: document.querySelector("#latest-submission-time"),
   nextDeadline: document.querySelector("#next-deadline"),
   deadlineNote: document.querySelector("#deadline-note"),
+  collectionResult: document.querySelector("#collection-result"),
+  submissionResult: document.querySelector("#submission-result"),
+  statusUpdated: document.querySelector("#status-updated"),
+  problemSummary: document.querySelector("#problem-summary"),
+  recentProblems: document.querySelector("#recent-problems"),
+  recentEmpty: document.querySelector("#recent-empty"),
+  errorJob: document.querySelector("#error-job"),
+  errorSearch: document.querySelector("#error-search"),
+  errorCount: document.querySelector("#error-count"),
+  errorRows: document.querySelector("#error-rows"),
   historyChart: document.querySelector("#history-chart"),
   historyTooltip: document.querySelector("#history-tooltip"),
   historyEmpty: document.querySelector("#history-empty"),
@@ -26,6 +38,9 @@ const elements = {
   accepted6Toggle: document.querySelector("#accepted-6-toggle"),
   accepted24Toggle: document.querySelector("#accepted-24-toggle"),
   acceptedRows: document.querySelector("#accepted-rows"),
+  acceptedFilter: document.querySelector("#accepted-filter"),
+  acceptedCount: document.querySelector("#accepted-count"),
+  acceptedMore: document.querySelector("#accepted-more"),
   evaluationPeriod: document.querySelector("#evaluation-period"),
   overallMae: document.querySelector("#overall-mae"),
   overallRmse: document.querySelector("#overall-rmse"),
@@ -33,6 +48,8 @@ const elements = {
   coverageCount: document.querySelector("#coverage-count"),
   scoredCount: document.querySelector("#scored-count"),
   performanceRows: document.querySelector("#performance-rows"),
+  breakdownRows: document.querySelector("#breakdown-rows"),
+  matchedCount: document.querySelector("#matched-count"),
   horizon6Mae: document.querySelector("#horizon-6-mae"),
   horizon6Rmse: document.querySelector("#horizon-6-rmse"),
   horizon6Coverage: document.querySelector("#horizon-6-coverage"),
@@ -45,7 +62,15 @@ const elements = {
 };
 
 const svgNamespace = "http://www.w3.org/2000/svg";
-const modelCurveStaleAfterMs = 2 * 60 * 60 * 1000;
+const snapshotStaleAfterMs = 2 * 60 * 60 * 1000;
+const acceptedPageSize = 50;
+let acceptedLimit = acceptedPageSize;
+let errorRows = null;
+const errorTime = new Intl.DateTimeFormat(undefined, {
+  year: "numeric", month: "short", day: "numeric",
+  hour: "numeric", minute: "2-digit", second: "2-digit",
+  timeZone: "America/New_York", timeZoneName: "short",
+});
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
@@ -295,7 +320,17 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       let segment = [];
       let previousTimestamp = null;
       const drawSegment = () => {
-        if (segment.length < 2) return;
+        if (segment.length === 1) {
+          const row = segment[0];
+          appendSvg(chart, "circle", {
+            cx: x(Date.parse(row[overlay.timeKey])),
+            cy: y(row[overlay.valueKey]),
+            r: 3,
+            class: `graph-selection-marker-accepted-${horizon}h`,
+          });
+          return;
+        }
+        if (!segment.length) return;
         appendSvg(chart, "polyline", {
           points: segment
             .map(
@@ -522,7 +557,7 @@ function getModelForecastRows() {
   const generatedAt = Date.parse(curve?.generated_at);
   const isStale =
     Number.isFinite(generatedAt) &&
-    Date.now() - generatedAt > modelCurveStaleAfterMs;
+    Date.now() - generatedAt > snapshotStaleAfterMs;
   const selectedHorizon = Number(elements.forecastHorizon.value);
   const availableRows = Array.isArray(curve?.forecasts)
     ? curve.forecasts.filter(
@@ -597,42 +632,173 @@ function renderSystemStatus() {
     elements.nextDeadline.textContent = formatEasternTime(
       status.next_submission_deadline,
     );
-    elements.deadlineNote.textContent = "Submission window closes · Eastern Time";
+    elements.deadlineNote.textContent = Date.parse(status.next_submission_deadline) <= Date.now()
+      ? "Deadline passed · Awaiting next update"
+      : "Submission window closes · Eastern Time";
   } else {
     elements.nextDeadline.textContent = "—";
     elements.deadlineNote.textContent = "No deadline available";
   }
+}
 
+function errorCells(entry) {
+  const details = [];
+  if (entry.http_status >= 400) details.push(`HTTP ${entry.http_status}`);
+  if (entry.error) details.push(entry.error);
+  const attempts = entry.errors ?? [];
+  for (const reason of new Set(attempts)) {
+    const count = attempts.filter((value) => value === reason).length;
+    details.push(count > 1 ? `${reason} (×${count})` : reason);
+  }
+  if (entry.origin_time) details.push(`Round ${formatEasternTime(entry.origin_time)}`);
+  return [
+    errorTime.format(new Date(entry.logged_at)),
+    entry.job,
+    entry.outcome === "accepted" ? "Recovered" : "Failed",
+    details.join(" · ") || "No details recorded",
+  ];
+}
+
+function renderErrorHistory() {
+  const job = elements.errorJob.value;
+  const query = elements.errorSearch.value.trim().toLowerCase();
+  const rows = errorRows?.filter((cells) =>
+    (job === "all" || cells[1] === job) && cells.join(" ").toLowerCase().includes(query)
+  );
+  elements.errorJob.disabled = elements.errorSearch.disabled = !errorRows?.length;
+  elements.errorCount.textContent = rows ? `${rows.length} OF ${errorRows.length} RUNS` : "UNAVAILABLE";
+  if (!rows?.length) {
+    const message = !errorRows
+      ? "Full error history is unavailable until the server publishes its log."
+      : errorRows.length ? "No errors match these filters." : "No errors recorded in the saved logs.";
+    setEmptyRows(elements.errorRows, 4, message);
+    return;
+  }
+  elements.errorRows.replaceChildren();
+  for (const cells of rows) addTableRow(elements.errorRows, cells);
+}
+
+elements.errorJob.addEventListener("change", renderErrorHistory);
+elements.errorSearch.addEventListener("input", renderErrorHistory);
+
+function renderJobStatus(status) {
+  const generated = Date.parse(status?.generated_at);
+  const available = Number.isFinite(generated) && !status.error;
+  const stale = available && Date.now() - generated > snapshotStaleAfterMs;
+  elements.statusUpdated.textContent = available
+    ? `Checked ${formatEasternTime(generated)}${stale ? " · Over 2 hours old" : ""}`
+    : "Server status unavailable";
+  elements.statusUpdated.classList.toggle("is-stale", !available || stale);
+
+  for (const [unit, element] of [
+    ["energy-collect", elements.collectionResult],
+    ["energy-submit", elements.submissionResult],
+  ]) {
+    const job = available ? status.jobs?.[unit] : null;
+    const result = job?.result;
+    element.textContent = result === "success" ? "Successful" : result ? `Failed (${result})` : "Unknown";
+    element.classList.toggle("is-stale", result !== "success" || stale);
+    element.title = job?.last_run ? `Last run ${job.last_run}` : "";
+  }
+
+  // Earlier server snapshots have only a limited list of recent problems.
+  // Never present that subset as a complete archive.
+  const history = available && Array.isArray(status.error_history) ? status.error_history : null;
+  errorRows = history?.map(errorCells) ?? null;
+  renderErrorHistory();
+  const list = elements.recentProblems;
+  list.replaceChildren();
+  const summary = elements.problemSummary;
+  summary.classList.remove("is-stale");
+  summary.textContent = status?.error
+    ? "The server could not generate its status report."
+    : "Errors in the last 24 hours · Unavailable";
+  elements.recentEmpty.textContent = "Recent errors unavailable";
+  if (available) {
+    const problems = (history ?? [
+      ...(status.collection_errors ?? []).map((entry) => ({ ...entry, job: "Collection" })),
+      ...(status.recent_problems ?? [])
+        .filter((entry) => entry.outcome !== "accepted" || entry.errors?.length || entry.error)
+        .map((entry) => ({ ...entry, job: "Submission" })),
+    ]).filter((entry) => {
+      const age = generated - Date.parse(entry.logged_at);
+      return age >= 0 && age <= 86400000;
+    })
+      .sort((a, b) => Date.parse(b.logged_at) - Date.parse(a.logged_at));
+    if (history) {
+      const collection = problems.filter((entry) => entry.job === "Collection").length;
+      const recovered = problems.filter((entry) => entry.outcome === "accepted").length;
+      const failed = problems.length - collection - recovered;
+      const backups = status.submissions?.backups_last_24h ?? 0;
+      summary.textContent = `Last 24 hours · Collection failures ${collection} / Submission failures ${failed} / Recovered ${recovered} / Runs using backups ${backups}`;
+    } else if (Number.isInteger(status.submissions?.problems_last_24h)) {
+      summary.textContent = `Last 24 hours · Collection failures ${status.collection_errors_last_24h ?? "unknown"} / Submission errors, retries or backups ${status.submissions.problems_last_24h}`;
+    }
+    summary.classList.toggle("is-stale", problems.length > 0);
+    elements.recentEmpty.textContent = history
+      ? "No errors recorded in the last 24 hours."
+      : "No recent errors listed in this partial report.";
+    for (const entry of problems.slice(0, 10)) {
+      const item = document.createElement("li");
+      item.textContent = errorCells(entry).join(" · ");
+      list.append(item);
+    }
+  }
+  list.hidden = !list.children.length;
+  elements.recentEmpty.hidden = !list.hidden;
+}
+
+async function loadJobStatus() {
+  // A missing or invalid server snapshot must not hide forecasts.
+  try {
+    const response = await fetch("./data/server-status.json", { cache: "no-store" });
+    renderJobStatus(response.ok ? await response.json() : null);
+  } catch {
+    renderJobStatus(null);
+  }
+}
+
+function targetState(row) {
+  if (Number.isFinite(row.actual_kw)) return "matched";
+  return row.excluded ? "excluded" : "pending";
 }
 
 function renderAcceptedForecasts() {
+  const filter = elements.acceptedFilter.value;
   const accepted = dashboardData.accepted_forecasts
-    .filter((row) => row.building_id === elements.building.value)
+    .filter((row) => row.building_id === elements.building.value &&
+      (filter === "all" || filter === targetState(row)))
     .sort(
       (left, right) =>
-        Date.parse(left.target_time) - Date.parse(right.target_time),
+        Date.parse(right.target_time) - Date.parse(left.target_time) ||
+        left.horizon_hours - right.horizon_hours,
     );
 
+  const shown = Math.min(accepted.length, acceptedLimit);
+  elements.acceptedCount.textContent = `Showing ${shown} of ${accepted.length} accepted forecasts`;
+  elements.acceptedMore.hidden = shown === accepted.length;
+  elements.acceptedMore.textContent = `Show ${Math.min(acceptedPageSize, accepted.length - shown)} more`;
   if (accepted.length === 0) {
     setEmptyRows(
       elements.acceptedRows,
-      5,
-      "No API-accepted forecasts available for this building.",
+      6,
+      "No API-accepted forecasts match this selection.",
     );
     return;
   }
 
   elements.acceptedRows.replaceChildren();
-  for (const forecast of accepted.slice(0, 50)) {
+  for (const forecast of accepted.slice(0, shown)) {
     const actual = Number.isFinite(forecast.actual_kw)
       ? formatDemand(forecast.actual_kw)
-      : "Pending";
+      : forecast.excluded ? "Excluded" : "Pending";
     const absoluteError = Number.isFinite(forecast.actual_kw)
       ? formatDemand(Math.abs(forecast.actual_kw - forecast.prediction_kw))
       : "—";
     addTableRow(elements.acceptedRows, [
       formatEasternTime(forecast.target_time),
       `${forecast.horizon_hours} hours`,
+      forecast.accepted_at ? formatEasternTime(forecast.accepted_at) : "—",
       formatDemand(forecast.prediction_kw),
       actual,
       absoluteError,
@@ -663,8 +829,41 @@ function renderHorizonSummary(horizon, summary) {
       : "Counts unavailable";
 }
 
+function renderBreakdown(performance) {
+  const breakdown = performance?.by_building_horizon;
+  const note = elements.matchedCount;
+  note.classList.remove("is-stale");
+  if (!breakdown || !Object.keys(breakdown).length) {
+    note.textContent = "";
+    setEmptyRows(elements.breakdownRows, 7, "No receipt breakdown is available for this snapshot.");
+    return;
+  }
+  elements.breakdownRows.replaceChildren();
+  let matched = 0;
+  for (const [id, label] of Object.entries(buildings)) {
+    const cells = [label];
+    for (const horizon of ["6", "24"]) {
+      const metrics = breakdown[id]?.[horizon];
+      matched += metrics?.scored_predictions ?? 0;
+      cells.push(
+        Number.isFinite(metrics?.mae_kw) ? metrics.mae_kw.toFixed(2) : "—",
+        Number.isFinite(metrics?.rmse_kw) ? metrics.rmse_kw.toFixed(2) : "—",
+        String(metrics?.scored_predictions ?? 0),
+      );
+    }
+    addTableRow(elements.breakdownRows, cells);
+  }
+  const official = performance.overall.submitted_predictions;
+  note.textContent = `${matched} accepted predictions matched to usable readings in the evaluation period.`;
+  if (Number.isInteger(official) && matched !== official) {
+    note.textContent += ` The API scored ${official}. Receipt history or score updates may be incomplete.`;
+    note.classList.add("is-stale");
+  }
+}
+
 function renderPerformance() {
   const performance = dashboardData.performance;
+  renderBreakdown(performance);
   if (!performance) {
     elements.evaluationPeriod.textContent = "PERIOD UNAVAILABLE";
     elements.overallMae.textContent = "—";
@@ -721,8 +920,7 @@ function renderPerformance() {
   }
 }
 
-function render() {
-  renderSystemStatus();
+function renderDemandChart() {
   const historicalRows = getHistoryRows();
   const historicalForecasts = getHistoricalForecastRows(historicalRows);
   const modelForecasts = getModelForecastRows();
@@ -738,6 +936,11 @@ function render() {
     showObservedDemand: elements.observedToggle.checked,
     modelRows: modelForecasts,
   });
+}
+
+function render() {
+  renderSystemStatus();
+  renderDemandChart();
   renderAcceptedForecasts();
   renderPerformance();
   elements.updated.textContent = dashboardData.updated_at
@@ -766,6 +969,7 @@ function validateData(data) {
 
 async function loadData() {
   elements.error.hidden = true;
+  loadJobStatus();
   try {
     const response = await fetch("./data/forecasts.json", { cache: "no-store" });
     if (!response.ok) {
@@ -782,8 +986,30 @@ async function loadData() {
   }
 }
 
+function showBuildingPhoto() {
+  const selected = elements.building.value;
+  for (const photo of elements.buildingPhotos) {
+    photo.hidden = photo.dataset.building !== selected;
+  }
+  elements.buildingCaption.textContent = buildings[selected].split(" · ")[0];
+}
+
+elements.building.addEventListener("change", showBuildingPhoto);
+showBuildingPhoto();
+
+for (const control of [elements.building, elements.acceptedFilter]) {
+  control.addEventListener("change", () => {
+    acceptedLimit = acceptedPageSize;
+    elements.acceptedRows.closest(".table-scroll").scrollTop = 0;
+    if (dashboardData) render();
+  });
+}
+elements.acceptedMore.addEventListener("click", () => {
+  acceptedLimit += acceptedPageSize;
+  renderAcceptedForecasts();
+});
+
 for (const control of [
-  elements.building,
   elements.historyRange,
   elements.forecastHorizon,
   elements.observedToggle,
@@ -791,11 +1017,11 @@ for (const control of [
   elements.accepted24Toggle,
 ]) {
   control.addEventListener("change", () => {
-    if (dashboardData) render();
+    if (dashboardData) renderDemandChart();
   });
 }
 elements.forecastHorizon.addEventListener("input", () => {
-  if (dashboardData) render();
+  if (dashboardData) renderDemandChart();
 });
 
 document.addEventListener("visibilitychange", () => {

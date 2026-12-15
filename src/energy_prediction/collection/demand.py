@@ -3,12 +3,12 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
+
 import httpx as hp
 from dotenv import load_dotenv
-from energy_prediction.config import DATA_DIR, ROOT
 
+from energy_prediction.config import DATA_DIR, ROOT
 
 # Endpoint path -> output file name
 ENDPOINTS = {
@@ -27,6 +27,7 @@ ENDPOINTS = {
 OBS_FILE = DATA_DIR / "observations.jsonl"
 FORECAST_FILE = DATA_DIR / "weather_forecasts.jsonl"
 STATE_FILE = DATA_DIR / "collection_state.json"
+ERROR_FILE = DATA_DIR / "collection_errors.jsonl"
 PAGE_LIMIT = 96
 REQUEST_SPACING = 2.1
 MAX_RETRIES = 5
@@ -148,7 +149,7 @@ def collect_forecasts(client, state):
     print(f"weather forecasts: +{total} snapshots")
 
 
-def main():
+def collect():
     api_key, base_url = load_credentials()
 
     if not api_key or not base_url:
@@ -166,6 +167,29 @@ def main():
         (DATA_DIR / "buildings.json").write_text(json.dumps(request.json(), indent=2))
         collect_observations(client, state)
         collect_forecasts(client, state)
+
+
+def main():
+    try:
+        collect()
+    except (Exception, SystemExit) as exc:
+        # The hourly status snapshot would otherwise miss a failed collection
+        # followed by a successful one. Never publish request bodies or headers.
+        error = {
+            "logged_at": datetime.now(UTC).isoformat(),
+            "error": type(exc).__name__,
+        }
+        if isinstance(exc, hp.HTTPStatusError):
+            error["http_status"] = exc.response.status_code
+            error["error"] = exc.request.url.path
+        elif isinstance(exc, SystemExit):
+            error["error"] = "Missing API configuration"
+        try:
+            ERROR_FILE.parent.mkdir(parents=True, exist_ok=True)
+            append_jsonl(ERROR_FILE, [error])
+        except OSError:
+            pass  # Preserve the original failure for systemd.
+        raise
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import math
 import os
+import time
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,9 @@ DASHBOARD_FILE = ROOT / "docs" / "data" / "forecasts.json"
 DASHBOARD_CURVE_FILE = ROOT / "docs" / "data" / "model-curve.json"
 DASHBOARD_RECEIPTS_DIR = DATA_DIR / "receipts"
 OBSERVATION_PAGE_SIZE = 96
+# Leave room for the collector and submitter under the shared 30/minute limit.
+BACKFILL_SPACING_SECONDS = 3
+MAX_BACKFILL_ROUNDS = 90
 
 
 def parse_time(value: str) -> datetime:
@@ -44,19 +49,55 @@ def get_json(
     return payload
 
 
-def load_saved_observations(path: Path) -> list[dict[str, Any]]:
-    if not path.is_file():
-        return []
-    records = []
-    with path.open(encoding="utf-8") as file:
-        for line_number, line in enumerate(file, start=1):
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            if not isinstance(row, dict) or "timestamp" not in row:
-                raise ValueError(f"{path}:{line_number}: invalid observation")
-            records.append(row)
-    return records
+@dataclass
+class DashboardHistory:
+    """The single JSONL cache restored by Pages, including older observation-only caches."""
+
+    observations: list[dict[str, Any]] = field(default_factory=list)
+    submissions: list[dict[str, Any]] = field(default_factory=list)
+    empty_origins: set[str] = field(default_factory=set)
+
+    @classmethod
+    def load(cls, path: Path) -> DashboardHistory:
+        history = cls()
+        if not path.is_file():
+            return history
+        with path.open(encoding="utf-8") as file:
+            for line_number, line in enumerate(file, start=1):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                match row:
+                    case {"timestamp": str()}:
+                        history.observations.append(row)
+                    case {"submission": dict() as submission}:
+                        history.submissions.append(submission)
+                    case {"empty_origin": str() as origin}:
+                        history.empty_origins.add(origin)
+                    case _:
+                        raise ValueError(
+                            f"{path}:{line_number}: invalid dashboard history"
+                        )
+        return history
+
+    def save(self, path: Path) -> None:
+        # Never add dashboard records to the collector's raw observation log.
+        if path.resolve() == OBSERVATIONS_FILE.resolve():
+            raise ValueError("Use a separate file for the dashboard cache")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        with temporary.open("w", encoding="utf-8") as file:
+            for row in self.observations:
+                file.write(json.dumps(row, allow_nan=False) + "\n")
+            for row in self.submissions:
+                receipt = {
+                    key: row[key]
+                    for key in ("origin_time", "submitted_at", "predictions")
+                }
+                file.write(json.dumps({"submission": receipt}, allow_nan=False) + "\n")
+            for origin in sorted(self.empty_origins):
+                file.write(json.dumps({"empty_origin": origin}) + "\n")
+        temporary.replace(path)
 
 
 def observations_after(
@@ -101,16 +142,6 @@ def merge_observations(
     for row in recent:
         by_timestamp[timestamp_text(parse_time(row["timestamp"]))] = row
     return sorted(by_timestamp.values(), key=lambda row: parse_time(row["timestamp"]))
-
-
-def save_observations(path: Path, observations: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = path.with_suffix(path.suffix + ".tmp")
-    temporary_path.write_text(
-        "".join(json.dumps(row, allow_nan=False) + "\n" for row in observations),
-        encoding="utf-8",
-    )
-    temporary_path.replace(path)
 
 
 def load_model_curve(path: Path) -> dict[str, Any] | None:
@@ -164,6 +195,73 @@ def merge_submissions(
     return sorted(
         by_origin.values(), key=lambda submission: parse_time(submission["origin_time"])
     )
+
+
+def fetch_submissions(
+    client: httpx.Client, origin: datetime | None = None
+) -> list[dict[str, Any]]:
+    params = None
+    if origin is not None:
+        params = {
+            "origin_time": origin.isoformat(timespec="milliseconds").replace(
+                "+00:00", "Z"
+            )
+        }
+    rows = get_json(client, "/v1/submissions", params).get("submissions")
+    if not isinstance(rows, list):
+        raise ValueError("API submissions response must include a submissions array")
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("origin_time"), str)
+            or not isinstance(row.get("submitted_at"), str)
+            or not isinstance(row.get("predictions"), list)
+        ):
+            raise ValueError(
+                "API submissions must include origin_time, submitted_at, and predictions"
+            )
+        if origin is not None and parse_time(row["origin_time"]) != origin:
+            raise ValueError("API returned a different submission round")
+    return rows
+
+
+def complete_submission_history(
+    client: httpx.Client,
+    cache: DashboardHistory,
+) -> None:
+    """Keep accepted rounds past the API's ten-round window and repair gaps."""
+    history = cache.submissions
+    if not history:
+        return
+
+    # Only look between accepted rounds. An empty response for a closed round
+    # means it was missed, so don't query it again on every deployment.
+    known = {timestamp_text(parse_time(row["origin_time"])) for row in history}
+    first = parse_time(history[0]["origin_time"])
+    origin = parse_time(history[-1]["origin_time"]) - timedelta(hours=1)
+    recovered = []
+    requests = 0
+    while origin > first and requests < MAX_BACKFILL_ROUNDS:
+        stamp = timestamp_text(origin)
+        if stamp not in known and stamp not in cache.empty_origins:
+            time.sleep(BACKFILL_SPACING_SECONDS)
+            requests += 1
+            try:
+                rows = fetch_submissions(client, origin)
+            except (httpx.HTTPError, ValueError) as exc:
+                # Don't lose the successful lookups or block the rest of Pages.
+                # A later deployment will retry this round, including after a 429.
+                print(
+                    f"Pausing submission history recovery at {stamp} ({type(exc).__name__})"
+                )
+                break
+            if rows:
+                recovered.extend(rows)
+            else:
+                cache.empty_origins.add(stamp)
+        origin -= timedelta(hours=1)
+
+    cache.submissions = merge_submissions(history, recovered)
 
 
 def history_rows(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -223,21 +321,52 @@ def submission_forecasts(
                 "prediction_kw": prediction_kw,
             }
             actual = actuals.get((target_time, building_id))
-            actual_kw = (
-                float(actual["demand_kw"][building_id])
-                if actual is not None and actual.get("scorable", False)
-                else None
-            )
+            value = actual.get("demand_kw", {}).get(building_id) if actual else None
+            usable = isinstance(value, (float, int)) and math.isfinite(value)
+            scorable = bool(actual and actual.get("scorable") and usable)
             accepted_forecasts.append(
                 {
                     **forecast,
                     "origin_time": timestamp_text(origin),
                     "accepted_at": submitted_at,
-                    "actual_kw": actual_kw,
+                    "actual_kw": float(value) if scorable else None,
+                    "excluded": actual is not None and not scorable,
                 }
             )
 
     return accepted_forecasts
+
+
+def building_horizon_metrics(
+    forecasts: list[dict[str, Any]], period: dict[str, str | None]
+) -> dict[str, dict[str, Any]]:
+    """Use the scoreboard's origin window and only known, scorable targets."""
+    if not period["start"] or not period["end"]:
+        return {}
+    start, end = parse_time(period["start"]), parse_time(period["end"])
+    errors = {building: {"6": [], "24": []} for building in BUILDINGS}
+    for row in forecasts:
+        if (
+            row["actual_kw"] is not None
+            and start <= parse_time(row["origin_time"]) < end
+            and parse_time(row["target_time"]) < end
+        ):
+            group = errors[row["building_id"]][str(row["horizon_hours"])]
+            group.append(row["prediction_kw"] - row["actual_kw"])
+
+    results = {}
+    for building, horizons in errors.items():
+        results[building] = {}
+        for horizon, values in horizons.items():
+            count = len(values)
+            results[building][horizon] = {
+                "scored_predictions": count,
+                "mae_kw": math.fsum(map(abs, values)) / count if count else None,
+                "rmse_kw": math.sqrt(math.fsum(e * e for e in values) / count)
+                if count
+                else None,
+            }
+    return results
 
 
 def team_identity(status: dict[str, Any]) -> set[str]:
@@ -390,10 +519,11 @@ def export_dashboard(
     if latest_reading is not None and not isinstance(latest_reading, dict):
         raise ValueError("API latest_reading must be an object or null")
 
-    saved = load_saved_observations(observations_file)
+    cache = DashboardHistory.load(observations_file)
+    saved = cache.observations
     if seed_observations_file is not None:
         saved = merge_observations(
-            saved, load_saved_observations(seed_observations_file)
+            saved, DashboardHistory.load(seed_observations_file).observations
         )
     if latest_reading is None:
         recent = []
@@ -416,31 +546,23 @@ def export_dashboard(
         )
         recent = observations_after(client, saved_cursor, latest_cursor)
     observations = merge_observations(saved, recent)
-    if persist_observations:
-        save_observations(observations_file, observations)
     rows = history_rows(observations)
-    submissions_response = get_json(client, "/v1/submissions")
-    submissions = submissions_response.get("submissions")
-    if not isinstance(submissions, list):
-        raise ValueError("API submissions response must include a submissions array")
-    for submission in submissions:
-        if (
-            not isinstance(submission, dict)
-            or not isinstance(submission.get("origin_time"), str)
-            or not isinstance(submission.get("submitted_at"), str)
-            or not isinstance(submission.get("predictions"), list)
-        ):
-            raise ValueError(
-                "API submissions must include origin_time, submitted_at, "
-                "and predictions"
-            )
-    submissions = merge_submissions(
-        load_receipt_history(receipt_dir), submissions
-    )
-    accepted_forecasts = submission_forecasts(submissions, observations)
-
+    archived = load_receipt_history(receipt_dir)
+    recent_submissions = fetch_submissions(client)
     scoreboard = get_json(client, "/v1/scoreboard")
     team = scoreboard_team(status, scoreboard, configured_team_id)
+    cache.observations = observations
+    cache.submissions = merge_submissions(
+        merge_submissions(cache.submissions, archived), recent_submissions
+    )
+    if persist_observations:
+        complete_submission_history(client, cache)
+    submissions = cache.submissions
+    accepted_forecasts = submission_forecasts(submissions, observations)
+    performance = performance_data(scoreboard, team)
+    performance["by_building_horizon"] = building_horizon_metrics(
+        accepted_forecasts, performance["evaluation_period"]
+    )
     latest_observation = max(
         observations, key=lambda row: parse_time(row["timestamp"]), default=None
     )
@@ -462,7 +584,7 @@ def export_dashboard(
         "historical_demand": rows,
         "accepted_forecasts": accepted_forecasts,
         "model_curve": load_model_curve(model_curve_file),
-        "performance": performance_data(scoreboard, team),
+        "performance": performance,
         "system_status": {
             "latest_collected_reading": (
                 {
@@ -484,6 +606,8 @@ def export_dashboard(
             "next_submission_deadline": forecast_round.get("deadline"),
         },
     }
+    if persist_observations:
+        cache.save(observations_file)
     return dashboard
 
 

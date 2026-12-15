@@ -1,6 +1,10 @@
 import json
 from datetime import UTC, datetime
 
+import httpx
+import pytest
+
+from energy_prediction.collection import demand
 from energy_prediction.status import build_status
 
 NOW = datetime(2026, 12, 15, 12, 8, tzinfo=UTC)
@@ -81,8 +85,110 @@ def test_status_summarizes_logs_and_flags_problems(tmp_path) -> None:
 
 def test_status_with_no_files_yet(tmp_path) -> None:
     status = build_status(
-        tmp_path / "log", tmp_path / "state", tmp_path / "obs", now=NOW, units={}
+        tmp_path / "log",
+        tmp_path / "state",
+        tmp_path / "obs",
+        now=NOW,
+        units={},
+        collection_error_file=tmp_path / "collection",
     )
     assert status["collection"]["latest_reading"] is None
     assert status["submissions"]["accepted"] == 0
     assert status["recent_problems"] == []
+    assert status["error_history"] == []
+
+
+def test_history_includes_old_failures_and_recoveries_without_exposing_private_logs(
+    tmp_path,
+):
+    log, collection = tmp_path / "log", tmp_path / "collection"
+    write_lines(
+        collection,
+        [
+            {"logged_at": "2026-12-01T09:00:00Z", "error": "ReadTimeout"},
+            {
+                "logged_at": "2026-12-14T12:08:00Z",
+                "http_status": 503,
+                "error": "/v1/observations",
+            },
+        ],
+    )
+    write_lines(
+        log,
+        [
+            *[
+                {
+                    "logged_at": f"2026-12-10T{hour:02d}:00:00Z",
+                    "outcome": "failed",
+                    "http_status": 409,
+                    "response": {"private": "raw payload"},
+                }
+                for hour in range(12)
+            ],
+            {"logged_at": "2026-12-15T08:00:00Z", "outcome": "error", "dry_run": True},
+            {"logged_at": "bad timestamp", "outcome": "failed"},
+            {
+                "logged_at": "2026-12-15T09:00:00Z",
+                "outcome": "error",
+                "error": "RuntimeError('private message')",
+            },
+            accepted(
+                "2026-12-15T11:00:00Z",
+                "2026-12-15T10:51:00Z",
+                errors=["503: private response", "network error: private URL"],
+            ),
+            accepted(
+                "2026-12-15T12:00:00Z",
+                "2026-12-15T11:51:00Z",
+                sources={"library_6h": "fallback_week_lag"},
+            ),
+        ],
+    )
+    report = build_status(
+        log,
+        tmp_path / "state",
+        tmp_path / "obs",
+        now=NOW,
+        units={},
+        collection_error_file=collection,
+    )
+    history = report["error_history"]
+    assert len(history) == 16
+    assert len(report["recent_problems"]) == 10
+    assert report["collection_errors_last_24h"] == 1
+    assert report["submissions"]["problems_last_24h"] == 3
+    assert report["submissions"]["backups_last_24h"] == 1
+    assert history[0]["job"] == "Submission" and history[0]["outcome"] == "accepted"
+    assert history[0]["errors"] == ["HTTP 503", "network error"]
+    assert history[1]["error"] == "RuntimeError"
+    assert history[2]["job"] == "Collection"
+    assert history[-1]["logged_at"] == "2026-12-01T09:00:00Z"
+    assert "private" not in json.dumps(report)
+
+
+def test_collection_failure_survives_next_success_and_is_safe_to_publish(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "collection_errors.jsonl"
+    monkeypatch.setattr(demand, "ERROR_FILE", path)
+
+    def fail():
+        request = httpx.Request("GET", "https://api.test/v1/observations?private=value")
+        httpx.Response(503, request=request).raise_for_status()
+
+    monkeypatch.setattr(demand, "collect", fail)
+    with pytest.raises(httpx.HTTPStatusError):
+        demand.main()
+    monkeypatch.setattr(demand, "collect", lambda: None)
+    demand.main()
+    assert "private" not in path.read_text()
+    status = build_status(
+        tmp_path / "log",
+        tmp_path / "state",
+        tmp_path / "obs",
+        units={"energy-collect": {"result": "success"}},
+        collection_error_file=path,
+    )
+    assert status["collection_errors_last_24h"] == 1
+    assert status["collection_errors"][0]["http_status"] == 503
+    assert status["collection_errors"][0]["error"] == "/v1/observations"

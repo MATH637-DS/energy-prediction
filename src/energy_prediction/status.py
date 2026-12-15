@@ -1,19 +1,17 @@
-"""Summarize collection and submission health for the dashboard.
-
-Built from files the server already keeps: the collection state, the
-submission log and the last result of each systemd timer job. The curve job
-publishes it to docs/data/server-status.json in the same hourly commit.
+"""Export job health and the complete saved collection and submission error
+history. The curve job publishes this to docs/data/server-status.json hourly.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from energy_prediction.collection.demand import OBS_FILE, STATE_FILE
+from energy_prediction.collection.demand import ERROR_FILE, OBS_FILE, STATE_FILE
 from energy_prediction.submission.submit import LOG_FILE, iso
 
 UNITS = ("energy-collect", "energy-submit", "energy-curve")
@@ -67,10 +65,19 @@ def read_log(path: Path) -> list[dict[str, Any]]:
     entries = []
     for line in path.read_text(encoding="utf-8").splitlines():
         try:
-            entries.append(json.loads(line))
-        except json.JSONDecodeError:
+            entry = json.loads(line)
+            if (
+                not isinstance(entry, dict)
+                or entry.get("dry_run")
+                or entry.get("outcome") == "dry_run"
+            ):
+                continue
+            if datetime.fromisoformat(entry["logged_at"]).tzinfo is None:
+                continue
+            entries.append(entry)
+        except (ValueError, KeyError, TypeError):
             continue
-    return [e for e in entries if not e.get("dry_run")]
+    return entries
 
 
 def is_problem(entry: dict[str, Any]) -> bool:
@@ -79,13 +86,37 @@ def is_problem(entry: dict[str, Any]) -> bool:
         return True
     sources = entry.get("sources") or {}
     used_backup = any(v != "model" for v in sources.values() if isinstance(v, str))
-    return bool(entry.get("errors")) or used_backup
+    return bool(entry.get("errors") or entry.get("error")) or used_backup
+
+
+def public_error(message: str) -> str:
+    """Keep error categories without publishing raw API bodies or credentials."""
+    if message.startswith("network error"):
+        return "network error"
+    if message in {
+        "429 rate limited",
+        "stopped retrying: deadline too close",
+        "Missing API configuration",
+        "/v1/buildings",
+        "/v1/observations",
+        "/v1/weather/forecast",
+    }:
+        return message
+    if match := re.match(r"^([45]\d\d):", message):
+        return f"HTTP {match[1]}"
+    if match := re.match(r"^([A-Za-z]+(?:Error|Timeout|Exception))(?:\(|$)", message):
+        return match[1]
+    return "Job error"
 
 
 def summarize(entry: dict[str, Any]) -> dict[str, Any]:
     """The parts of a log entry worth showing on the dashboard."""
-    fields = ("logged_at", "origin_time", "outcome", "http_status", "errors", "error")
+    fields = ("logged_at", "origin_time", "outcome", "http_status")
     summary = {k: entry[k] for k in fields if k in entry}
+    if entry.get("error"):
+        summary["error"] = public_error(str(entry["error"]))
+    if entry.get("errors"):
+        summary["errors"] = [public_error(str(value)) for value in entry["errors"]]
     sources = entry.get("sources") or {}
     summary["backups"] = {k: v for k, v in sources.items() if v != "model"}
     return summary
@@ -97,16 +128,35 @@ def build_status(
     obs_file: Path = OBS_FILE,
     now: datetime | None = None,
     units: dict[str, dict[str, str | None]] | None = None,
+    collection_error_file: Path = ERROR_FILE,
 ) -> dict[str, Any]:
     now = now or datetime.now(UTC)
     entries = read_log(log_file)
     accepted = [e for e in entries if e.get("outcome") == "accepted"]
-    problems = [e for e in entries if is_problem(e)]
-    recent = [
-        e
-        for e in problems
-        if datetime.fromisoformat(e["logged_at"]) >= now - timedelta(days=1)
+
+    def recent(entry: dict[str, Any]) -> bool:
+        return (
+            now - timedelta(days=1) <= datetime.fromisoformat(entry["logged_at"]) <= now
+        )
+
+    # Retain every logged failure and recovered retry. Using a backup alone
+    # does not mean that the API failed to accept the submission.
+    submissions = [summarize(entry) for entry in entries if is_problem(entry)]
+    collection = [summarize(entry) for entry in read_log(collection_error_file)]
+    collection_errors = [entry for entry in collection if recent(entry)]
+    history = [
+        {"job": "Collection", "outcome": "failed", **entry} for entry in collection
     ]
+    history.extend(
+        {"job": "Submission", **entry}
+        for entry in submissions
+        if entry.get("outcome") in ("failed", "error")
+        or entry.get("error")
+        or entry.get("errors")
+    )
+    history.sort(
+        key=lambda entry: datetime.fromisoformat(entry["logged_at"]), reverse=True
+    )
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     last = accepted[-1] if accepted else {}
     return {
@@ -122,8 +172,14 @@ def build_status(
             "accepted": len(accepted),
             "failed": sum(e.get("outcome") in ("failed", "error") for e in entries),
             "skipped": sum(e.get("outcome") == "skipped" for e in entries),
-            "problems_last_24h": len(recent),
+            "problems_last_24h": sum(recent(entry) for entry in submissions),
+            "backups_last_24h": sum(
+                recent(entry) and bool(entry["backups"]) for entry in submissions
+            ),
         },
         "jobs": units if units is not None else {u: unit_status(u) for u in UNITS},
-        "recent_problems": [summarize(e) for e in problems[-RECENT_PROBLEMS:]],
+        "collection_errors_last_24h": len(collection_errors),
+        "collection_errors": collection_errors[-RECENT_PROBLEMS:],
+        "recent_problems": submissions[-RECENT_PROBLEMS:],
+        "error_history": history,
     }

@@ -58,6 +58,19 @@
             <option value="all">All available</option>
           </select>
         </label>
+        <figure class="building-photo">
+          <img data-building="classroom" src="./images/buildings/gore-hall.jpg"
+            alt="White columns and the arched brick entrance of Gore Hall" />
+          <img data-building="residence" src="./images/buildings/brown-hall.jpg"
+            alt="Brown Hall’s brick facade and dormer windows under leafy trees" loading="lazy" hidden />
+          <img data-building="laboratory" src="./images/buildings/building-x.jpg"
+            alt="Building X with a tall glass entrance and a sloped metal roof" loading="lazy" hidden />
+          <img data-building="recreation" src="./images/buildings/lil-bob-gym.jpg"
+            alt="The illuminated entrance to Lil Bob Gym at night" loading="lazy" hidden />
+          <img data-building="library" src="./images/buildings/morris-library.jpg"
+            alt="A brick walkway leading to the entrance of Morris Library" loading="lazy" hidden />
+          <figcaption>Gore Hall</figcaption>
+        </figure>
       </section>
 
       <section class="status-grid" aria-label="System status">
@@ -76,6 +89,20 @@
           <strong id="next-deadline">—</strong>
           <span id="deadline-note" class="metric-note">No deadline available</span>
         </article>
+        <div class="job-status" aria-live="polite">
+          <div class="job-summary">
+            <span>Collection <strong id="collection-result">—</strong></span>
+            <span>Submission <strong id="submission-result">—</strong></span>
+            <span id="status-updated">Waiting for server status</span>
+          </div>
+          <p id="problem-summary">Errors in the last 24 hours · Waiting for server status</p>
+          <div class="recent-heading">
+            <strong>Recent errors</strong>
+            <a href="#error-history">View full history</a>
+          </div>
+          <p id="recent-empty">Waiting for server status</p>
+          <ul id="recent-problems" hidden></ul>
+        </div>
       </section>
 
       <section class="chart-card" aria-labelledby="history-title">
@@ -163,9 +190,18 @@
           </div>
           <span class="accepted-badge">ACCEPTED BY API</span>
         </div>
-        <p class="section-copy">
-          Accepted 6-hour and 24-hour predictions, matched with actual demand when available.
-        </p>
+        <div class="accepted-controls">
+          <p class="section-copy">All saved rounds for this building, newest target first. Excluded readings do not count toward accuracy.</p>
+          <label>
+            <span class="metric-label">TARGETS</span>
+            <select id="accepted-filter">
+              <option value="all">All targets</option>
+              <option value="matched">With actuals</option>
+              <option value="pending">Pending</option>
+              <option value="excluded">Excluded</option>
+            </select>
+          </label>
+        </div>
         <div
           class="table-scroll table-scroll-accepted"
           role="region"
@@ -177,15 +213,20 @@
               <tr>
                 <th scope="col">TARGET TIME (ET)</th>
                 <th scope="col">HORIZON</th>
+                <th scope="col">ACCEPTED (ET)</th>
                 <th scope="col">PREDICTED</th>
                 <th scope="col">ACTUAL</th>
                 <th scope="col">ABS. ERROR</th>
               </tr>
             </thead>
             <tbody id="accepted-rows">
-              <tr><td colspan="5" class="empty-row">No accepted forecasts available.</td></tr>
+              <tr><td colspan="6" class="empty-row">No accepted forecasts available.</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="accepted-footer">
+          <span id="accepted-count" role="status"></span>
+          <button id="accepted-more" type="button" hidden>Show more</button>
         </div>
       </section>
 
@@ -238,6 +279,29 @@
             </div>
           </article>
         </div>
+        <h3 class="breakdown-heading">Accuracy by building and horizon</h3>
+        <p id="matched-count" class="section-copy" role="status"></p>
+        <div class="table-scroll" role="region" aria-label="Accuracy by building and horizon" tabindex="0">
+          <table class="breakdown">
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">BUILDING</th>
+                <th scope="colgroup" colspan="3">6 HOURS</th>
+                <th scope="colgroup" colspan="3">24 HOURS</th>
+              </tr>
+              <tr>
+                <th scope="col">MAE (kW)</th>
+                <th scope="col">RMSE (kW)</th>
+                <th scope="col">SCORED</th>
+                <th scope="col">MAE (kW)</th>
+                <th scope="col">RMSE (kW)</th>
+                <th scope="col">SCORED</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown-rows"></tbody>
+          </table>
+        </div>
+        <h3 class="breakdown-heading">API scoreboard · Both horizons</h3>
         <div class="table-scroll">
           <table>
             <thead>
@@ -251,6 +315,48 @@
             </thead>
             <tbody id="performance-rows">
               <tr><td colspan="5" class="empty-row">Performance data will appear here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="error-history" class="table-card" aria-labelledby="error-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SYSTEM LOG</p>
+            <h2 id="error-title">Error history</h2>
+          </div>
+          <span id="error-count" class="unit-label" role="status"></span>
+        </div>
+        <p class="section-copy">
+          All logged collection and submission errors, newest first. Each row represents one run.
+          Recovered runs succeeded after an error.
+        </p>
+        <div class="error-controls">
+          <label>
+            <span class="metric-label">JOB</span>
+            <select id="error-job">
+              <option value="all">All jobs</option>
+              <option value="Collection">Collection</option>
+              <option value="Submission">Submission</option>
+            </select>
+          </label>
+          <label>
+            <span class="metric-label">SEARCH HISTORY</span>
+            <input id="error-search" type="search" placeholder="Search dates, results or details" />
+          </label>
+        </div>
+        <div class="table-scroll table-scroll-errors" role="region" aria-label="Historical errors" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">LOGGED (ET)</th>
+                <th scope="col">JOB</th>
+                <th scope="col">RESULT</th>
+                <th scope="col">DETAILS</th>
+              </tr>
+            </thead>
+            <tbody id="error-rows">
+              <tr><td colspan="4" class="empty-row">Waiting for server status</td></tr>
             </tbody>
           </table>
         </div>

@@ -33,9 +33,9 @@ Every hour at **:08 UTC**, the Droplet writes a fresh curve for all five buildin
 The Pages workflow cannot read files directly from the Droplet. When
 `GITHUB_TOKEN` and `GITHUB_REPOSITORY` are configured in the Droplet's private
 `.env`, the hourly curve job publishes the latest curve to
-`docs/data/model-curve.json`. It also publishes accepted 6 h and 24 h
-submission bundles as monthly snapshots under `docs/data/submission-history/`,
-so the dashboard can show older scored forecasts than the API's recent list.
+`docs/data/model-curve.json`. The Pages workflow separately caches accepted
+6 h and 24 h submissions, merging the checked-in receipts and recent API
+results. It requests missing rounds by origin to restore the history.
 
 The dashboard already has a 1 h–168 h horizon control and labels the Ridge
 curve separately from API-accepted forecasts. It also reads historical
@@ -47,9 +47,17 @@ The same commit also updates `docs/data/server-status.json`, a short health
 summary from `src/energy_prediction/status.py`: the latest reading and weather
 forecast, the latest accepted round and model version, counts of accepted,
 failed and skipped submissions, each timer job's last run and result, and the
-last 10 problems (failed runs, retries or backup predictions). If the summary
-can't be built, it contains an `error` field instead and the curve still
-publishes.
+last 10 submission problems (failed runs, retries or backup predictions).
+The collector logs failures to `data/collection_errors.jsonl` so that a
+successful retry between snapshots cannot erase evidence of a failed run.
+The dashboard shows up to 10 recent errors from the last 24 hours. The
+`error_history` array includes all retained collection failures and submission
+errors in reverse chronological order. It uses the collection error log and
+`data/submission_log.jsonl`. Each entry groups one run's errors, with public
+error types and HTTP codes. Dry runs and backup-only predictions are excluded.
+Collection failures before logging was enabled cannot be reconstructed from
+this file. If status generation fails, the curve still publishes with an
+`error` field in the status report.
 
 ## Good to know
 - The model is trained at fixed horizons (1, 6, 12, 18, 24, then every 24 h up to 168 h). The hours in

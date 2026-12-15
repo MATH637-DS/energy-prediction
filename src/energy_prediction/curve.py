@@ -46,7 +46,7 @@ def server_status() -> dict[str, Any]:
     try:
         return build_status()
     except Exception as e:  # noqa: BLE001 - a status bug must not block the curve
-        return {"generated_at": iso(datetime.now(UTC)), "error": repr(e)}
+        return {"generated_at": iso(datetime.now(UTC)), "error": type(e).__name__}
 
 
 def anchor_models(models: dict[tuple[str, int], Any], building: str) -> dict[int, Any]:

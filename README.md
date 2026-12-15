@@ -96,10 +96,14 @@ downloaded repeatedly. Each run also merges in the checked-in observation
 snapshot so a restored cache cannot hide newer repository data.
 
 The collection server also publishes its 1–168-hour Ridge forecast curve to
-[`docs/data/model-curve.json`](docs/data/model-curve.json). The Pages exporter
-combines recent API submissions with the accepted submission receipts checked
-into `data/receipts/`, matching them to saved readings for actuals. The hourly
-curve job needs a fine-grained GitHub token with **Contents: read and write**
+[`docs/data/model-curve.json`](docs/data/model-curve.json) and its job results
+to `docs/data/server-status.json`. The dashboard counts failed runs,
+recoveries and runs using backup forecasts during the 24 hours ending at
+the status snapshot. It lists up to ten recent errors from that period.
+The **Error history** table at the bottom searches all retained collection
+failures and submission errors, including submissions accepted after retries.
+Each row represents one run. Missing or stale reports are flagged separately.
+The hourly curve job needs a fine-grained GitHub token with **Contents: read and write**
 for this repository, configured privately on the server as `GITHUB_TOKEN`, plus
 `GITHUB_REPOSITORY=MATH637-DS/energy-prediction` (and optionally
 `GITHUB_BRANCH=main`).
@@ -114,23 +118,29 @@ Actions → New repository secret** with the name `API_KEY`. If needed, set
 listed in the API status response to its scoreboard entry. Do not put the API
 key in a repository variable, a data file, or browser code.
 
-Each refresh uses three fixed authenticated read requests plus one request per
-page of new observations; a one-time backfill may need several pages. The
-history cache keeps subsequent hourly refreshes to the new observations only.
-This uses the team's shared API quota; the hourly schedule is about 96 requests
-per day once caught up.
+Each refresh normally uses three authenticated reads plus one per page of
+new observations. Pages merges the checked-in `data/receipts/` with the ten
+latest API submissions. The existing Pages cache file
+(`.dashboard-cache/observations.jsonl`) holds readings, accepted forecasts
+and confirmed empty rounds. The collector's raw observation file remains
+unchanged. The exporter looks up missing rounds between
+accepted submissions by origin, newest first, at most 90 per run and three
+seconds apart. Confirmed empty rounds are remembered. Interrupted lookups
+resume on later deployments. The cache stays outside the public site.
 To generate the bundle locally, set `API_KEY` in your environment and run:
 
 ```bash
-API_KEY=... uv run --frozen python -m energy_prediction.dashboard
+DASHBOARD_HISTORY_FILE=.dashboard-cache/observations.jsonl \
+  uv run --frozen python -m energy_prediction.dashboard
 ```
 
-The dashboard overlays API-accepted forecast markers on observed demand when
-the target reading is available, and lists accepted predictions with matched
-actuals. The accuracy and coverage section uses the API scoreboard's rolling
-seven-day results, including its published coverage ratios and horizon-specific
-summaries. The horizon cards show overall results; the building table reports
-both horizons combined, matching the breakdown the API provides. The page
+The accepted table lists the newest targets first. Filter by matched,
+pending or excluded readings and use **Show more** to inspect older rounds.
+The API scoreboard supplies the seven-day period, coverage, and aggregate
+results. For each building and horizon, the exporter matches receipts to
+scorable readings by building and target time. It computes MAE, RMSE and
+sample size over the same origin window. The dashboard flags any difference
+between the matched count and the official scored count. The page
 reloads the deployed data bundle every five minutes; newly fetched API data
 appears after the next workflow deployment.
 
