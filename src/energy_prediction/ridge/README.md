@@ -97,7 +97,7 @@ More detail is in [`report/modeling/`](../../../report/modeling/):
 
 | File | Shows |
 |---|---|
-| `figures/01_feature_covariance_6h.png`, `02_…_24h.png` | Covariance of the features the model trains on |
+| `figures/01_feature_correlation_6h.png`, `02_…_24h.png` | Correlation of the features the model trains on |
 | `figures/03_ridge_accuracy.png` | Mean MAE / RMSE per building × horizon, with fold whiskers and the naive baseline |
 | `figures/04_ridge_accuracy_by_fold.png` | MAE of each CV test window over time |
 | `figures/05_accuracy_table.png` | The MAE / RMSE numbers as a table |
