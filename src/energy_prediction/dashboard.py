@@ -18,6 +18,7 @@ DEFAULT_API_BASE_URL = "https://math637-energy-api.dominique637.workers.dev"
 OBSERVATIONS_FILE = DATA_DIR / "observations.jsonl"
 DASHBOARD_FILE = ROOT / "docs" / "data" / "forecasts.json"
 DASHBOARD_CURVE_FILE = ROOT / "docs" / "data" / "model-curve.json"
+DASHBOARD_RECEIPTS_DIR = DATA_DIR / "receipts"
 OBSERVATION_PAGE_SIZE = 96
 
 
@@ -129,6 +130,42 @@ def load_model_curve(path: Path) -> dict[str, Any] | None:
     return curve
 
 
+def load_receipt_history(directory: Path) -> list[dict[str, Any]]:
+    if not directory.is_dir():
+        return []
+    submissions = []
+    for path in sorted(directory.glob("*.json")):
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(receipt, dict)
+            or not isinstance(receipt.get("origin_time"), str)
+            or not isinstance(receipt.get("submitted_at"), str)
+            or not isinstance(receipt.get("predictions"), list)
+        ):
+            raise TypeError(
+                f"{path}: receipt must include origin_time, submitted_at, "
+                "and predictions"
+            )
+        parse_time(receipt["origin_time"])
+        parse_time(receipt["submitted_at"])
+        submissions.append(receipt)
+    return submissions
+
+
+def merge_submissions(
+    archived: list[dict[str, Any]], recent: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    by_origin = {
+        timestamp_text(parse_time(submission["origin_time"])): submission
+        for submission in archived
+    }
+    for submission in recent:
+        by_origin[timestamp_text(parse_time(submission["origin_time"]))] = submission
+    return sorted(
+        by_origin.values(), key=lambda submission: parse_time(submission["origin_time"])
+    )
+
+
 def history_rows(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for observation in observations:
@@ -161,7 +198,16 @@ def submission_forecasts(
 
     for submission in submissions:
         origin = parse_time(submission["origin_time"])
-        submitted_at = timestamp_text(parse_time(submission["submitted_at"]))
+        submitted_at_value = submission.get("submitted_at")
+        if submitted_at_value is not None and not isinstance(
+            submitted_at_value, str
+        ):
+            raise TypeError("API submission submitted_at must be a string or null")
+        submitted_at = (
+            timestamp_text(parse_time(submitted_at_value))
+            if submitted_at_value is not None
+            else None
+        )
 
         for prediction in submission["predictions"]:
             building_id = prediction["building_id"]
@@ -337,6 +383,7 @@ def export_dashboard(
     persist_observations: bool = False,
     model_curve_file: Path = DASHBOARD_CURVE_FILE,
     seed_observations_file: Path | None = None,
+    receipt_dir: Path = DASHBOARD_RECEIPTS_DIR,
 ) -> dict[str, Any]:
     status = get_json(client, "/v1/status")
     latest_reading = status.get("latest_reading")
@@ -376,6 +423,20 @@ def export_dashboard(
     submissions = submissions_response.get("submissions")
     if not isinstance(submissions, list):
         raise ValueError("API submissions response must include a submissions array")
+    for submission in submissions:
+        if (
+            not isinstance(submission, dict)
+            or not isinstance(submission.get("origin_time"), str)
+            or not isinstance(submission.get("submitted_at"), str)
+            or not isinstance(submission.get("predictions"), list)
+        ):
+            raise ValueError(
+                "API submissions must include origin_time, submitted_at, "
+                "and predictions"
+            )
+    submissions = merge_submissions(
+        load_receipt_history(receipt_dir), submissions
+    )
     accepted_forecasts = submission_forecasts(submissions, observations)
 
     scoreboard = get_json(client, "/v1/scoreboard")
@@ -388,8 +449,11 @@ def export_dashboard(
     if not isinstance(server_time, str):
         raise ValueError("API status response must include server_time")
 
+    submissions_with_times = [
+        row for row in submissions if isinstance(row.get("submitted_at"), str)
+    ]
     latest_submission = max(
-        submissions,
+        submissions_with_times,
         key=lambda row: parse_time(row["submitted_at"]),
         default=None,
     )

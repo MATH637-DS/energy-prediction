@@ -53,7 +53,7 @@
           <span>HISTORY THROUGH LATEST READING</span>
           <select id="history-range">
             <option value="24">Past 24 hours</option>
-            <option value="168">Past 7 days</option>
+            <option value="168" selected>Past 7 days</option>
             <option value="720">Past 30 days</option>
             <option value="all">All available</option>
           </select>
@@ -88,7 +88,8 @@
         </div>
         <p class="section-copy">
           Ridge forecasts cover 1 hour to 1 week ahead. Accepted submissions are marked when
-          their actual demand is available. Hover over a point to inspect its value.
+          their actual demand is available. Use the legend checkboxes to toggle observed demand
+          and accepted forecasts; hover over the chart to inspect values.
         </p>
         <div class="forecast-toolbar">
           <label for="forecast-horizon">
@@ -98,7 +99,7 @@
           <input
             id="forecast-horizon"
             type="range"
-            min="1"
+            min="0"
             max="168"
             step="1"
             value="24"
@@ -106,7 +107,7 @@
             disabled
           />
           <div id="forecast-horizon-bounds" class="range-labels">
-            <span>1 hour</span>
+            <span>0 hours</span>
             <span>1 week</span>
           </div>
           <p id="forecast-status" class="forecast-status" role="status">
@@ -134,12 +135,23 @@
           </p>
         </div>
         <div class="chart-legend">
-          <span class="legend-line" aria-hidden="true"></span>
-          <span>Observed demand</span>
+          <label class="chart-legend-toggle">
+            <input id="observed-toggle" type="checkbox" checked />
+            <span class="legend-line legend-observed-demand" aria-hidden="true"></span>
+            <span>Observed demand</span>
+          </label>
           <span class="legend-line legend-model-forecast" aria-hidden="true"></span>
           <span>Model forecast</span>
-          <span class="legend-point" aria-hidden="true"></span>
-          <span>Accepted forecast with actual</span>
+          <label class="chart-legend-toggle">
+            <input id="accepted-6-toggle" type="checkbox" checked />
+            <span class="legend-line legend-accepted-forecast-6h" aria-hidden="true"></span>
+            <span>Accepted forecast · 6h</span>
+          </label>
+          <label class="chart-legend-toggle">
+            <input id="accepted-24-toggle" type="checkbox" checked />
+            <span class="legend-line legend-accepted-forecast-24h" aria-hidden="true"></span>
+            <span>Accepted forecast · 24h</span>
+          </label>
         </div>
       </section>
 

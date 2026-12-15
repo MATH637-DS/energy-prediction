@@ -168,6 +168,7 @@ def test_export_dashboard_uses_accepted_predictions_actuals_and_scoreboard(
             observations_file,
             persist_observations=True,
             model_curve_file=model_curve_file,
+            receipt_dir=tmp_path / "receipts",
         )
 
     assert dashboard["updated_at"] == "2026-12-03T16:20:00Z"
@@ -237,6 +238,7 @@ def test_export_dashboard_merges_checked_in_history_with_cached_history(
             observations_file,
             persist_observations=True,
             seed_observations_file=seed_file,
+            receipt_dir=tmp_path / "receipts",
         )
 
     assert [row["timestamp"] for row in dashboard["historical_demand"]] == [
@@ -248,6 +250,64 @@ def test_export_dashboard_merges_checked_in_history_with_cached_history(
         for line in observations_file.read_text(encoding="utf-8").splitlines()
     ]
     assert [row["cursor"] for row in persisted] == [1, 2]
+
+
+def test_export_dashboard_includes_receipt_history(tmp_path) -> None:
+    receipt_dir = tmp_path / "receipts"
+    receipt_dir.mkdir()
+    (receipt_dir / "2026-12-03T09-00-00Z.json").write_text(
+        json.dumps(
+            {
+                "origin_time": "2026-12-03T09:45:00Z",
+                "submitted_at": "2026-12-03T09:36:00Z",
+                "predictions": [
+                    {
+                        "building_id": "classroom",
+                        "horizon_hours": 6,
+                        "demand_kw": 139.0,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (receipt_dir / "2026-12-03T10-00-00Z.json").write_text(
+        json.dumps(
+            {
+                "origin_time": "2026-12-03T10:00:00Z",
+                "submitted_at": "2026-12-03T09:50:00Z",
+                "predictions": [
+                    {
+                        "building_id": "classroom",
+                        "horizon_hours": 6,
+                        "demand_kw": 1.0,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    transport = httpx.MockTransport(api_response)
+    with httpx.Client(base_url="https://api.test", transport=transport) as client:
+        dashboard = export_dashboard(
+            client,
+            tmp_path / "observations.jsonl",
+            receipt_dir=receipt_dir,
+        )
+
+    forecasts = dashboard["accepted_forecasts"]
+    assert len(forecasts) == 3
+    older = next(
+        row for row in forecasts if row["target_time"] == "2026-12-03T15:45:00Z"
+    )
+    assert older["prediction_kw"] == 139.0
+    assert older["actual_kw"] == 140.0
+    assert older["accepted_at"] == "2026-12-03T09:36:00Z"
+    api_duplicate = next(
+        row for row in forecasts if row["target_time"] == "2026-12-03T16:00:00Z"
+    )
+    assert api_duplicate["prediction_kw"] == 142.5
+    assert api_duplicate["accepted_at"] == "2026-12-03T09:50:00Z"
 
 
 def test_observations_after_reads_all_pages() -> None:
@@ -321,4 +381,4 @@ def test_scoreboard_team_must_match_api_identity(tmp_path) -> None:
     transport = httpx.MockTransport(wrong_team_response)
     with httpx.Client(base_url="https://api.test", transport=transport) as client:
         with pytest.raises(ValueError, match="Could not identify"):
-            export_dashboard(client, observations_file)
+            export_dashboard(client, observations_file, receipt_dir=tmp_path / "receipts")

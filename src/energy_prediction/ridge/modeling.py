@@ -171,6 +171,8 @@ def backtest(
                     "fold": fold,
                     "train_rows": len(train),
                     "test_start": rows["origin"].iloc[test[0]],
+                    "target_start": rows["target_time"].iloc[test[0]],
+                    "target_end": rows["target_time"].iloc[test[-1]],
                     "test_rows": len(test),
                     "mae_kw": np.abs(error).mean(),
                     "rmse_kw": np.sqrt(np.mean(error**2)),

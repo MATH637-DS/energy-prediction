@@ -1,15 +1,20 @@
-"""Figures for the Ridge model: feature covariance and backtest accuracy.
+"""Figures for the Ridge model: feature correlation and backtest accuracy.
 
-    uv run python -m energy_prediction.model_evaluation.model_plots [--out report/modeling] [--splits 5] [--test-days 2]
+    uv run python -m energy_prediction.model_evaluation.model_plots [--out report/modeling] [--splits 5] [--test-days 2] [--until 2026-12-01T21:45Z]
 
 Writes to ``--out``:
-- figures/01_feature_covariance_6h.png, 02_feature_covariance_24h.png
+- figures/01_feature_correlation_6h.png, 02_feature_correlation_24h.png
 - figures/03_ridge_accuracy.png          mean MAE / RMSE per building x horizon
 - figures/04_ridge_accuracy_by_fold.png  MAE of each CV test window over time
 - figures/05_accuracy_table.png          the MAE / RMSE numbers as a table
+- figures/06_cv_splits.png              training and test spans of each backtest period
 - backtest_folds.csv, backtest_summary.csv
+- backtest_periods.csv                  per test period: mean MAE of each model and the
+                                        week-over-week temperature change
 
-Covariance uses the rows the model actually trains on (``training_rows``).
+Correlation uses the rows the model actually trains on (``training_rows``).
+``--until`` drops observations and forecasts after that UTC time, so the
+figures can be rebuilt on the same data the report used.
 """
 
 from __future__ import annotations
@@ -97,12 +102,54 @@ def feature_covariance(table: pd.DataFrame) -> pd.DataFrame:
     return rows[covariance_columns(table)].astype(float).cov()
 
 
+def feature_correlation(table: pd.DataFrame) -> pd.DataFrame:
+    """Pearson correlation of the model's numeric inputs and target over its training rows."""
+    rows = training_rows(table)
+    return rows[covariance_columns(table)].astype(float).corr()
+
+
 def summarize_folds(results: pd.DataFrame) -> pd.DataFrame:
     """Mean / min / max over folds per (building, horizon, model)."""
     stats = results.groupby(["building", "horizon", "model"])[["mae_kw", "rmse_kw"]]
     summary = stats.agg(["mean", "min", "max"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]
     return summary.reset_index()
+
+
+def week_over_week_change(demand: pd.DataFrame, start, end) -> float:
+    """Mean |temperature - temperature one week earlier| over observations in [start, end]."""
+    temp = demand["temperature_c"]
+    now = temp.loc[start:end]
+    week_ago = temp.shift(freq=pd.Timedelta(days=7)).reindex(now.index)
+    return float((now - week_ago).abs().mean())
+
+
+def summarize_periods(results: pd.DataFrame, demand: pd.DataFrame) -> pd.DataFrame:
+    """One row per test period: MAE of each model averaged over buildings and
+    horizons, and how far the target-hour temperature moved from a week earlier
+    (the change the weekly baseline cannot follow), averaged over the horizons."""
+    rows = []
+    for fold, g in results.groupby("fold"):
+        spans = g.drop_duplicates("horizon")
+        mae = g.groupby("model")["mae_kw"].mean()
+        rows.append(
+            {
+                "period": fold + 1,
+                "target_start": spans["target_start"].min(),
+                "target_end": spans["target_end"].max(),
+                "temp_change_c": np.mean(
+                    [
+                        week_over_week_change(demand, s, e)
+                        for s, e in zip(spans["target_start"], spans["target_end"])
+                    ]
+                ),
+                "baseline_bias_kw": g.loc[
+                    g["model"] == "seasonal_naive", "bias_kw"
+                ].mean(),
+                **{f"{name}_mae_kw": value for name, value in mae.items()},
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 # --------------------------------------------------------------------------- figures
@@ -112,8 +159,10 @@ def _cell_text(value: float) -> str:
     return f"{value:,.0f}" if abs(value) >= 10 else f"{value:.1f}"
 
 
-def _heatmap(ax: Axes, cov: pd.DataFrame, show_ylabels: bool) -> None:
-    limit = float(np.nanmax(np.abs(cov.to_numpy()))) or 1.0
+def _heatmap(
+    ax: Axes, cov: pd.DataFrame, show_ylabels: bool, limit: float | None = None
+) -> None:
+    limit = limit or float(np.nanmax(np.abs(cov.to_numpy()))) or 1.0
     norm = Normalize(-limit, limit)
     ax.imshow(cov.to_numpy(), cmap=DIVERGING, norm=norm)
     labels = [short_name(c) for c in cov.columns]
@@ -129,7 +178,7 @@ def _heatmap(ax: Axes, cov: pd.DataFrame, show_ylabels: bool) -> None:
             ax.text(
                 j,
                 i,
-                _cell_text(value),
+                f"{value:.2f}" if limit == 1.0 else _cell_text(value),
                 ha="center",
                 va="center",
                 fontsize=7,
@@ -151,6 +200,96 @@ def plot_feature_covariance(
         f"Feature covariance, {horizon}-hour horizon",
         "Raw units (°C², kW·°C, kW²), so demand cells dominate; colour is scaled per panel. "
         "Red = negative, blue = positive.",
+        path,
+    )
+
+
+def plot_feature_correlation(
+    tables: dict[str, pd.DataFrame], horizon: int, path: Path
+) -> None:
+    """One correlation heatmap per building for one horizon, on a shared -1..1 scale."""
+    fig, axes = panels(len(tables), height=3.6)
+    for k, (ax, (building, table)) in enumerate(zip(axes, tables.items())):
+        _heatmap(ax, feature_correlation(table), show_ylabels=k % 3 == 0, limit=1.0)
+        ax.set_title(f"{TITLES[building]} (n={len(training_rows(table))})")
+    finish(
+        fig,
+        f"Feature correlation, {horizon}-hour horizon",
+        "Pearson r over the training rows; one shared scale from -1 (red) to +1 (blue).",
+        path,
+    )
+
+
+def truncate(
+    demand: pd.DataFrame, forecasts: pd.DataFrame, until: pd.Timestamp | None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Drop observations after ``until`` and forecasts received after it."""
+    if until is None:
+        return demand, forecasts
+    return demand[demand.index <= until], forecasts[forecasts["received_at"] <= until]
+
+
+def plot_cv_splits(
+    folds: pd.DataFrame, first_origin: dict[int, pd.Timestamp], path: Path
+) -> None:
+    """Expanding-window backtest layout: training span, purge gap and test span
+    of each fold, one panel per horizon, on forecast-origin time."""
+    ridge = folds[folds["model"] == "ridge"]
+    fig, axes = plt.subplots(1, len(HORIZONS), figsize=(10.8, 2.9), sharey=True)
+    for ax, h in zip(axes, HORIZONS):
+        rows = (
+            ridge[ridge["horizon"] == h]
+            .drop_duplicates("fold")
+            .sort_values("fold")
+            .reset_index(drop=True)
+        )
+        starts = pd.to_datetime(rows["test_start"], utc=True)
+        ends = [*starts.iloc[1:], starts.iloc[-1] + pd.Timedelta(days=2)]
+        gap = pd.Timedelta(hours=h)
+        for k, (start, end, n) in enumerate(zip(starts, ends, rows["train_rows"])):
+            y = len(rows) - 1 - k
+            train_end = start - gap
+            ax.barh(
+                y,
+                train_end - first_origin[h],
+                left=first_origin[h],
+                height=0.55,
+                color=INK_2,
+                alpha=0.55,
+            )
+            ax.barh(y, end - start, left=start, height=0.55, color=PRIMARY)
+            ax.text(
+                first_origin[h] + pd.Timedelta(hours=6),
+                y,
+                f"{n} rows",
+                va="center",
+                ha="left",
+                fontsize=7.5,
+                color="white",
+            )
+        ax.set_yticks(
+            range(len(rows)), [f"Period {k + 1}" for k in range(len(rows))][::-1]
+        )
+        ax.xaxis.set_major_locator(mdates.DayLocator(interval=4))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %-d"))
+        ax.set_title(f"{h}-hour horizon (gap = {h} h)")
+        ax.grid(axis="y", visible=False)
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=INK_2, alpha=0.55),
+        plt.Rectangle((0, 0), 1, 1, color=PRIMARY),
+    ]
+    fig.legend(
+        handles,
+        ["Training examples", "Test: 48 hourly forecasts"],
+        loc="lower center",
+        ncol=2,
+        bbox_to_anchor=(0.5, -0.1),
+    )
+    finish(
+        fig,
+        "Expanding-window backtest",
+        "Each period trains on everything whose target was observed before its first "
+        "forecast, then tests the next 48 hourly forecasts.",
         path,
     )
 
@@ -334,6 +473,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "report" / "modeling")
     parser.add_argument("--splits", type=int, default=5)
     parser.add_argument("--test-days", type=int, default=2)
+    parser.add_argument("--until", type=pd.Timestamp, default=None)
     args = parser.parse_args()
     figures = args.out / "figures"
     figures.mkdir(parents=True, exist_ok=True)
@@ -342,22 +482,31 @@ def main() -> None:
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    demand, forecasts = load_demand(), loaded.table
+    demand, forecasts = truncate(load_demand(), loaded.table, args.until)
     origins = forecast_origins(demand)
 
+    first_origin = {}
     for k, h in enumerate(HORIZONS, start=1):
-        tables = {b: build_features(demand, forecasts, b, h, origins) for b in BUILDINGS}
-        plot_feature_covariance(
-            tables, h, figures / f"{k:02d}_feature_covariance_{h}h.png"
+        tables = {
+            b: build_features(demand, forecasts, b, h, origins) for b in BUILDINGS
+        }
+        plot_feature_correlation(
+            tables, h, figures / f"{k:02d}_feature_correlation_{h}h.png"
         )
+        first_origin[h] = min(training_rows(t)["origin"].min() for t in tables.values())
 
-    results = backtest_all(demand, forecasts, n_splits=args.splits, test_days=args.test_days)
+    results = backtest_all(
+        demand, forecasts, n_splits=args.splits, test_days=args.test_days
+    )
     summary = summarize_folds(results)
     results.to_csv(args.out / "backtest_folds.csv", index=False)
     summary.round(3).to_csv(args.out / "backtest_summary.csv", index=False)
+    periods = summarize_periods(results, demand)
+    periods.round(3).to_csv(args.out / "backtest_periods.csv", index=False)
     plot_ridge_accuracy(summary, figures / "03_ridge_accuracy.png")
     plot_ridge_accuracy_by_fold(results, figures / "04_ridge_accuracy_by_fold.png")
     plot_accuracy_table(summary, figures / "05_accuracy_table.png")
+    plot_cv_splits(results, first_origin, figures / "06_cv_splits.png")
 
 
 if __name__ == "__main__":

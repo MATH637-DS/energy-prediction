@@ -22,6 +22,9 @@ const elements = {
   historyChart: document.querySelector("#history-chart"),
   historyTooltip: document.querySelector("#history-tooltip"),
   historyEmpty: document.querySelector("#history-empty"),
+  observedToggle: document.querySelector("#observed-toggle"),
+  accepted6Toggle: document.querySelector("#accepted-6-toggle"),
+  accepted24Toggle: document.querySelector("#accepted-24-toggle"),
   acceptedRows: document.querySelector("#accepted-rows"),
   evaluationPeriod: document.querySelector("#evaluation-period"),
   overallMae: document.querySelector("#overall-mae"),
@@ -64,6 +67,7 @@ let historyGraphState = {
   crosshairX: null,
   crosshairY: null,
   selectionMarker: null,
+  selectedPoint: null,
 };
 
 function formatTime(value) {
@@ -123,12 +127,14 @@ function appendSvg(chart, tag, attributes) {
 function renderChart(chart, empty, rows, valueKey, options = {}) {
   const overlays = options.overlays || [];
   const timeKey = options.timeKey || "timestamp";
+  const visibleRows = options.showObservedDemand ? rows : [];
   const points = [
-    ...rows.map((row) => ({
+    ...visibleRows.map((row) => ({
       row,
       timestamp: Date.parse(row[timeKey]),
       value: row[valueKey],
       kind: "Observed demand",
+      markerClass: "graph-selection-marker-observed",
     })),
     ...overlays.flatMap((overlay) =>
       overlay.rows.map((row) => ({
@@ -136,6 +142,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
         timestamp: Date.parse(row[overlay.timeKey]),
         value: row[overlay.valueKey],
         kind: `${row.horizon_hours}-hour accepted forecast`,
+        markerClass: `graph-selection-marker-accepted-${row.horizon_hours}h`,
       })),
     ),
     ...(options.modelRows || []).map((row) => ({
@@ -143,6 +150,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
       timestamp: Date.parse(row.target_time),
       value: row.demand_kw,
       kind: `Ridge model forecast · ${row.horizon_hours} hours ahead`,
+      markerClass: "graph-selection-marker-model",
     })),
   ].sort((left, right) => left.timestamp - right.timestamp);
   chart.replaceChildren();
@@ -151,12 +159,13 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     crosshairX: null,
     crosshairY: null,
     selectionMarker: null,
+    selectedPoint: null,
   };
   elements.historyTooltip.hidden = true;
   empty.hidden = points.length > 0;
   chart.setAttribute(
     "aria-label",
-    `${options.label}, ${rows.length} observations and ${points.length - rows.length} forecasts`,
+    `${options.label}, ${visibleRows.length} observations and ${points.length - visibleRows.length} forecasts; vertical line marks now`,
   );
   if (points.length === 0) return;
 
@@ -165,8 +174,10 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   const padding = { top: 16, right: 18, bottom: 38, left: 58 };
   const values = points.map((point) => point.value);
   const timestamps = points.map((point) => point.timestamp);
-  const firstTime = timestamps[0];
-  const timeSpan = timestamps[timestamps.length - 1] - firstTime;
+  const nowTimestamp = Date.now();
+  const firstTime = Math.min(timestamps[0], nowTimestamp);
+  const lastTime = Math.max(timestamps[timestamps.length - 1], nowTimestamp);
+  const timeSpan = lastTime - firstTime;
   const low = Math.min(...values);
   const high = Math.max(...values);
   const spread = high - low || Math.max(high * 0.1, 1);
@@ -207,17 +218,19 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     label.textContent = value.toFixed(0);
   }
 
-  const linePoints = rows.map(
-    (row) => `${x(Date.parse(row[timeKey]))},${y(row[valueKey])}`,
-  );
-  appendSvg(chart, "polyline", {
-    points: linePoints.join(" "),
-    class: "history-line",
-  });
-  if (rows.length === 1) {
+  if (visibleRows.length > 0) {
+    const linePoints = visibleRows.map(
+      (row) => `${x(Date.parse(row[timeKey]))},${y(row[valueKey])}`,
+    );
+    appendSvg(chart, "polyline", {
+      points: linePoints.join(" "),
+      class: "history-line",
+    });
+  }
+  if (visibleRows.length === 1) {
     appendSvg(chart, "circle", {
-      cx: x(Date.parse(rows[0][timeKey])),
-      cy: y(rows[0][valueKey]),
+      cx: x(Date.parse(visibleRows[0][timeKey])),
+      cy: y(visibleRows[0][valueKey]),
       r: 4,
       class: "history-point",
     });
@@ -252,10 +265,10 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     }
   }
 
-  const axisTimes = [...new Set(timestamps)];
-  for (const index of [
-    ...new Set([0, Math.floor((axisTimes.length - 1) / 2), axisTimes.length - 1]),
-  ]) {
+  const axisTimes = [
+    ...new Set([firstTime, firstTime + timeSpan / 2, lastTime]),
+  ];
+  for (const index of axisTimes.keys()) {
     const label = appendSvg(chart, "text", {
       x: x(axisTimes[index]),
       y: height - 8,
@@ -271,20 +284,65 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   }
 
   for (const overlay of overlays) {
+    const rowsByHorizon = new Map();
     for (const row of overlay.rows) {
-      const timestamp = Date.parse(row[overlay.timeKey]);
-      const point = appendSvg(chart, "circle", {
-        cx: x(timestamp),
-        cy: y(row[overlay.valueKey]),
-        r: 5,
-        class: "history-forecast-point",
-        "data-horizon": row.horizon_hours,
-      });
-      const title = document.createElementNS(svgNamespace, "title");
-      title.textContent = `${row.horizon_hours}-hour accepted forecast: ${formatDemand(row[overlay.valueKey])}`;
-      point.append(title);
+      const horizonRows = rowsByHorizon.get(row.horizon_hours) || [];
+      horizonRows.push(row);
+      rowsByHorizon.set(row.horizon_hours, horizonRows);
     }
+
+    for (const [horizon, horizonRows] of rowsByHorizon) {
+      let segment = [];
+      let previousTimestamp = null;
+      const drawSegment = () => {
+        if (segment.length < 2) return;
+        appendSvg(chart, "polyline", {
+          points: segment
+            .map(
+              (row) =>
+                `${x(Date.parse(row[overlay.timeKey]))},${y(row[overlay.valueKey])}`,
+            )
+            .join(" "),
+          class: "history-forecast-line",
+          "data-horizon": horizon,
+        });
+      };
+
+      for (const row of horizonRows.sort(
+        (left, right) =>
+          Date.parse(left[overlay.timeKey]) - Date.parse(right[overlay.timeKey]),
+      )) {
+        const timestamp = Date.parse(row[overlay.timeKey]);
+        if (
+          previousTimestamp !== null &&
+          timestamp - previousTimestamp > 60 * 60 * 1000
+        ) {
+          drawSegment();
+          segment = [];
+        }
+        segment.push(row);
+        previousTimestamp = timestamp;
+      }
+      drawSegment();
+    }
+
   }
+
+  const nowX = x(nowTimestamp);
+  appendSvg(chart, "line", {
+    x1: nowX,
+    x2: nowX,
+    y1: padding.top,
+    y2: height - padding.bottom,
+    class: "now-line",
+  });
+  const nowLabel = appendSvg(chart, "text", {
+    x: nowX + (nowX >= width - padding.right - 32 ? -4 : 4),
+    y: padding.top + 10,
+    "text-anchor": nowX >= width - padding.right - 32 ? "end" : "start",
+    class: "now-label",
+  });
+  nowLabel.textContent = "Now";
 
   const plottedPoints = points.map((point) => ({
     ...point,
@@ -310,7 +368,7 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
   const selectionMarker = appendSvg(chart, "circle", {
     cx: 0,
     cy: 0,
-    r: 7,
+    r: 6,
     class: "graph-selection-marker",
     display: "none",
   });
@@ -319,19 +377,40 @@ function renderChart(chart, empty, rows, valueKey, options = {}) {
     crosshairX,
     crosshairY,
     selectionMarker,
+    selectedPoint: null,
   };
+}
+
+function keepSelectionMarkerCircular(point) {
+  const transform = elements.historyChart.getScreenCTM();
+  if (!transform) return;
+
+  const scaleX = Math.hypot(transform.a, transform.b);
+  const scaleY = Math.hypot(transform.c, transform.d);
+  if (scaleX === 0 || scaleY === 0) return;
+
+  historyGraphState.selectionMarker.setAttribute(
+    "transform",
+    `translate(${point.x} ${point.y}) scale(${1 / scaleX} ${1 / scaleY}) translate(${-point.x} ${-point.y})`,
+  );
 }
 
 function updateHistorySelection(index) {
   const point = historyGraphState.points[index];
   if (!point) return;
 
+  historyGraphState.selectedPoint = point;
   historyGraphState.crosshairX.setAttribute("x1", point.x);
   historyGraphState.crosshairX.setAttribute("x2", point.x);
   historyGraphState.crosshairY.setAttribute("y1", point.y);
   historyGraphState.crosshairY.setAttribute("y2", point.y);
   historyGraphState.selectionMarker.setAttribute("cx", point.x);
   historyGraphState.selectionMarker.setAttribute("cy", point.y);
+  historyGraphState.selectionMarker.setAttribute(
+    "class",
+    `graph-selection-marker ${point.markerClass}`,
+  );
+  keepSelectionMarkerCircular(point);
   for (const marker of [
     historyGraphState.crosshairX,
     historyGraphState.crosshairY,
@@ -346,6 +425,7 @@ function updateHistorySelection(index) {
 }
 
 function clearHistorySelection() {
+  historyGraphState.selectedPoint = null;
   for (const marker of [
     historyGraphState.crosshairX,
     historyGraphState.crosshairY,
@@ -390,6 +470,12 @@ elements.historyChart.addEventListener("pointerleave", () => {
   clearHistorySelection();
 });
 
+window.addEventListener("resize", () => {
+  if (historyGraphState.selectedPoint) {
+    keepSelectionMarkerCircular(historyGraphState.selectedPoint);
+  }
+});
+
 function getHistoryRows() {
   const buildingId = elements.building.value;
   const rows = dashboardData.historical_demand
@@ -417,7 +503,8 @@ function getHistoricalForecastRows(historyRows) {
         row.building_id === elements.building.value &&
         Number.isFinite(row.prediction_kw) &&
         Number.isFinite(row.actual_kw) &&
-        (row.horizon_hours === 6 || row.horizon_hours === 24) &&
+        ((row.horizon_hours === 6 && elements.accepted6Toggle.checked) ||
+          (row.horizon_hours === 24 && elements.accepted24Toggle.checked)) &&
         Number.isFinite(Date.parse(row.target_time)),
     )
     .filter((row) => {
@@ -648,6 +735,7 @@ function render() {
         timeKey: "target_time",
       },
     ],
+    showObservedDemand: elements.observedToggle.checked,
     modelRows: modelForecasts,
   });
   renderAcceptedForecasts();
@@ -698,6 +786,9 @@ for (const control of [
   elements.building,
   elements.historyRange,
   elements.forecastHorizon,
+  elements.observedToggle,
+  elements.accepted6Toggle,
+  elements.accepted24Toggle,
 ]) {
   control.addEventListener("change", () => {
     if (dashboardData) render();

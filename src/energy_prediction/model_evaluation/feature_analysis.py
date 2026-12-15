@@ -12,6 +12,9 @@ as the live model ("full"), so per-fold differences are paired:
 3. models: OLS vs Ridge vs Lasso on the full feature set, plus the Ridge
    penalties chosen and how much the coefficients move between folds
 
+``--until`` drops observations and forecasts after that UTC time; the report's
+numbers use ``--until 2026-12-01T21:45Z``.
+
 Writes CSVs, figures and summary.md to ``--out``.
 """
 
@@ -31,6 +34,7 @@ from sklearn.preprocessing import StandardScaler
 from energy_prediction.analysis.loaders import BUILDINGS, load_demand, load_forecasts
 from energy_prediction.analysis.plots import (
     INK_2,
+    MUTED,
     PRIMARY,
     SECONDARY,
     TITLES,
@@ -38,7 +42,7 @@ from energy_prediction.analysis.plots import (
     finish,
 )
 from energy_prediction.config import ROOT
-from energy_prediction.model_evaluation.model_plots import plt
+from energy_prediction.model_evaluation.model_plots import plt, truncate
 from energy_prediction.ridge.features import HORIZONS, build_features, forecast_origins
 from energy_prediction.ridge.modeling import (
     TARGET,
@@ -314,6 +318,59 @@ def plot_model_deltas(summary, alphas, path):
     )
 
 
+MODEL_MARKS = {  # variant -> (legend label, colour, marker)
+    "seasonal naive": ("Weekly baseline", MUTED, "s"),
+    "OLS": ("OLS", SECONDARY, "D"),
+    BASE: ("Ridge", PRIMARY, "o"),
+    "Lasso": ("Lasso", "#00b894", "^"),
+}
+
+
+def plot_model_mae(summary, path):
+    """Mean MAE per building for the weekly baseline, OLS, Ridge and Lasso on the
+    same folds: one panel per horizon, buildings as rows. Plain MAE, so the reader
+    sees the three linear models stack up against the baseline."""
+    fig, axes = plt.subplots(
+        1, len(HORIZONS), figsize=(10.8, 3.4), sharey=True, sharex=True
+    )
+    indexed = summary.set_index(["variant", "horizon", "building"]).sort_index()
+    y = np.arange(len(BUILDINGS))[::-1]
+    offsets = np.linspace(-0.24, 0.24, len(MODEL_MARKS))
+    for ax, h in zip(axes, HORIZONS):
+        for off, (v, (label, color, marker)) in zip(offsets, MODEL_MARKS.items()):
+            mae = indexed.loc[(v, h)].reindex(BUILDINGS)["mae_kw"].to_numpy()
+            ax.scatter(
+                mae,
+                y + off,
+                s=42,
+                color=color,
+                marker=marker,
+                label=label,
+                edgecolors="white",
+                linewidths=1.2,
+                zorder=3,
+            )
+        ax.set_yticks(y, [TITLES[b] for b in BUILDINGS])
+        ax.set_xlim(0, None)
+        ax.set_xlabel("MAE (kW)")
+        ax.set_title(f"{h}-hour horizon")
+        ax.grid(axis="y", visible=False)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=len(labels),
+        bbox_to_anchor=(0.5, -0.1),
+    )
+    finish(
+        fig,
+        "The three linear models are almost indistinguishable",
+        "Mean MAE over the five test periods; every method scored on the same targets.",
+        path,
+    )
+
+
 def markdown(frame, digits=2):
     frame = frame.round(digits)
     head = "| " + " | ".join(map(str, frame.columns)) + " |"
@@ -331,14 +388,15 @@ def main():
     )
     parser.add_argument("--splits", type=int, default=5)
     parser.add_argument("--test-days", type=int, default=2)
+    parser.add_argument("--until", type=pd.Timestamp, default=None)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     loaded = load_forecasts()
     if loaded.skipped:
         print(f"WARNING: skipped {len(loaded.skipped)} malformed forecast entries")
-    demand = load_demand()
-    results = run_all(demand, loaded.table, args.splits, args.test_days)
+    demand, forecasts = truncate(load_demand(), loaded.table, args.until)
+    results = run_all(demand, forecasts, args.splits, args.test_days)
     starts = results.groupby(["building", "horizon", "fold"])["test_start"].nunique()
     if (starts != 1).any():
         raise RuntimeError("variants were not scored on the same folds")
@@ -421,6 +479,7 @@ def main():
         args.out / "02_blocks.png",
     )
     plot_model_deltas(by_name["models"][1], alphas, args.out / "03_models.png")
+    plot_model_mae(by_name["models"][1], args.out / "04_model_mae.png")
 
 
 if __name__ == "__main__":

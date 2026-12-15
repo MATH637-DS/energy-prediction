@@ -96,14 +96,13 @@ downloaded repeatedly. Each run also merges in the checked-in observation
 snapshot so a restored cache cannot hide newer repository data.
 
 The collection server also publishes its 1–168-hour Ridge forecast curve to
-[`docs/data/model-curve.json`](docs/data/model-curve.json). The hourly curve
-job needs a fine-grained GitHub token with **Contents: read and write** for
-this repository, configured privately on the server as `GITHUB_TOKEN`, plus
+[`docs/data/model-curve.json`](docs/data/model-curve.json). The Pages exporter
+combines recent API submissions with the accepted submission receipts checked
+into `data/receipts/`, matching them to saved readings for actuals. The hourly
+curve job needs a fine-grained GitHub token with **Contents: read and write**
+for this repository, configured privately on the server as `GITHUB_TOKEN`, plus
 `GITHUB_REPOSITORY=MATH637-DS/energy-prediction` (and optionally
-`GITHUB_BRANCH=main`). The resulting commit triggers a Pages deployment. The
-dashboard slider controls how far ahead of the model's current origin the
-forecast line is shown. These curve forecasts are separate from API-accepted
-submissions, which remain limited to the API's 6- and 24-hour targets.
+`GITHUB_BRANCH=main`).
 Because GitHub Pages is public, the team's accepted predictions and matched
 actuals included in the bundle will be public too. API keys are used only by
 the workflow and are never included in the published site.
