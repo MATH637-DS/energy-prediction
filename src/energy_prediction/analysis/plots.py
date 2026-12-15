@@ -49,11 +49,11 @@ GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 LINE_W = 1.6
 TITLES = {
-    "classroom": "Classroom",
-    "residence": "Residence hall",
-    "laboratory": "Laboratory",
-    "recreation": "Recreation center",
-    "library": "Library",
+    "classroom": "Gore Hall",
+    "residence": "Brown Hall",
+    "laboratory": "Building X",
+    "recreation": "Lil Bob Gym",
+    "library": "Morris Library",
 }
 
 
@@ -183,7 +183,7 @@ def plot_overview(demand: pd.DataFrame, path: Path) -> None:
     finish(
         fig,
         "Demand and temperature over the collection period",
-        "Hourly means, local time. Cold spell from Nov 13 lifts residence and recreation demand.",
+        "Hourly means, local time. Cold spell from Nov 13 lifts demand at Brown Hall and Lil Bob Gym.",
         path,
     )
 
@@ -212,7 +212,7 @@ def plot_hourly_profile(demand: pd.DataFrame, path: Path) -> None:
     finish(
         fig,
         "Daily schedule: mean demand by local hour",
-        "Classroom and library follow class hours; residence and recreation rise on weekends.",
+        "Gore Hall and Morris Library follow class hours; Brown Hall and Lil Bob Gym rise on weekends.",
         path,
         legend=True,
     )
@@ -330,7 +330,7 @@ def plot_temperature_response(demand: pd.DataFrame, path: Path) -> None:
         ax.set_ylabel("Daily mean kW")
     finish(
         fig,
-        "Colder days, more demand: heating drives the residence and recreation center",
+        "Colder days, more demand: heating drives Brown Hall and Lil Bob Gym",
         "One dot per complete local day; line is the least-squares fit.",
         path,
     )
@@ -516,12 +516,21 @@ def main() -> None:
         metavar="PREFIX",
         help="draw only figures whose file name starts with one of these, e.g. --only 08 09",
     )
+    parser.add_argument(
+        "--until",
+        type=pd.Timestamp,
+        default=None,
+        help="drop readings and forecasts after this UTC time, e.g. 2026-11-20T17:00Z",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     apply_style()
     demand = load_demand()
     forecasts = load_forecasts()
+    if args.until is not None:
+        demand = demand[demand.index <= args.until]
+        forecasts.table = forecasts.table[forecasts.table["received_at"] <= args.until]
     if forecasts.skipped:
         print(f"WARNING: skipped {len(forecasts.skipped)} malformed forecast entries")
 

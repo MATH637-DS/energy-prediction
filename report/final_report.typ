@@ -81,7 +81,7 @@ The API provided a reading every 15 minutes for Gore Hall, Brown Hall, Building~
 
 == Preparing the readings
 
-We standardized the observed timestamps, sorted the records chronologically, and verified that observations aligned with the 15-minute sampling grid. Duplicate timestamps were either rejected or resolved by retaining the earliest published observation, depending on the preprocessing implementation. Historical input windows were constructed using exact timestamps rather than row positions to preserve temporal consistency despite missing observations. Incomplete training windows were excluded. For later models, we also derived calendar features, including the hour of the day, day of the week, and weekend indicators, using local Eastern Time.
+We standardized the observed timestamps, sorted the records chronologically, and verified that observations aligned with the 15-minute sampling grid. The ridge pipeline removed identical copies of a record and stopped with an error if two records for the same timestamp disagreed; none did. The scripts used for the initial models rejected any repeated timestamp. Historical input windows were constructed using exact timestamps rather than row positions to preserve temporal consistency despite missing observations. Incomplete training windows were excluded. For later models, we also derived calendar features, including the hour of the day, day of the week, and weekend indicators, using local Eastern Time.
 
 From October 27 through December 1, we had 3,366 of the 3,367 expected timestamps. The only missing reading was at 9~p.m. on November 19, campus time. An additional 60 records had weather observations more than 90 minutes old. Although these records still contained demand values that we could use as historical inputs, the API marked them as stale and excluded them from scoring. This left 3,306 eligible target timestamps.
 
@@ -180,7 +180,7 @@ The network’s 6-hour MAE rose from 4.77~kW in training to 20.97~kW in testing.
 For the initial models, we used the data available five minutes before the forecast deadline. For our final ridge regression models, we moved the cutoff to ten minutes before the deadline to give us more time to submit and retry. We used the same rule when preparing historical examples and making live predictions. For example, our 12:00~p.m. submission had a data cutoff of 11:50~a.m.
 
 #figure(tab((1.25fr, 3fr), ([Input], [Description]),
-  [Calendar features], [The local hour of the target time and whether it fell on a weekday or weekend.],
+  [Calendar features], [One indicator for each combination of day type (weekday or weekend) and local hour of the target time, 48 in all, so each building has its own weekday and weekend daily profile.],
   [Outdoor temperature], [The forecasted temperature at the target hour and the mean forecasted temperature over the two preceding hours, obtained from the latest weather forecast available by the submission cutoff.],
   [Demand one day earlier], [The observed demand 24 hours before the target time, provided the reading was available by the submission cutoff. If this time had not yet occurred, we used the latest published demand reading.],
   [Demand one week earlier], [The building's observed demand exactly 168 hours before the target time, provided it had been published by the submission cutoff.],
@@ -194,7 +194,7 @@ Consider the noon forecasting round, for which the data cutoff was 11:50~a.m. Fo
 
 == Why we included two temperature inputs
 
-A building may still be responding to a cold morning even after the temperature starts to rise. The two-hour average gave the model some information about those earlier conditions. We let the relationship between temperature and demand vary by time of day. At Gore Hall, we estimated separate effects for the morning warm-up, daytime and night. At Morris Library, we added an evening period. For Building~X, we used a common temperature effect across all hours.
+A building may still be responding to a cold morning even after the temperature starts to rise. The two-hour average gave the model some information about those earlier conditions. We let the relationship between temperature and demand vary by time of day, using periods read from the hourly temperature slopes in our exploratory analysis. Gore Hall had a night period, an 8–10~a.m. warm-up and a 10~a.m.–6~p.m. day period. Morris Library had the same periods, with the day period ending at 6~p.m., an evening period until 10~p.m., and night after that. Brown Hall had night, morning (6–10~a.m.), midday (10~a.m.–5~p.m.) and evening periods. Lil Bob Gym used the same periods with the evening starting at 3~p.m. For Building~X, we used a common temperature effect across all hours.
 
 We left an example out of training if the target was unscorable or any required input was missing. During live submissions we could still use a backup prediction.
 
