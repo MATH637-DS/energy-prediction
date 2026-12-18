@@ -1,5047 +1,5047 @@
 {
-  "origin": "2026-12-18T17:00:00Z",
-  "generated_at": "2026-12-18T17:09:08Z",
+  "origin": "2026-12-18T18:00:00Z",
+  "generated_at": "2026-12-18T18:09:11Z",
   "model_version": "ridge-20261213-0011",
   "forecasts": [
     {
       "building": "classroom",
       "horizon_hours": 1,
-      "target_time": "2026-12-18T18:00:00Z",
-      "demand_kw": 269.06
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 2,
       "target_time": "2026-12-18T19:00:00Z",
       "demand_kw": 258.99
     },
     {
       "building": "classroom",
-      "horizon_hours": 3,
+      "horizon_hours": 2,
       "target_time": "2026-12-18T20:00:00Z",
-      "demand_kw": 250.79
+      "demand_kw": 250.85
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 3,
+      "target_time": "2026-12-18T21:00:00Z",
+      "demand_kw": 239.48
     },
     {
       "building": "classroom",
       "horizon_hours": 4,
-      "target_time": "2026-12-18T21:00:00Z",
-      "demand_kw": 239.27
+      "target_time": "2026-12-18T22:00:00Z",
+      "demand_kw": 239.02
     },
     {
       "building": "classroom",
       "horizon_hours": 5,
-      "target_time": "2026-12-18T22:00:00Z",
-      "demand_kw": 238.95
+      "target_time": "2026-12-18T23:00:00Z",
+      "demand_kw": 99.12
     },
     {
       "building": "classroom",
       "horizon_hours": 6,
-      "target_time": "2026-12-18T23:00:00Z",
-      "demand_kw": 99.26
+      "target_time": "2026-12-19T00:00:00Z",
+      "demand_kw": 97.87
     },
     {
       "building": "classroom",
       "horizon_hours": 7,
-      "target_time": "2026-12-19T00:00:00Z",
-      "demand_kw": 97.92
+      "target_time": "2026-12-19T01:00:00Z",
+      "demand_kw": 100.64
     },
     {
       "building": "classroom",
       "horizon_hours": 8,
-      "target_time": "2026-12-19T01:00:00Z",
-      "demand_kw": 100.73
+      "target_time": "2026-12-19T02:00:00Z",
+      "demand_kw": 103.47
     },
     {
       "building": "classroom",
       "horizon_hours": 9,
-      "target_time": "2026-12-19T02:00:00Z",
-      "demand_kw": 103.5
+      "target_time": "2026-12-19T03:00:00Z",
+      "demand_kw": 106.65
     },
     {
       "building": "classroom",
       "horizon_hours": 10,
-      "target_time": "2026-12-19T03:00:00Z",
-      "demand_kw": 106.62
+      "target_time": "2026-12-19T04:00:00Z",
+      "demand_kw": 112.03
     },
     {
       "building": "classroom",
       "horizon_hours": 11,
-      "target_time": "2026-12-19T04:00:00Z",
-      "demand_kw": 112.04
+      "target_time": "2026-12-19T05:00:00Z",
+      "demand_kw": 121.48
     },
     {
       "building": "classroom",
       "horizon_hours": 12,
-      "target_time": "2026-12-19T05:00:00Z",
-      "demand_kw": 121.49
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 13,
       "target_time": "2026-12-19T06:00:00Z",
       "demand_kw": 127.48
     },
     {
       "building": "classroom",
-      "horizon_hours": 14,
+      "horizon_hours": 13,
       "target_time": "2026-12-19T07:00:00Z",
-      "demand_kw": 129.76
+      "demand_kw": 129.9
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 14,
+      "target_time": "2026-12-19T08:00:00Z",
+      "demand_kw": 134.42
     },
     {
       "building": "classroom",
       "horizon_hours": 15,
-      "target_time": "2026-12-19T08:00:00Z",
-      "demand_kw": 134.59
+      "target_time": "2026-12-19T09:00:00Z",
+      "demand_kw": 135.46
     },
     {
       "building": "classroom",
       "horizon_hours": 16,
-      "target_time": "2026-12-19T09:00:00Z",
-      "demand_kw": 135.58
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 17,
       "target_time": "2026-12-19T10:00:00Z",
       "demand_kw": 137.79
     },
     {
       "building": "classroom",
-      "horizon_hours": 18,
+      "horizon_hours": 17,
       "target_time": "2026-12-19T11:00:00Z",
-      "demand_kw": 138.66
+      "demand_kw": 138.63
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 18,
+      "target_time": "2026-12-19T12:00:00Z",
+      "demand_kw": 139.23
     },
     {
       "building": "classroom",
       "horizon_hours": 19,
-      "target_time": "2026-12-19T12:00:00Z",
-      "demand_kw": 139.11
+      "target_time": "2026-12-19T13:00:00Z",
+      "demand_kw": 154.79
     },
     {
       "building": "classroom",
       "horizon_hours": 20,
-      "target_time": "2026-12-19T13:00:00Z",
-      "demand_kw": 155.27
+      "target_time": "2026-12-19T14:00:00Z",
+      "demand_kw": 154.25
     },
     {
       "building": "classroom",
       "horizon_hours": 21,
-      "target_time": "2026-12-19T14:00:00Z",
-      "demand_kw": 154.21
+      "target_time": "2026-12-19T15:00:00Z",
+      "demand_kw": 151.73
     },
     {
       "building": "classroom",
       "horizon_hours": 22,
-      "target_time": "2026-12-19T15:00:00Z",
-      "demand_kw": 151.67
+      "target_time": "2026-12-19T16:00:00Z",
+      "demand_kw": 147.31
     },
     {
       "building": "classroom",
       "horizon_hours": 23,
-      "target_time": "2026-12-19T16:00:00Z",
-      "demand_kw": 147.2
+      "target_time": "2026-12-19T17:00:00Z",
+      "demand_kw": 141.17
     },
     {
       "building": "classroom",
       "horizon_hours": 24,
-      "target_time": "2026-12-19T17:00:00Z",
-      "demand_kw": 140.91
+      "target_time": "2026-12-19T18:00:00Z",
+      "demand_kw": 136.5
     },
     {
       "building": "classroom",
       "horizon_hours": 25,
-      "target_time": "2026-12-19T18:00:00Z",
-      "demand_kw": 136.4
+      "target_time": "2026-12-19T19:00:00Z",
+      "demand_kw": 134.44
     },
     {
       "building": "classroom",
       "horizon_hours": 26,
-      "target_time": "2026-12-19T19:00:00Z",
-      "demand_kw": 134.32
+      "target_time": "2026-12-19T20:00:00Z",
+      "demand_kw": 132.14
     },
     {
       "building": "classroom",
       "horizon_hours": 27,
-      "target_time": "2026-12-19T20:00:00Z",
-      "demand_kw": 132.04
+      "target_time": "2026-12-19T21:00:00Z",
+      "demand_kw": 131.53
     },
     {
       "building": "classroom",
       "horizon_hours": 28,
-      "target_time": "2026-12-19T21:00:00Z",
-      "demand_kw": 131.46
+      "target_time": "2026-12-19T22:00:00Z",
+      "demand_kw": 134.5
     },
     {
       "building": "classroom",
       "horizon_hours": 29,
-      "target_time": "2026-12-19T22:00:00Z",
-      "demand_kw": 134.46
+      "target_time": "2026-12-19T23:00:00Z",
+      "demand_kw": 124.4
     },
     {
       "building": "classroom",
       "horizon_hours": 30,
-      "target_time": "2026-12-19T23:00:00Z",
-      "demand_kw": 124.22
+      "target_time": "2026-12-20T00:00:00Z",
+      "demand_kw": 134.24
     },
     {
       "building": "classroom",
       "horizon_hours": 31,
-      "target_time": "2026-12-20T00:00:00Z",
-      "demand_kw": 134.28
+      "target_time": "2026-12-20T01:00:00Z",
+      "demand_kw": 140.42
     },
     {
       "building": "classroom",
       "horizon_hours": 32,
-      "target_time": "2026-12-20T01:00:00Z",
-      "demand_kw": 140.44
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 33,
       "target_time": "2026-12-20T02:00:00Z",
       "demand_kw": 140.2
     },
     {
       "building": "classroom",
-      "horizon_hours": 34,
+      "horizon_hours": 33,
       "target_time": "2026-12-20T03:00:00Z",
-      "demand_kw": 141.15
+      "demand_kw": 141.13
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 34,
+      "target_time": "2026-12-20T04:00:00Z",
+      "demand_kw": 145.1
     },
     {
       "building": "classroom",
       "horizon_hours": 35,
-      "target_time": "2026-12-20T04:00:00Z",
-      "demand_kw": 145.14
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 36,
       "target_time": "2026-12-20T05:00:00Z",
       "demand_kw": 146.79
     },
     {
       "building": "classroom",
-      "horizon_hours": 37,
+      "horizon_hours": 36,
       "target_time": "2026-12-20T06:00:00Z",
-      "demand_kw": 148.3
+      "demand_kw": 148.29
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 37,
+      "target_time": "2026-12-20T07:00:00Z",
+      "demand_kw": 150.58
     },
     {
       "building": "classroom",
       "horizon_hours": 38,
-      "target_time": "2026-12-20T07:00:00Z",
-      "demand_kw": 150.6
+      "target_time": "2026-12-20T08:00:00Z",
+      "demand_kw": 153.33
     },
     {
       "building": "classroom",
       "horizon_hours": 39,
-      "target_time": "2026-12-20T08:00:00Z",
-      "demand_kw": 153.34
+      "target_time": "2026-12-20T09:00:00Z",
+      "demand_kw": 153.97
     },
     {
       "building": "classroom",
       "horizon_hours": 40,
-      "target_time": "2026-12-20T09:00:00Z",
-      "demand_kw": 153.94
+      "target_time": "2026-12-20T10:00:00Z",
+      "demand_kw": 155.55
     },
     {
       "building": "classroom",
       "horizon_hours": 41,
-      "target_time": "2026-12-20T10:00:00Z",
-      "demand_kw": 155.51
+      "target_time": "2026-12-20T11:00:00Z",
+      "demand_kw": 157.89
     },
     {
       "building": "classroom",
       "horizon_hours": 42,
-      "target_time": "2026-12-20T11:00:00Z",
-      "demand_kw": 157.88
+      "target_time": "2026-12-20T12:00:00Z",
+      "demand_kw": 159.53
     },
     {
       "building": "classroom",
       "horizon_hours": 43,
-      "target_time": "2026-12-20T12:00:00Z",
-      "demand_kw": 159.42
+      "target_time": "2026-12-20T13:00:00Z",
+      "demand_kw": 176.07
     },
     {
       "building": "classroom",
       "horizon_hours": 44,
-      "target_time": "2026-12-20T13:00:00Z",
-      "demand_kw": 176.02
+      "target_time": "2026-12-20T14:00:00Z",
+      "demand_kw": 166.15
     },
     {
       "building": "classroom",
       "horizon_hours": 45,
-      "target_time": "2026-12-20T14:00:00Z",
-      "demand_kw": 166.09
+      "target_time": "2026-12-20T15:00:00Z",
+      "demand_kw": 153.51
     },
     {
       "building": "classroom",
       "horizon_hours": 46,
-      "target_time": "2026-12-20T15:00:00Z",
-      "demand_kw": 153.38
+      "target_time": "2026-12-20T16:00:00Z",
+      "demand_kw": 144.05
     },
     {
       "building": "classroom",
       "horizon_hours": 47,
-      "target_time": "2026-12-20T16:00:00Z",
-      "demand_kw": 143.91
+      "target_time": "2026-12-20T17:00:00Z",
+      "demand_kw": 134.1
     },
     {
       "building": "classroom",
       "horizon_hours": 48,
-      "target_time": "2026-12-20T17:00:00Z",
-      "demand_kw": 133.98
+      "target_time": "2026-12-20T18:00:00Z",
+      "demand_kw": 125.95
     },
     {
       "building": "classroom",
       "horizon_hours": 49,
-      "target_time": "2026-12-20T18:00:00Z",
-      "demand_kw": 126.04
+      "target_time": "2026-12-20T19:00:00Z",
+      "demand_kw": 119.52
     },
     {
       "building": "classroom",
       "horizon_hours": 50,
-      "target_time": "2026-12-20T19:00:00Z",
-      "demand_kw": 119.59
+      "target_time": "2026-12-20T20:00:00Z",
+      "demand_kw": 115.74
     },
     {
       "building": "classroom",
       "horizon_hours": 51,
-      "target_time": "2026-12-20T20:00:00Z",
-      "demand_kw": 115.77
+      "target_time": "2026-12-20T21:00:00Z",
+      "demand_kw": 114.56
     },
     {
       "building": "classroom",
       "horizon_hours": 52,
-      "target_time": "2026-12-20T21:00:00Z",
-      "demand_kw": 114.59
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 53,
       "target_time": "2026-12-20T22:00:00Z",
       "demand_kw": 116.37
     },
     {
       "building": "classroom",
-      "horizon_hours": 54,
+      "horizon_hours": 53,
       "target_time": "2026-12-20T23:00:00Z",
-      "demand_kw": 108.71
+      "demand_kw": 108.78
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 54,
+      "target_time": "2026-12-21T00:00:00Z",
+      "demand_kw": 115.39
     },
     {
       "building": "classroom",
       "horizon_hours": 55,
-      "target_time": "2026-12-21T00:00:00Z",
-      "demand_kw": 114.97
+      "target_time": "2026-12-21T01:00:00Z",
+      "demand_kw": 117.14
     },
     {
       "building": "classroom",
       "horizon_hours": 56,
-      "target_time": "2026-12-21T01:00:00Z",
-      "demand_kw": 116.69
+      "target_time": "2026-12-21T02:00:00Z",
+      "demand_kw": 116.31
     },
     {
       "building": "classroom",
       "horizon_hours": 57,
-      "target_time": "2026-12-21T02:00:00Z",
-      "demand_kw": 115.89
+      "target_time": "2026-12-21T03:00:00Z",
+      "demand_kw": 117.45
     },
     {
       "building": "classroom",
       "horizon_hours": 58,
-      "target_time": "2026-12-21T03:00:00Z",
-      "demand_kw": 117.05
+      "target_time": "2026-12-21T04:00:00Z",
+      "demand_kw": 120.48
     },
     {
       "building": "classroom",
       "horizon_hours": 59,
-      "target_time": "2026-12-21T04:00:00Z",
-      "demand_kw": 119.99
+      "target_time": "2026-12-21T05:00:00Z",
+      "demand_kw": 117.61
     },
     {
       "building": "classroom",
       "horizon_hours": 60,
-      "target_time": "2026-12-21T05:00:00Z",
-      "demand_kw": 117.2
+      "target_time": "2026-12-21T06:00:00Z",
+      "demand_kw": 117.61
     },
     {
       "building": "classroom",
       "horizon_hours": 61,
-      "target_time": "2026-12-21T06:00:00Z",
-      "demand_kw": 117.21
+      "target_time": "2026-12-21T07:00:00Z",
+      "demand_kw": 116.87
     },
     {
       "building": "classroom",
       "horizon_hours": 62,
-      "target_time": "2026-12-21T07:00:00Z",
-      "demand_kw": 116.51
+      "target_time": "2026-12-21T08:00:00Z",
+      "demand_kw": 118.09
     },
     {
       "building": "classroom",
       "horizon_hours": 63,
-      "target_time": "2026-12-21T08:00:00Z",
-      "demand_kw": 117.77
+      "target_time": "2026-12-21T09:00:00Z",
+      "demand_kw": 120.39
     },
     {
       "building": "classroom",
       "horizon_hours": 64,
-      "target_time": "2026-12-21T09:00:00Z",
-      "demand_kw": 119.97
+      "target_time": "2026-12-21T10:00:00Z",
+      "demand_kw": 121.82
     },
     {
       "building": "classroom",
       "horizon_hours": 65,
-      "target_time": "2026-12-21T10:00:00Z",
-      "demand_kw": 121.39
+      "target_time": "2026-12-21T11:00:00Z",
+      "demand_kw": 122.03
     },
     {
       "building": "classroom",
       "horizon_hours": 66,
-      "target_time": "2026-12-21T11:00:00Z",
-      "demand_kw": 121.67
+      "target_time": "2026-12-21T12:00:00Z",
+      "demand_kw": 122.63
     },
     {
       "building": "classroom",
       "horizon_hours": 67,
-      "target_time": "2026-12-21T12:00:00Z",
-      "demand_kw": 122.24
+      "target_time": "2026-12-21T13:00:00Z",
+      "demand_kw": 271.48
     },
     {
       "building": "classroom",
       "horizon_hours": 68,
-      "target_time": "2026-12-21T13:00:00Z",
-      "demand_kw": 271.09
+      "target_time": "2026-12-21T14:00:00Z",
+      "demand_kw": 269.44
     },
     {
       "building": "classroom",
       "horizon_hours": 69,
-      "target_time": "2026-12-21T14:00:00Z",
-      "demand_kw": 269.27
+      "target_time": "2026-12-21T15:00:00Z",
+      "demand_kw": 266.12
     },
     {
       "building": "classroom",
       "horizon_hours": 70,
-      "target_time": "2026-12-21T15:00:00Z",
-      "demand_kw": 265.96
+      "target_time": "2026-12-21T16:00:00Z",
+      "demand_kw": 261.84
     },
     {
       "building": "classroom",
       "horizon_hours": 71,
-      "target_time": "2026-12-21T16:00:00Z",
-      "demand_kw": 261.64
+      "target_time": "2026-12-21T17:00:00Z",
+      "demand_kw": 256.92
     },
     {
       "building": "classroom",
       "horizon_hours": 72,
-      "target_time": "2026-12-21T17:00:00Z",
-      "demand_kw": 256.74
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 73,
       "target_time": "2026-12-21T18:00:00Z",
       "demand_kw": 251.73
     },
     {
       "building": "classroom",
-      "horizon_hours": 74,
+      "horizon_hours": 73,
       "target_time": "2026-12-21T19:00:00Z",
-      "demand_kw": 245.08
+      "demand_kw": 245.04
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 74,
+      "target_time": "2026-12-21T20:00:00Z",
+      "demand_kw": 236.69
     },
     {
       "building": "classroom",
       "horizon_hours": 75,
-      "target_time": "2026-12-21T20:00:00Z",
-      "demand_kw": 236.78
+      "target_time": "2026-12-21T21:00:00Z",
+      "demand_kw": 228.39
     },
     {
       "building": "classroom",
       "horizon_hours": 76,
-      "target_time": "2026-12-21T21:00:00Z",
-      "demand_kw": 228.48
+      "target_time": "2026-12-21T22:00:00Z",
+      "demand_kw": 227.84
     },
     {
       "building": "classroom",
       "horizon_hours": 77,
-      "target_time": "2026-12-21T22:00:00Z",
-      "demand_kw": 227.96
+      "target_time": "2026-12-21T23:00:00Z",
+      "demand_kw": 90.98
     },
     {
       "building": "classroom",
       "horizon_hours": 78,
-      "target_time": "2026-12-21T23:00:00Z",
-      "demand_kw": 91.11
+      "target_time": "2026-12-22T00:00:00Z",
+      "demand_kw": 95.03
     },
     {
       "building": "classroom",
       "horizon_hours": 79,
-      "target_time": "2026-12-22T00:00:00Z",
-      "demand_kw": 95.12
+      "target_time": "2026-12-22T01:00:00Z",
+      "demand_kw": 100.02
     },
     {
       "building": "classroom",
       "horizon_hours": 80,
-      "target_time": "2026-12-22T01:00:00Z",
-      "demand_kw": 100.01
+      "target_time": "2026-12-22T02:00:00Z",
+      "demand_kw": 103.85
     },
     {
       "building": "classroom",
       "horizon_hours": 81,
-      "target_time": "2026-12-22T02:00:00Z",
-      "demand_kw": 103.83
+      "target_time": "2026-12-22T03:00:00Z",
+      "demand_kw": 108.1
     },
     {
       "building": "classroom",
       "horizon_hours": 82,
-      "target_time": "2026-12-22T03:00:00Z",
-      "demand_kw": 108.04
+      "target_time": "2026-12-22T04:00:00Z",
+      "demand_kw": 110.8
     },
     {
       "building": "classroom",
       "horizon_hours": 83,
-      "target_time": "2026-12-22T04:00:00Z",
-      "demand_kw": 110.75
+      "target_time": "2026-12-22T05:00:00Z",
+      "demand_kw": 113.1
     },
     {
       "building": "classroom",
       "horizon_hours": 84,
-      "target_time": "2026-12-22T05:00:00Z",
-      "demand_kw": 113.07
+      "target_time": "2026-12-22T06:00:00Z",
+      "demand_kw": 116.24
     },
     {
       "building": "classroom",
       "horizon_hours": 85,
-      "target_time": "2026-12-22T06:00:00Z",
-      "demand_kw": 116.22
+      "target_time": "2026-12-22T07:00:00Z",
+      "demand_kw": 118.59
     },
     {
       "building": "classroom",
       "horizon_hours": 86,
-      "target_time": "2026-12-22T07:00:00Z",
-      "demand_kw": 118.57
+      "target_time": "2026-12-22T08:00:00Z",
+      "demand_kw": 121.7
     },
     {
       "building": "classroom",
       "horizon_hours": 87,
-      "target_time": "2026-12-22T08:00:00Z",
-      "demand_kw": 121.67
+      "target_time": "2026-12-22T09:00:00Z",
+      "demand_kw": 123.69
     },
     {
       "building": "classroom",
       "horizon_hours": 88,
-      "target_time": "2026-12-22T09:00:00Z",
-      "demand_kw": 123.68
+      "target_time": "2026-12-22T10:00:00Z",
+      "demand_kw": 125.85
     },
     {
       "building": "classroom",
       "horizon_hours": 89,
-      "target_time": "2026-12-22T10:00:00Z",
-      "demand_kw": 125.86
+      "target_time": "2026-12-22T11:00:00Z",
+      "demand_kw": 126.21
     },
     {
       "building": "classroom",
       "horizon_hours": 90,
-      "target_time": "2026-12-22T11:00:00Z",
-      "demand_kw": 126.19
+      "target_time": "2026-12-22T12:00:00Z",
+      "demand_kw": 126.36
     },
     {
       "building": "classroom",
       "horizon_hours": 91,
-      "target_time": "2026-12-22T12:00:00Z",
-      "demand_kw": 126.35
+      "target_time": "2026-12-22T13:00:00Z",
+      "demand_kw": 279.89
     },
     {
       "building": "classroom",
       "horizon_hours": 92,
-      "target_time": "2026-12-22T13:00:00Z",
-      "demand_kw": 279.98
+      "target_time": "2026-12-22T14:00:00Z",
+      "demand_kw": 277.81
     },
     {
       "building": "classroom",
       "horizon_hours": 93,
-      "target_time": "2026-12-22T14:00:00Z",
-      "demand_kw": 277.95
+      "target_time": "2026-12-22T15:00:00Z",
+      "demand_kw": 270.21
     },
     {
       "building": "classroom",
       "horizon_hours": 94,
-      "target_time": "2026-12-22T15:00:00Z",
-      "demand_kw": 270.24
-    },
-    {
-      "building": "classroom",
-      "horizon_hours": 95,
       "target_time": "2026-12-22T16:00:00Z",
       "demand_kw": 264.3
     },
     {
       "building": "classroom",
-      "horizon_hours": 96,
+      "horizon_hours": 95,
       "target_time": "2026-12-22T17:00:00Z",
-      "demand_kw": 253.92
+      "demand_kw": 253.96
+    },
+    {
+      "building": "classroom",
+      "horizon_hours": 96,
+      "target_time": "2026-12-22T18:00:00Z",
+      "demand_kw": 244.13
     },
     {
       "building": "classroom",
       "horizon_hours": 97,
-      "target_time": "2026-12-22T18:00:00Z",
-      "demand_kw": 243.89
+      "target_time": "2026-12-22T19:00:00Z",
+      "demand_kw": 234.63
     },
     {
       "building": "classroom",
       "horizon_hours": 98,
-      "target_time": "2026-12-22T19:00:00Z",
-      "demand_kw": 234.37
+      "target_time": "2026-12-22T20:00:00Z",
+      "demand_kw": 224.06
     },
     {
       "building": "classroom",
       "horizon_hours": 99,
-      "target_time": "2026-12-22T20:00:00Z",
-      "demand_kw": 223.78
+      "target_time": "2026-12-22T21:00:00Z",
+      "demand_kw": 213.95
     },
     {
       "building": "classroom",
       "horizon_hours": 100,
-      "target_time": "2026-12-22T21:00:00Z",
-      "demand_kw": 213.71
+      "target_time": "2026-12-22T22:00:00Z",
+      "demand_kw": 213.74
     },
     {
       "building": "classroom",
       "horizon_hours": 101,
-      "target_time": "2026-12-22T22:00:00Z",
-      "demand_kw": 213.63
+      "target_time": "2026-12-22T23:00:00Z",
+      "demand_kw": 80.54
     },
     {
       "building": "classroom",
       "horizon_hours": 102,
-      "target_time": "2026-12-22T23:00:00Z",
-      "demand_kw": 80.38
+      "target_time": "2026-12-23T00:00:00Z",
+      "demand_kw": 82.01
     },
     {
       "building": "classroom",
       "horizon_hours": 103,
-      "target_time": "2026-12-23T00:00:00Z",
-      "demand_kw": 81.78
+      "target_time": "2026-12-23T01:00:00Z",
+      "demand_kw": 84.15
     },
     {
       "building": "classroom",
       "horizon_hours": 104,
-      "target_time": "2026-12-23T01:00:00Z",
-      "demand_kw": 83.9
+      "target_time": "2026-12-23T02:00:00Z",
+      "demand_kw": 85.77
     },
     {
       "building": "classroom",
       "horizon_hours": 105,
-      "target_time": "2026-12-23T02:00:00Z",
-      "demand_kw": 85.54
+      "target_time": "2026-12-23T03:00:00Z",
+      "demand_kw": 87.31
     },
     {
       "building": "classroom",
       "horizon_hours": 106,
-      "target_time": "2026-12-23T03:00:00Z",
-      "demand_kw": 87.05
+      "target_time": "2026-12-23T04:00:00Z",
+      "demand_kw": 87.7
     },
     {
       "building": "classroom",
       "horizon_hours": 107,
-      "target_time": "2026-12-23T04:00:00Z",
-      "demand_kw": 87.46
+      "target_time": "2026-12-23T05:00:00Z",
+      "demand_kw": 87.23
     },
     {
       "building": "classroom",
       "horizon_hours": 108,
-      "target_time": "2026-12-23T05:00:00Z",
-      "demand_kw": 86.99
+      "target_time": "2026-12-23T06:00:00Z",
+      "demand_kw": 87.82
     },
     {
       "building": "classroom",
       "horizon_hours": 109,
-      "target_time": "2026-12-23T06:00:00Z",
-      "demand_kw": 87.56
+      "target_time": "2026-12-23T07:00:00Z",
+      "demand_kw": 87.62
     },
     {
       "building": "classroom",
       "horizon_hours": 110,
-      "target_time": "2026-12-23T07:00:00Z",
-      "demand_kw": 87.37
+      "target_time": "2026-12-23T08:00:00Z",
+      "demand_kw": 86.86
     },
     {
       "building": "classroom",
       "horizon_hours": 111,
-      "target_time": "2026-12-23T08:00:00Z",
-      "demand_kw": 86.63
+      "target_time": "2026-12-23T09:00:00Z",
+      "demand_kw": 85.8
     },
     {
       "building": "classroom",
       "horizon_hours": 112,
-      "target_time": "2026-12-23T09:00:00Z",
-      "demand_kw": 85.58
+      "target_time": "2026-12-23T10:00:00Z",
+      "demand_kw": 83.62
     },
     {
       "building": "classroom",
       "horizon_hours": 113,
-      "target_time": "2026-12-23T10:00:00Z",
-      "demand_kw": 83.41
+      "target_time": "2026-12-23T11:00:00Z",
+      "demand_kw": 80.51
     },
     {
       "building": "classroom",
       "horizon_hours": 114,
-      "target_time": "2026-12-23T11:00:00Z",
-      "demand_kw": 80.3
+      "target_time": "2026-12-23T12:00:00Z",
+      "demand_kw": 77.01
     },
     {
       "building": "classroom",
       "horizon_hours": 115,
-      "target_time": "2026-12-23T12:00:00Z",
-      "demand_kw": 76.77
+      "target_time": "2026-12-23T13:00:00Z",
+      "demand_kw": 212.52
     },
     {
       "building": "classroom",
       "horizon_hours": 116,
-      "target_time": "2026-12-23T13:00:00Z",
-      "demand_kw": 212.34
+      "target_time": "2026-12-23T14:00:00Z",
+      "demand_kw": 205.47
     },
     {
       "building": "classroom",
       "horizon_hours": 117,
-      "target_time": "2026-12-23T14:00:00Z",
-      "demand_kw": 205.23
+      "target_time": "2026-12-23T15:00:00Z",
+      "demand_kw": 212.63
     },
     {
       "building": "classroom",
       "horizon_hours": 118,
-      "target_time": "2026-12-23T15:00:00Z",
-      "demand_kw": 212.48
+      "target_time": "2026-12-23T16:00:00Z",
+      "demand_kw": 214.41
     },
     {
       "building": "classroom",
       "horizon_hours": 119,
-      "target_time": "2026-12-23T16:00:00Z",
-      "demand_kw": 214.34
+      "target_time": "2026-12-23T17:00:00Z",
+      "demand_kw": 211.17
     },
     {
       "building": "classroom",
       "horizon_hours": 120,
-      "target_time": "2026-12-23T17:00:00Z",
-      "demand_kw": 211.11
+      "target_time": "2026-12-23T18:00:00Z",
+      "demand_kw": 209.02
     },
     {
       "building": "classroom",
       "horizon_hours": 121,
-      "target_time": "2026-12-23T18:00:00Z",
-      "demand_kw": 209.14
+      "target_time": "2026-12-23T19:00:00Z",
+      "demand_kw": 204.03
     },
     {
       "building": "classroom",
       "horizon_hours": 122,
-      "target_time": "2026-12-23T19:00:00Z",
-      "demand_kw": 204.13
+      "target_time": "2026-12-23T20:00:00Z",
+      "demand_kw": 196.15
     },
     {
       "building": "classroom",
       "horizon_hours": 123,
-      "target_time": "2026-12-23T20:00:00Z",
-      "demand_kw": 196.28
+      "target_time": "2026-12-23T21:00:00Z",
+      "demand_kw": 184.89
     },
     {
       "building": "classroom",
       "horizon_hours": 124,
-      "target_time": "2026-12-23T21:00:00Z",
-      "demand_kw": 185.03
+      "target_time": "2026-12-23T22:00:00Z",
+      "demand_kw": 183.26
     },
     {
       "building": "classroom",
       "horizon_hours": 125,
-      "target_time": "2026-12-23T22:00:00Z",
-      "demand_kw": 183.42
+      "target_time": "2026-12-23T23:00:00Z",
+      "demand_kw": 53.01
     },
     {
       "building": "classroom",
       "horizon_hours": 126,
-      "target_time": "2026-12-23T23:00:00Z",
-      "demand_kw": 53.17
+      "target_time": "2026-12-24T00:00:00Z",
+      "demand_kw": 50.31
     },
     {
       "building": "classroom",
       "horizon_hours": 127,
-      "target_time": "2026-12-24T00:00:00Z",
-      "demand_kw": 50.34
+      "target_time": "2026-12-24T01:00:00Z",
+      "demand_kw": 49.82
     },
     {
       "building": "classroom",
       "horizon_hours": 128,
-      "target_time": "2026-12-24T01:00:00Z",
-      "demand_kw": 49.88
+      "target_time": "2026-12-24T02:00:00Z",
+      "demand_kw": 49.66
     },
     {
       "building": "classroom",
       "horizon_hours": 129,
-      "target_time": "2026-12-24T02:00:00Z",
-      "demand_kw": 49.7
+      "target_time": "2026-12-24T03:00:00Z",
+      "demand_kw": 49.57
     },
     {
       "building": "classroom",
       "horizon_hours": 130,
-      "target_time": "2026-12-24T03:00:00Z",
-      "demand_kw": 49.63
+      "target_time": "2026-12-24T04:00:00Z",
+      "demand_kw": 48.68
     },
     {
       "building": "classroom",
       "horizon_hours": 131,
-      "target_time": "2026-12-24T04:00:00Z",
-      "demand_kw": 48.67
+      "target_time": "2026-12-24T05:00:00Z",
+      "demand_kw": 46.16
     },
     {
       "building": "classroom",
       "horizon_hours": 132,
-      "target_time": "2026-12-24T05:00:00Z",
-      "demand_kw": 46.01
+      "target_time": "2026-12-24T06:00:00Z",
+      "demand_kw": 47.02
     },
     {
       "building": "classroom",
       "horizon_hours": 133,
-      "target_time": "2026-12-24T06:00:00Z",
-      "demand_kw": 46.85
+      "target_time": "2026-12-24T07:00:00Z",
+      "demand_kw": 48.35
     },
     {
       "building": "classroom",
       "horizon_hours": 134,
-      "target_time": "2026-12-24T07:00:00Z",
-      "demand_kw": 48.15
+      "target_time": "2026-12-24T08:00:00Z",
+      "demand_kw": 50.82
     },
     {
       "building": "classroom",
       "horizon_hours": 135,
-      "target_time": "2026-12-24T08:00:00Z",
-      "demand_kw": 50.52
+      "target_time": "2026-12-24T09:00:00Z",
+      "demand_kw": 55.21
     },
     {
       "building": "classroom",
       "horizon_hours": 136,
-      "target_time": "2026-12-24T09:00:00Z",
-      "demand_kw": 54.96
+      "target_time": "2026-12-24T10:00:00Z",
+      "demand_kw": 57.91
     },
     {
       "building": "classroom",
       "horizon_hours": 137,
-      "target_time": "2026-12-24T10:00:00Z",
-      "demand_kw": 57.81
+      "target_time": "2026-12-24T11:00:00Z",
+      "demand_kw": 56.52
     },
     {
       "building": "classroom",
       "horizon_hours": 138,
-      "target_time": "2026-12-24T11:00:00Z",
-      "demand_kw": 56.46
+      "target_time": "2026-12-24T12:00:00Z",
+      "demand_kw": 51.87
     },
     {
       "building": "classroom",
       "horizon_hours": 139,
-      "target_time": "2026-12-24T12:00:00Z",
-      "demand_kw": 51.75
+      "target_time": "2026-12-24T13:00:00Z",
+      "demand_kw": 181.78
     },
     {
       "building": "classroom",
       "horizon_hours": 140,
-      "target_time": "2026-12-24T13:00:00Z",
-      "demand_kw": 181.94
+      "target_time": "2026-12-24T14:00:00Z",
+      "demand_kw": 178.93
     },
     {
       "building": "classroom",
       "horizon_hours": 141,
-      "target_time": "2026-12-24T14:00:00Z",
-      "demand_kw": 179.21
+      "target_time": "2026-12-24T15:00:00Z",
+      "demand_kw": 187.04
     },
     {
       "building": "classroom",
       "horizon_hours": 142,
-      "target_time": "2026-12-24T15:00:00Z",
-      "demand_kw": 187.06
+      "target_time": "2026-12-24T16:00:00Z",
+      "demand_kw": 193.23
     },
     {
       "building": "classroom",
       "horizon_hours": 143,
-      "target_time": "2026-12-24T16:00:00Z",
-      "demand_kw": 193.24
+      "target_time": "2026-12-24T17:00:00Z",
+      "demand_kw": 194.41
     },
     {
       "building": "classroom",
       "horizon_hours": 144,
-      "target_time": "2026-12-24T17:00:00Z",
-      "demand_kw": 194.39
+      "target_time": "2026-12-24T18:00:00Z",
+      "demand_kw": 197.2
     },
     {
       "building": "classroom",
       "horizon_hours": 145,
-      "target_time": "2026-12-24T18:00:00Z",
-      "demand_kw": 198.94
+      "target_time": "2026-12-24T19:00:00Z",
+      "demand_kw": 201.93
     },
     {
       "building": "classroom",
       "horizon_hours": 146,
-      "target_time": "2026-12-24T19:00:00Z",
-      "demand_kw": 203.31
+      "target_time": "2026-12-24T20:00:00Z",
+      "demand_kw": 198.53
     },
     {
       "building": "classroom",
       "horizon_hours": 147,
-      "target_time": "2026-12-24T20:00:00Z",
-      "demand_kw": 199.82
+      "target_time": "2026-12-24T21:00:00Z",
+      "demand_kw": 195.45
     },
     {
       "building": "classroom",
       "horizon_hours": 148,
-      "target_time": "2026-12-24T21:00:00Z",
-      "demand_kw": 196.46
+      "target_time": "2026-12-24T22:00:00Z",
+      "demand_kw": 201.71
     },
     {
       "building": "classroom",
       "horizon_hours": 149,
-      "target_time": "2026-12-24T22:00:00Z",
-      "demand_kw": 202.69
+      "target_time": "2026-12-24T23:00:00Z",
+      "demand_kw": 70.42
     },
     {
       "building": "classroom",
       "horizon_hours": 150,
-      "target_time": "2026-12-24T23:00:00Z",
-      "demand_kw": 71.05
+      "target_time": "2026-12-25T00:00:00Z",
+      "demand_kw": 71.02
     },
     {
       "building": "classroom",
       "horizon_hours": 151,
-      "target_time": "2026-12-25T00:00:00Z",
-      "demand_kw": 72.04
+      "target_time": "2026-12-25T01:00:00Z",
+      "demand_kw": 76.46
     },
     {
       "building": "classroom",
       "horizon_hours": 152,
-      "target_time": "2026-12-25T01:00:00Z",
-      "demand_kw": 77.49
+      "target_time": "2026-12-25T02:00:00Z",
+      "demand_kw": 79.1
     },
     {
       "building": "classroom",
       "horizon_hours": 153,
-      "target_time": "2026-12-25T02:00:00Z",
-      "demand_kw": 80.1
+      "target_time": "2026-12-25T03:00:00Z",
+      "demand_kw": 82.74
     },
     {
       "building": "classroom",
       "horizon_hours": 154,
-      "target_time": "2026-12-25T03:00:00Z",
-      "demand_kw": 84.42
+      "target_time": "2026-12-25T04:00:00Z",
+      "demand_kw": 85.53
     },
     {
       "building": "classroom",
       "horizon_hours": 155,
-      "target_time": "2026-12-25T04:00:00Z",
-      "demand_kw": 75.64
+      "target_time": "2026-12-25T05:00:00Z",
+      "demand_kw": 88.35
     },
     {
       "building": "classroom",
       "horizon_hours": 156,
-      "target_time": "2026-12-25T05:00:00Z",
-      "demand_kw": 65.38
+      "target_time": "2026-12-25T06:00:00Z",
+      "demand_kw": 79.16
     },
     {
       "building": "classroom",
       "horizon_hours": 157,
-      "target_time": "2026-12-25T06:00:00Z",
-      "demand_kw": 68.0
+      "target_time": "2026-12-25T07:00:00Z",
+      "demand_kw": 68.07
     },
     {
       "building": "classroom",
       "horizon_hours": 158,
-      "target_time": "2026-12-25T07:00:00Z",
-      "demand_kw": 69.5
+      "target_time": "2026-12-25T08:00:00Z",
+      "demand_kw": 72.02
     },
     {
       "building": "classroom",
       "horizon_hours": 159,
-      "target_time": "2026-12-25T08:00:00Z",
-      "demand_kw": 73.44
+      "target_time": "2026-12-25T09:00:00Z",
+      "demand_kw": 78.35
     },
     {
       "building": "classroom",
       "horizon_hours": 160,
-      "target_time": "2026-12-25T09:00:00Z",
-      "demand_kw": 79.77
+      "target_time": "2026-12-25T10:00:00Z",
+      "demand_kw": 82.56
     },
     {
       "building": "classroom",
       "horizon_hours": 161,
-      "target_time": "2026-12-25T10:00:00Z",
-      "demand_kw": 83.93
+      "target_time": "2026-12-25T11:00:00Z",
+      "demand_kw": 84.48
     },
     {
       "building": "classroom",
       "horizon_hours": 162,
-      "target_time": "2026-12-25T11:00:00Z",
-      "demand_kw": 85.93
+      "target_time": "2026-12-25T12:00:00Z",
+      "demand_kw": 81.33
     },
     {
       "building": "classroom",
       "horizon_hours": 163,
-      "target_time": "2026-12-25T12:00:00Z",
-      "demand_kw": 82.77
+      "target_time": "2026-12-25T13:00:00Z",
+      "demand_kw": 235.13
     },
     {
       "building": "classroom",
       "horizon_hours": 164,
-      "target_time": "2026-12-25T13:00:00Z",
-      "demand_kw": 237.74
+      "target_time": "2026-12-25T14:00:00Z",
+      "demand_kw": 229.65
     },
     {
       "building": "classroom",
       "horizon_hours": 165,
-      "target_time": "2026-12-25T14:00:00Z",
-      "demand_kw": 232.06
+      "target_time": "2026-12-25T15:00:00Z",
+      "demand_kw": 243.09
     },
     {
       "building": "classroom",
       "horizon_hours": 166,
-      "target_time": "2026-12-25T15:00:00Z",
-      "demand_kw": 245.61
+      "target_time": "2026-12-25T16:00:00Z",
+      "demand_kw": 245.51
     },
     {
       "building": "classroom",
       "horizon_hours": 167,
-      "target_time": "2026-12-25T16:00:00Z",
-      "demand_kw": 247.73
+      "target_time": "2026-12-25T17:00:00Z",
+      "demand_kw": 245.12
     },
     {
       "building": "classroom",
       "horizon_hours": 168,
-      "target_time": "2026-12-25T17:00:00Z",
-      "demand_kw": 247.69
+      "target_time": "2026-12-25T18:00:00Z",
+      "demand_kw": 246.36
     },
     {
       "building": "residence",
       "horizon_hours": 1,
-      "target_time": "2026-12-18T18:00:00Z",
-      "demand_kw": 244.66
-    },
-    {
-      "building": "residence",
-      "horizon_hours": 2,
       "target_time": "2026-12-18T19:00:00Z",
       "demand_kw": 226.22
     },
     {
       "building": "residence",
-      "horizon_hours": 3,
+      "horizon_hours": 2,
       "target_time": "2026-12-18T20:00:00Z",
-      "demand_kw": 229.4
+      "demand_kw": 229.48
+    },
+    {
+      "building": "residence",
+      "horizon_hours": 3,
+      "target_time": "2026-12-18T21:00:00Z",
+      "demand_kw": 226.12
     },
     {
       "building": "residence",
       "horizon_hours": 4,
-      "target_time": "2026-12-18T21:00:00Z",
-      "demand_kw": 225.82
+      "target_time": "2026-12-18T22:00:00Z",
+      "demand_kw": 249.19
     },
     {
       "building": "residence",
       "horizon_hours": 5,
-      "target_time": "2026-12-18T22:00:00Z",
-      "demand_kw": 249.18
+      "target_time": "2026-12-18T23:00:00Z",
+      "demand_kw": 275.65
     },
     {
       "building": "residence",
       "horizon_hours": 6,
-      "target_time": "2026-12-18T23:00:00Z",
-      "demand_kw": 275.93
+      "target_time": "2026-12-19T00:00:00Z",
+      "demand_kw": 289.75
     },
     {
       "building": "residence",
       "horizon_hours": 7,
-      "target_time": "2026-12-19T00:00:00Z",
-      "demand_kw": 289.61
+      "target_time": "2026-12-19T01:00:00Z",
+      "demand_kw": 312.56
     },
     {
       "building": "residence",
       "horizon_hours": 8,
-      "target_time": "2026-12-19T01:00:00Z",
-      "demand_kw": 312.47
+      "target_time": "2026-12-19T02:00:00Z",
+      "demand_kw": 318.4
     },
     {
       "building": "residence",
       "horizon_hours": 9,
-      "target_time": "2026-12-19T02:00:00Z",
-      "demand_kw": 317.98
+      "target_time": "2026-12-19T03:00:00Z",
+      "demand_kw": 302.34
     },
     {
       "building": "residence",
       "horizon_hours": 10,
-      "target_time": "2026-12-19T03:00:00Z",
-      "demand_kw": 301.61
+      "target_time": "2026-12-19T04:00:00Z",
+      "demand_kw": 286.06
     },
     {
       "building": "residence",
       "horizon_hours": 11,
-      "target_time": "2026-12-19T04:00:00Z",
-      "demand_kw": 285.56
+      "target_time": "2026-12-19T05:00:00Z",
+      "demand_kw": 245.58
     },
     {
       "building": "residence",
       "horizon_hours": 12,
-      "target_time": "2026-12-19T05:00:00Z",
-      "demand_kw": 245.14
+      "target_time": "2026-12-19T06:00:00Z",
+      "demand_kw": 253.88
     },
     {
       "building": "residence",
       "horizon_hours": 13,
-      "target_time": "2026-12-19T06:00:00Z",
-      "demand_kw": 253.7
+      "target_time": "2026-12-19T07:00:00Z",
+      "demand_kw": 254.64
     },
     {
       "building": "residence",
       "horizon_hours": 14,
-      "target_time": "2026-12-19T07:00:00Z",
-      "demand_kw": 253.81
-    },
-    {
-      "building": "residence",
-      "horizon_hours": 15,
       "target_time": "2026-12-19T08:00:00Z",
       "demand_kw": 269.3
     },
     {
       "building": "residence",
-      "horizon_hours": 16,
+      "horizon_hours": 15,
       "target_time": "2026-12-19T09:00:00Z",
-      "demand_kw": 269.78
+      "demand_kw": 269.8
+    },
+    {
+      "building": "residence",
+      "horizon_hours": 16,
+      "target_time": "2026-12-19T10:00:00Z",
+      "demand_kw": 275.86
     },
     {
       "building": "residence",
       "horizon_hours": 17,
-      "target_time": "2026-12-19T10:00:00Z",
-      "demand_kw": 275.65
+      "target_time": "2026-12-19T11:00:00Z",
+      "demand_kw": 299.7
     },
     {
       "building": "residence",
       "horizon_hours": 18,
-      "target_time": "2026-12-19T11:00:00Z",
-      "demand_kw": 299.74
+      "target_time": "2026-12-19T12:00:00Z",
+      "demand_kw": 310.98
     },
     {
       "building": "residence",
       "horizon_hours": 19,
-      "target_time": "2026-12-19T12:00:00Z",
-      "demand_kw": 311.1
+      "target_time": "2026-12-19T13:00:00Z",
+      "demand_kw": 338.43
     },
     {
       "building": "residence",
       "horizon_hours": 20,
-      "target_time": "2026-12-19T13:00:00Z",
-      "demand_kw": 338.19
+      "target_time": "2026-12-19T14:00:00Z",
+      "demand_kw": 358.69
     },
     {
       "building": "residence",
       "horizon_hours": 21,
-      "target_time": "2026-12-19T14:00:00Z",
-      "demand_kw": 358.53
+      "target_time": "2026-12-19T15:00:00Z",
+      "demand_kw": 350.81
     },
     {
       "building": "residence",
       "horizon_hours": 22,
-      "target_time": "2026-12-19T15:00:00Z",
-      "demand_kw": 350.56
+      "target_time": "2026-12-19T16:00:00Z",
+      "demand_kw": 330.65
     },
     {
       "building": "residence",
       "horizon_hours": 23,
-      "target_time": "2026-12-19T16:00:00Z",
-      "demand_kw": 330.13
+      "target_time": "2026-12-19T17:00:00Z",
+      "demand_kw": 296.54
     },
     {
       "building": "residence",
       "horizon_hours": 24,
-      "target_time": "2026-12-19T17:00:00Z",
-      "demand_kw": 297.75
+      "target_time": "2026-12-19T18:00:00Z",
+      "demand_kw": 271.42
     },
     {
       "building": "residence",
       "horizon_hours": 25,
-      "target_time": "2026-12-19T18:00:00Z",
-      "demand_kw": 274.64
+      "target_time": "2026-12-19T19:00:00Z",
+      "demand_kw": 255.32
     },
     {
       "building": "residence",
       "horizon_hours": 26,
-      "target_time": "2026-12-19T19:00:00Z",
-      "demand_kw": 258.41
+      "target_time": "2026-12-19T20:00:00Z",
+      "demand_kw": 251.45
     },
     {
       "building": "residence",
       "horizon_hours": 27,
-      "target_time": "2026-12-19T20:00:00Z",
-      "demand_kw": 254.39
+      "target_time": "2026-12-19T21:00:00Z",
+      "demand_kw": 256.13
     },
     {
       "building": "residence",
       "horizon_hours": 28,
-      "target_time": "2026-12-19T21:00:00Z",
-      "demand_kw": 258.99
+      "target_time": "2026-12-19T22:00:00Z",
+      "demand_kw": 281.03
     },
     {
       "building": "residence",
       "horizon_hours": 29,
-      "target_time": "2026-12-19T22:00:00Z",
-      "demand_kw": 284.0
+      "target_time": "2026-12-19T23:00:00Z",
+      "demand_kw": 298.73
     },
     {
       "building": "residence",
       "horizon_hours": 30,
-      "target_time": "2026-12-19T23:00:00Z",
-      "demand_kw": 301.57
+      "target_time": "2026-12-20T00:00:00Z",
+      "demand_kw": 330.67
     },
     {
       "building": "residence",
       "horizon_hours": 31,
-      "target_time": "2026-12-20T00:00:00Z",
-      "demand_kw": 333.65
+      "target_time": "2026-12-20T01:00:00Z",
+      "demand_kw": 365.82
     },
     {
       "building": "residence",
       "horizon_hours": 32,
-      "target_time": "2026-12-20T01:00:00Z",
-      "demand_kw": 368.72
+      "target_time": "2026-12-20T02:00:00Z",
+      "demand_kw": 360.9
     },
     {
       "building": "residence",
       "horizon_hours": 33,
-      "target_time": "2026-12-20T02:00:00Z",
-      "demand_kw": 363.65
+      "target_time": "2026-12-20T03:00:00Z",
+      "demand_kw": 344.8
     },
     {
       "building": "residence",
       "horizon_hours": 34,
-      "target_time": "2026-12-20T03:00:00Z",
-      "demand_kw": 347.51
+      "target_time": "2026-12-20T04:00:00Z",
+      "demand_kw": 328.18
     },
     {
       "building": "residence",
       "horizon_hours": 35,
-      "target_time": "2026-12-20T04:00:00Z",
-      "demand_kw": 330.8
+      "target_time": "2026-12-20T05:00:00Z",
+      "demand_kw": 270.85
     },
     {
       "building": "residence",
       "horizon_hours": 36,
-      "target_time": "2026-12-20T05:00:00Z",
-      "demand_kw": 273.02
+      "target_time": "2026-12-20T06:00:00Z",
+      "demand_kw": 274.51
     },
     {
       "building": "residence",
       "horizon_hours": 37,
-      "target_time": "2026-12-20T06:00:00Z",
-      "demand_kw": 276.44
+      "target_time": "2026-12-20T07:00:00Z",
+      "demand_kw": 275.78
     },
     {
       "building": "residence",
       "horizon_hours": 38,
-      "target_time": "2026-12-20T07:00:00Z",
-      "demand_kw": 277.73
+      "target_time": "2026-12-20T08:00:00Z",
+      "demand_kw": 285.72
     },
     {
       "building": "residence",
       "horizon_hours": 39,
-      "target_time": "2026-12-20T08:00:00Z",
-      "demand_kw": 287.64
+      "target_time": "2026-12-20T09:00:00Z",
+      "demand_kw": 284.97
     },
     {
       "building": "residence",
       "horizon_hours": 40,
-      "target_time": "2026-12-20T09:00:00Z",
-      "demand_kw": 286.67
+      "target_time": "2026-12-20T10:00:00Z",
+      "demand_kw": 289.84
     },
     {
       "building": "residence",
       "horizon_hours": 41,
-      "target_time": "2026-12-20T10:00:00Z",
-      "demand_kw": 291.57
+      "target_time": "2026-12-20T11:00:00Z",
+      "demand_kw": 322.44
     },
     {
       "building": "residence",
       "horizon_hours": 42,
-      "target_time": "2026-12-20T11:00:00Z",
-      "demand_kw": 324.06
+      "target_time": "2026-12-20T12:00:00Z",
+      "demand_kw": 331.9
     },
     {
       "building": "residence",
       "horizon_hours": 43,
-      "target_time": "2026-12-20T12:00:00Z",
-      "demand_kw": 333.24
+      "target_time": "2026-12-20T13:00:00Z",
+      "demand_kw": 361.36
     },
     {
       "building": "residence",
       "horizon_hours": 44,
-      "target_time": "2026-12-20T13:00:00Z",
-      "demand_kw": 362.9
+      "target_time": "2026-12-20T14:00:00Z",
+      "demand_kw": 383.07
     },
     {
       "building": "residence",
       "horizon_hours": 45,
-      "target_time": "2026-12-20T14:00:00Z",
-      "demand_kw": 384.85
+      "target_time": "2026-12-20T15:00:00Z",
+      "demand_kw": 364.13
     },
     {
       "building": "residence",
       "horizon_hours": 46,
-      "target_time": "2026-12-20T15:00:00Z",
-      "demand_kw": 365.44
+      "target_time": "2026-12-20T16:00:00Z",
+      "demand_kw": 337.77
     },
     {
       "building": "residence",
       "horizon_hours": 47,
-      "target_time": "2026-12-20T16:00:00Z",
-      "demand_kw": 338.94
+      "target_time": "2026-12-20T17:00:00Z",
+      "demand_kw": 299.73
     },
     {
       "building": "residence",
       "horizon_hours": 48,
-      "target_time": "2026-12-20T17:00:00Z",
-      "demand_kw": 300.69
+      "target_time": "2026-12-20T18:00:00Z",
+      "demand_kw": 268.55
     },
     {
       "building": "residence",
       "horizon_hours": 49,
-      "target_time": "2026-12-20T18:00:00Z",
-      "demand_kw": 269.51
+      "target_time": "2026-12-20T19:00:00Z",
+      "demand_kw": 240.72
     },
     {
       "building": "residence",
       "horizon_hours": 50,
-      "target_time": "2026-12-20T19:00:00Z",
-      "demand_kw": 241.62
+      "target_time": "2026-12-20T20:00:00Z",
+      "demand_kw": 234.99
     },
     {
       "building": "residence",
       "horizon_hours": 51,
-      "target_time": "2026-12-20T20:00:00Z",
-      "demand_kw": 235.9
+      "target_time": "2026-12-20T21:00:00Z",
+      "demand_kw": 236.72
     },
     {
       "building": "residence",
       "horizon_hours": 52,
-      "target_time": "2026-12-20T21:00:00Z",
-      "demand_kw": 237.65
+      "target_time": "2026-12-20T22:00:00Z",
+      "demand_kw": 262.17
     },
     {
       "building": "residence",
       "horizon_hours": 53,
-      "target_time": "2026-12-20T22:00:00Z",
-      "demand_kw": 262.93
+      "target_time": "2026-12-20T23:00:00Z",
+      "demand_kw": 283.85
     },
     {
       "building": "residence",
       "horizon_hours": 54,
-      "target_time": "2026-12-20T23:00:00Z",
-      "demand_kw": 284.6
+      "target_time": "2026-12-21T00:00:00Z",
+      "demand_kw": 305.16
     },
     {
       "building": "residence",
       "horizon_hours": 55,
-      "target_time": "2026-12-21T00:00:00Z",
-      "demand_kw": 305.96
+      "target_time": "2026-12-21T01:00:00Z",
+      "demand_kw": 328.98
     },
     {
       "building": "residence",
       "horizon_hours": 56,
-      "target_time": "2026-12-21T01:00:00Z",
-      "demand_kw": 329.56
+      "target_time": "2026-12-21T02:00:00Z",
+      "demand_kw": 323.44
     },
     {
       "building": "residence",
       "horizon_hours": 57,
-      "target_time": "2026-12-21T02:00:00Z",
-      "demand_kw": 324.08
+      "target_time": "2026-12-21T03:00:00Z",
+      "demand_kw": 308.26
     },
     {
       "building": "residence",
       "horizon_hours": 58,
-      "target_time": "2026-12-21T03:00:00Z",
-      "demand_kw": 308.9
+      "target_time": "2026-12-21T04:00:00Z",
+      "demand_kw": 289.81
     },
     {
       "building": "residence",
       "horizon_hours": 59,
-      "target_time": "2026-12-21T04:00:00Z",
-      "demand_kw": 290.25
+      "target_time": "2026-12-21T05:00:00Z",
+      "demand_kw": 236.65
     },
     {
       "building": "residence",
       "horizon_hours": 60,
-      "target_time": "2026-12-21T05:00:00Z",
-      "demand_kw": 237.09
+      "target_time": "2026-12-21T06:00:00Z",
+      "demand_kw": 240.31
     },
     {
       "building": "residence",
       "horizon_hours": 61,
-      "target_time": "2026-12-21T06:00:00Z",
-      "demand_kw": 240.7
+      "target_time": "2026-12-21T07:00:00Z",
+      "demand_kw": 245.77
     },
     {
       "building": "residence",
       "horizon_hours": 62,
-      "target_time": "2026-12-21T07:00:00Z",
-      "demand_kw": 246.25
+      "target_time": "2026-12-21T08:00:00Z",
+      "demand_kw": 249.76
     },
     {
       "building": "residence",
       "horizon_hours": 63,
-      "target_time": "2026-12-21T08:00:00Z",
-      "demand_kw": 250.27
+      "target_time": "2026-12-21T09:00:00Z",
+      "demand_kw": 256.97
     },
     {
       "building": "residence",
       "horizon_hours": 64,
-      "target_time": "2026-12-21T09:00:00Z",
-      "demand_kw": 257.26
+      "target_time": "2026-12-21T10:00:00Z",
+      "demand_kw": 277.67
     },
     {
       "building": "residence",
       "horizon_hours": 65,
-      "target_time": "2026-12-21T10:00:00Z",
-      "demand_kw": 277.95
+      "target_time": "2026-12-21T11:00:00Z",
+      "demand_kw": 314.1
     },
     {
       "building": "residence",
       "horizon_hours": 66,
-      "target_time": "2026-12-21T11:00:00Z",
-      "demand_kw": 314.41
+      "target_time": "2026-12-21T12:00:00Z",
+      "demand_kw": 342.52
     },
     {
       "building": "residence",
       "horizon_hours": 67,
-      "target_time": "2026-12-21T12:00:00Z",
-      "demand_kw": 342.86
+      "target_time": "2026-12-21T13:00:00Z",
+      "demand_kw": 341.53
     },
     {
       "building": "residence",
       "horizon_hours": 68,
-      "target_time": "2026-12-21T13:00:00Z",
-      "demand_kw": 341.87
+      "target_time": "2026-12-21T14:00:00Z",
+      "demand_kw": 317.61
     },
     {
       "building": "residence",
       "horizon_hours": 69,
-      "target_time": "2026-12-21T14:00:00Z",
-      "demand_kw": 317.89
+      "target_time": "2026-12-21T15:00:00Z",
+      "demand_kw": 275.64
     },
     {
       "building": "residence",
       "horizon_hours": 70,
-      "target_time": "2026-12-21T15:00:00Z",
-      "demand_kw": 275.87
+      "target_time": "2026-12-21T16:00:00Z",
+      "demand_kw": 245.67
     },
     {
       "building": "residence",
       "horizon_hours": 71,
-      "target_time": "2026-12-21T16:00:00Z",
-      "demand_kw": 245.86
+      "target_time": "2026-12-21T17:00:00Z",
+      "demand_kw": 230.66
     },
     {
       "building": "residence",
       "horizon_hours": 72,
-      "target_time": "2026-12-21T17:00:00Z",
-      "demand_kw": 230.76
+      "target_time": "2026-12-21T18:00:00Z",
+      "demand_kw": 221.61
     },
     {
       "building": "residence",
       "horizon_hours": 73,
-      "target_time": "2026-12-21T18:00:00Z",
-      "demand_kw": 221.64
+      "target_time": "2026-12-21T19:00:00Z",
+      "demand_kw": 207.68
     },
     {
       "building": "residence",
       "horizon_hours": 74,
-      "target_time": "2026-12-21T19:00:00Z",
-      "demand_kw": 207.71
+      "target_time": "2026-12-21T20:00:00Z",
+      "demand_kw": 207.47
     },
     {
       "building": "residence",
       "horizon_hours": 75,
-      "target_time": "2026-12-21T20:00:00Z",
-      "demand_kw": 207.53
+      "target_time": "2026-12-21T21:00:00Z",
+      "demand_kw": 212.53
     },
     {
       "building": "residence",
       "horizon_hours": 76,
-      "target_time": "2026-12-21T21:00:00Z",
-      "demand_kw": 212.64
+      "target_time": "2026-12-21T22:00:00Z",
+      "demand_kw": 233.23
     },
     {
       "building": "residence",
       "horizon_hours": 77,
-      "target_time": "2026-12-21T22:00:00Z",
-      "demand_kw": 233.33
+      "target_time": "2026-12-21T23:00:00Z",
+      "demand_kw": 255.09
     },
     {
       "building": "residence",
       "horizon_hours": 78,
-      "target_time": "2026-12-21T23:00:00Z",
-      "demand_kw": 255.37
+      "target_time": "2026-12-22T00:00:00Z",
+      "demand_kw": 280.58
     },
     {
       "building": "residence",
       "horizon_hours": 79,
-      "target_time": "2026-12-22T00:00:00Z",
-      "demand_kw": 281.1
+      "target_time": "2026-12-22T01:00:00Z",
+      "demand_kw": 312.81
     },
     {
       "building": "residence",
       "horizon_hours": 80,
-      "target_time": "2026-12-22T01:00:00Z",
-      "demand_kw": 313.06
+      "target_time": "2026-12-22T02:00:00Z",
+      "demand_kw": 321.86
     },
     {
       "building": "residence",
       "horizon_hours": 81,
-      "target_time": "2026-12-22T02:00:00Z",
-      "demand_kw": 321.97
+      "target_time": "2026-12-22T03:00:00Z",
+      "demand_kw": 313.81
     },
     {
       "building": "residence",
       "horizon_hours": 82,
-      "target_time": "2026-12-22T03:00:00Z",
-      "demand_kw": 313.8
+      "target_time": "2026-12-22T04:00:00Z",
+      "demand_kw": 291.91
     },
     {
       "building": "residence",
       "horizon_hours": 83,
-      "target_time": "2026-12-22T04:00:00Z",
-      "demand_kw": 291.92
+      "target_time": "2026-12-22T05:00:00Z",
+      "demand_kw": 241.63
     },
     {
       "building": "residence",
       "horizon_hours": 84,
-      "target_time": "2026-12-22T05:00:00Z",
-      "demand_kw": 241.69
+      "target_time": "2026-12-22T06:00:00Z",
+      "demand_kw": 249.56
     },
     {
       "building": "residence",
       "horizon_hours": 85,
-      "target_time": "2026-12-22T06:00:00Z",
-      "demand_kw": 249.63
+      "target_time": "2026-12-22T07:00:00Z",
+      "demand_kw": 258.57
     },
     {
       "building": "residence",
       "horizon_hours": 86,
-      "target_time": "2026-12-22T07:00:00Z",
-      "demand_kw": 258.68
+      "target_time": "2026-12-22T08:00:00Z",
+      "demand_kw": 264.73
     },
     {
       "building": "residence",
       "horizon_hours": 87,
-      "target_time": "2026-12-22T08:00:00Z",
-      "demand_kw": 264.88
+      "target_time": "2026-12-22T09:00:00Z",
+      "demand_kw": 271.67
     },
     {
       "building": "residence",
       "horizon_hours": 88,
-      "target_time": "2026-12-22T09:00:00Z",
-      "demand_kw": 271.93
+      "target_time": "2026-12-22T10:00:00Z",
+      "demand_kw": 293.8
     },
     {
       "building": "residence",
       "horizon_hours": 89,
-      "target_time": "2026-12-22T10:00:00Z",
-      "demand_kw": 294.11
+      "target_time": "2026-12-22T11:00:00Z",
+      "demand_kw": 338.0
     },
     {
       "building": "residence",
       "horizon_hours": 90,
-      "target_time": "2026-12-22T11:00:00Z",
-      "demand_kw": 338.37
+      "target_time": "2026-12-22T12:00:00Z",
+      "demand_kw": 362.44
     },
     {
       "building": "residence",
       "horizon_hours": 91,
-      "target_time": "2026-12-22T12:00:00Z",
-      "demand_kw": 362.79
+      "target_time": "2026-12-22T13:00:00Z",
+      "demand_kw": 361.47
     },
     {
       "building": "residence",
       "horizon_hours": 92,
-      "target_time": "2026-12-22T13:00:00Z",
-      "demand_kw": 361.88
+      "target_time": "2026-12-22T14:00:00Z",
+      "demand_kw": 332.84
     },
     {
       "building": "residence",
       "horizon_hours": 93,
-      "target_time": "2026-12-22T14:00:00Z",
-      "demand_kw": 333.24
+      "target_time": "2026-12-22T15:00:00Z",
+      "demand_kw": 285.63
     },
     {
       "building": "residence",
       "horizon_hours": 94,
-      "target_time": "2026-12-22T15:00:00Z",
-      "demand_kw": 285.86
+      "target_time": "2026-12-22T16:00:00Z",
+      "demand_kw": 258.73
     },
     {
       "building": "residence",
       "horizon_hours": 95,
-      "target_time": "2026-12-22T16:00:00Z",
-      "demand_kw": 258.95
+      "target_time": "2026-12-22T17:00:00Z",
+      "demand_kw": 233.69
     },
     {
       "building": "residence",
       "horizon_hours": 96,
-      "target_time": "2026-12-22T17:00:00Z",
-      "demand_kw": 233.85
+      "target_time": "2026-12-22T18:00:00Z",
+      "demand_kw": 216.22
     },
     {
       "building": "residence",
       "horizon_hours": 97,
-      "target_time": "2026-12-22T18:00:00Z",
-      "demand_kw": 216.32
+      "target_time": "2026-12-22T19:00:00Z",
+      "demand_kw": 197.33
     },
     {
       "building": "residence",
       "horizon_hours": 98,
-      "target_time": "2026-12-22T19:00:00Z",
-      "demand_kw": 197.21
+      "target_time": "2026-12-22T20:00:00Z",
+      "demand_kw": 189.24
     },
     {
       "building": "residence",
       "horizon_hours": 99,
-      "target_time": "2026-12-22T20:00:00Z",
-      "demand_kw": 189.02
+      "target_time": "2026-12-22T21:00:00Z",
+      "demand_kw": 190.49
     },
     {
       "building": "residence",
       "horizon_hours": 100,
-      "target_time": "2026-12-22T21:00:00Z",
-      "demand_kw": 190.22
+      "target_time": "2026-12-22T22:00:00Z",
+      "demand_kw": 207.54
     },
     {
       "building": "residence",
       "horizon_hours": 101,
-      "target_time": "2026-12-22T22:00:00Z",
-      "demand_kw": 207.27
+      "target_time": "2026-12-22T23:00:00Z",
+      "demand_kw": 232.31
     },
     {
       "building": "residence",
       "horizon_hours": 102,
-      "target_time": "2026-12-22T23:00:00Z",
-      "demand_kw": 232.08
+      "target_time": "2026-12-23T00:00:00Z",
+      "demand_kw": 264.61
     },
     {
       "building": "residence",
       "horizon_hours": 103,
-      "target_time": "2026-12-23T00:00:00Z",
-      "demand_kw": 264.26
+      "target_time": "2026-12-23T01:00:00Z",
+      "demand_kw": 289.16
     },
     {
       "building": "residence",
       "horizon_hours": 104,
-      "target_time": "2026-12-23T01:00:00Z",
-      "demand_kw": 288.74
+      "target_time": "2026-12-23T02:00:00Z",
+      "demand_kw": 292.01
     },
     {
       "building": "residence",
       "horizon_hours": 105,
-      "target_time": "2026-12-23T02:00:00Z",
-      "demand_kw": 291.65
+      "target_time": "2026-12-23T03:00:00Z",
+      "demand_kw": 280.61
     },
     {
       "building": "residence",
       "horizon_hours": 106,
-      "target_time": "2026-12-23T03:00:00Z",
-      "demand_kw": 280.03
+      "target_time": "2026-12-23T04:00:00Z",
+      "demand_kw": 253.75
     },
     {
       "building": "residence",
       "horizon_hours": 107,
-      "target_time": "2026-12-23T04:00:00Z",
-      "demand_kw": 253.03
+      "target_time": "2026-12-23T05:00:00Z",
+      "demand_kw": 197.69
     },
     {
       "building": "residence",
       "horizon_hours": 108,
-      "target_time": "2026-12-23T05:00:00Z",
-      "demand_kw": 196.83
+      "target_time": "2026-12-23T06:00:00Z",
+      "demand_kw": 200.82
     },
     {
       "building": "residence",
       "horizon_hours": 109,
-      "target_time": "2026-12-23T06:00:00Z",
-      "demand_kw": 199.74
+      "target_time": "2026-12-23T07:00:00Z",
+      "demand_kw": 205.24
     },
     {
       "building": "residence",
       "horizon_hours": 110,
-      "target_time": "2026-12-23T07:00:00Z",
-      "demand_kw": 204.15
+      "target_time": "2026-12-23T08:00:00Z",
+      "demand_kw": 205.19
     },
     {
       "building": "residence",
       "horizon_hours": 111,
-      "target_time": "2026-12-23T08:00:00Z",
-      "demand_kw": 203.96
+      "target_time": "2026-12-23T09:00:00Z",
+      "demand_kw": 207.29
     },
     {
       "building": "residence",
       "horizon_hours": 112,
-      "target_time": "2026-12-23T09:00:00Z",
-      "demand_kw": 206.04
+      "target_time": "2026-12-23T10:00:00Z",
+      "demand_kw": 221.57
     },
     {
       "building": "residence",
       "horizon_hours": 113,
-      "target_time": "2026-12-23T10:00:00Z",
-      "demand_kw": 220.25
+      "target_time": "2026-12-23T11:00:00Z",
+      "demand_kw": 250.1
     },
     {
       "building": "residence",
       "horizon_hours": 114,
-      "target_time": "2026-12-23T11:00:00Z",
-      "demand_kw": 248.99
+      "target_time": "2026-12-23T12:00:00Z",
+      "demand_kw": 265.04
     },
     {
       "building": "residence",
       "horizon_hours": 115,
-      "target_time": "2026-12-23T12:00:00Z",
-      "demand_kw": 263.82
+      "target_time": "2026-12-23T13:00:00Z",
+      "demand_kw": 253.35
     },
     {
       "building": "residence",
       "horizon_hours": 116,
-      "target_time": "2026-12-23T13:00:00Z",
-      "demand_kw": 251.97
+      "target_time": "2026-12-23T14:00:00Z",
+      "demand_kw": 217.6
     },
     {
       "building": "residence",
       "horizon_hours": 117,
-      "target_time": "2026-12-23T14:00:00Z",
-      "demand_kw": 215.95
+      "target_time": "2026-12-23T15:00:00Z",
+      "demand_kw": 197.32
     },
     {
       "building": "residence",
       "horizon_hours": 118,
-      "target_time": "2026-12-23T15:00:00Z",
-      "demand_kw": 195.56
+      "target_time": "2026-12-23T16:00:00Z",
+      "demand_kw": 180.73
     },
     {
       "building": "residence",
       "horizon_hours": 119,
-      "target_time": "2026-12-23T16:00:00Z",
-      "demand_kw": 178.92
+      "target_time": "2026-12-23T17:00:00Z",
+      "demand_kw": 164.72
     },
     {
       "building": "residence",
       "horizon_hours": 120,
-      "target_time": "2026-12-23T17:00:00Z",
-      "demand_kw": 162.76
+      "target_time": "2026-12-23T18:00:00Z",
+      "demand_kw": 158.45
     },
     {
       "building": "residence",
       "horizon_hours": 121,
-      "target_time": "2026-12-23T18:00:00Z",
-      "demand_kw": 156.4
+      "target_time": "2026-12-23T19:00:00Z",
+      "demand_kw": 151.47
     },
     {
       "building": "residence",
       "horizon_hours": 122,
-      "target_time": "2026-12-23T19:00:00Z",
-      "demand_kw": 149.45
+      "target_time": "2026-12-23T20:00:00Z",
+      "demand_kw": 153.29
     },
     {
       "building": "residence",
       "horizon_hours": 123,
-      "target_time": "2026-12-23T20:00:00Z",
-      "demand_kw": 151.36
+      "target_time": "2026-12-23T21:00:00Z",
+      "demand_kw": 155.61
     },
     {
       "building": "residence",
       "horizon_hours": 124,
-      "target_time": "2026-12-23T21:00:00Z",
-      "demand_kw": 153.72
+      "target_time": "2026-12-23T22:00:00Z",
+      "demand_kw": 163.12
     },
     {
       "building": "residence",
       "horizon_hours": 125,
-      "target_time": "2026-12-23T22:00:00Z",
-      "demand_kw": 161.36
+      "target_time": "2026-12-23T23:00:00Z",
+      "demand_kw": 186.05
     },
     {
       "building": "residence",
       "horizon_hours": 126,
-      "target_time": "2026-12-23T23:00:00Z",
-      "demand_kw": 184.32
+      "target_time": "2026-12-24T00:00:00Z",
+      "demand_kw": 214.65
     },
     {
       "building": "residence",
       "horizon_hours": 127,
-      "target_time": "2026-12-24T00:00:00Z",
-      "demand_kw": 213.06
+      "target_time": "2026-12-24T01:00:00Z",
+      "demand_kw": 235.32
     },
     {
       "building": "residence",
       "horizon_hours": 128,
-      "target_time": "2026-12-24T01:00:00Z",
-      "demand_kw": 233.83
+      "target_time": "2026-12-24T02:00:00Z",
+      "demand_kw": 234.35
     },
     {
       "building": "residence",
       "horizon_hours": 129,
-      "target_time": "2026-12-24T02:00:00Z",
-      "demand_kw": 232.75
+      "target_time": "2026-12-24T03:00:00Z",
+      "demand_kw": 216.62
     },
     {
       "building": "residence",
       "horizon_hours": 130,
-      "target_time": "2026-12-24T03:00:00Z",
-      "demand_kw": 215.12
+      "target_time": "2026-12-24T04:00:00Z",
+      "demand_kw": 180.82
     },
     {
       "building": "residence",
       "horizon_hours": 131,
-      "target_time": "2026-12-24T04:00:00Z",
-      "demand_kw": 179.28
+      "target_time": "2026-12-24T05:00:00Z",
+      "demand_kw": 130.34
     },
     {
       "building": "residence",
       "horizon_hours": 132,
-      "target_time": "2026-12-24T05:00:00Z",
-      "demand_kw": 128.81
+      "target_time": "2026-12-24T06:00:00Z",
+      "demand_kw": 132.75
     },
     {
       "building": "residence",
       "horizon_hours": 133,
-      "target_time": "2026-12-24T06:00:00Z",
-      "demand_kw": 131.26
+      "target_time": "2026-12-24T07:00:00Z",
+      "demand_kw": 139.7
     },
     {
       "building": "residence",
       "horizon_hours": 134,
-      "target_time": "2026-12-24T07:00:00Z",
-      "demand_kw": 138.22
+      "target_time": "2026-12-24T08:00:00Z",
+      "demand_kw": 145.9
     },
     {
       "building": "residence",
       "horizon_hours": 135,
-      "target_time": "2026-12-24T08:00:00Z",
-      "demand_kw": 144.4
+      "target_time": "2026-12-24T09:00:00Z",
+      "demand_kw": 158.15
     },
     {
       "building": "residence",
       "horizon_hours": 136,
-      "target_time": "2026-12-24T09:00:00Z",
-      "demand_kw": 156.72
+      "target_time": "2026-12-24T10:00:00Z",
+      "demand_kw": 180.25
     },
     {
       "building": "residence",
       "horizon_hours": 137,
-      "target_time": "2026-12-24T10:00:00Z",
-      "demand_kw": 178.92
+      "target_time": "2026-12-24T11:00:00Z",
+      "demand_kw": 206.85
     },
     {
       "building": "residence",
       "horizon_hours": 138,
-      "target_time": "2026-12-24T11:00:00Z",
-      "demand_kw": 206.0
+      "target_time": "2026-12-24T12:00:00Z",
+      "demand_kw": 221.58
     },
     {
       "building": "residence",
       "horizon_hours": 139,
-      "target_time": "2026-12-24T12:00:00Z",
-      "demand_kw": 220.77
+      "target_time": "2026-12-24T13:00:00Z",
+      "demand_kw": 202.38
     },
     {
       "building": "residence",
       "horizon_hours": 140,
-      "target_time": "2026-12-24T13:00:00Z",
-      "demand_kw": 201.36
+      "target_time": "2026-12-24T14:00:00Z",
+      "demand_kw": 157.47
     },
     {
       "building": "residence",
       "horizon_hours": 141,
-      "target_time": "2026-12-24T14:00:00Z",
-      "demand_kw": 156.01
+      "target_time": "2026-12-24T15:00:00Z",
+      "demand_kw": 147.33
     },
     {
       "building": "residence",
       "horizon_hours": 142,
-      "target_time": "2026-12-24T15:00:00Z",
-      "demand_kw": 145.97
+      "target_time": "2026-12-24T16:00:00Z",
+      "demand_kw": 135.4
     },
     {
       "building": "residence",
       "horizon_hours": 143,
-      "target_time": "2026-12-24T16:00:00Z",
-      "demand_kw": 134.11
+      "target_time": "2026-12-24T17:00:00Z",
+      "demand_kw": 128.65
     },
     {
       "building": "residence",
       "horizon_hours": 144,
-      "target_time": "2026-12-24T17:00:00Z",
-      "demand_kw": 127.42
+      "target_time": "2026-12-24T18:00:00Z",
+      "demand_kw": 132.36
     },
     {
       "building": "residence",
       "horizon_hours": 145,
-      "target_time": "2026-12-24T18:00:00Z",
-      "demand_kw": 133.48
+      "target_time": "2026-12-24T19:00:00Z",
+      "demand_kw": 140.35
     },
     {
       "building": "residence",
       "horizon_hours": 146,
-      "target_time": "2026-12-24T19:00:00Z",
-      "demand_kw": 141.51
+      "target_time": "2026-12-24T20:00:00Z",
+      "demand_kw": 148.25
     },
     {
       "building": "residence",
       "horizon_hours": 147,
-      "target_time": "2026-12-24T20:00:00Z",
-      "demand_kw": 149.41
+      "target_time": "2026-12-24T21:00:00Z",
+      "demand_kw": 160.84
     },
     {
       "building": "residence",
       "horizon_hours": 148,
-      "target_time": "2026-12-24T21:00:00Z",
-      "demand_kw": 162.12
+      "target_time": "2026-12-24T22:00:00Z",
+      "demand_kw": 178.9
     },
     {
       "building": "residence",
       "horizon_hours": 149,
-      "target_time": "2026-12-24T22:00:00Z",
-      "demand_kw": 179.7
+      "target_time": "2026-12-24T23:00:00Z",
+      "demand_kw": 205.53
     },
     {
       "building": "residence",
       "horizon_hours": 150,
-      "target_time": "2026-12-24T23:00:00Z",
-      "demand_kw": 206.42
+      "target_time": "2026-12-25T00:00:00Z",
+      "demand_kw": 237.45
     },
     {
       "building": "residence",
       "horizon_hours": 151,
-      "target_time": "2026-12-25T00:00:00Z",
-      "demand_kw": 238.86
+      "target_time": "2026-12-25T01:00:00Z",
+      "demand_kw": 266.23
     },
     {
       "building": "residence",
       "horizon_hours": 152,
-      "target_time": "2026-12-25T01:00:00Z",
-      "demand_kw": 267.53
+      "target_time": "2026-12-25T02:00:00Z",
+      "demand_kw": 270.59
     },
     {
       "building": "residence",
       "horizon_hours": 153,
-      "target_time": "2026-12-25T02:00:00Z",
-      "demand_kw": 272.04
+      "target_time": "2026-12-25T03:00:00Z",
+      "demand_kw": 251.94
     },
     {
       "building": "residence",
       "horizon_hours": 154,
-      "target_time": "2026-12-25T03:00:00Z",
-      "demand_kw": 289.24
+      "target_time": "2026-12-25T04:00:00Z",
+      "demand_kw": 228.62
     },
     {
       "building": "residence",
       "horizon_hours": 155,
-      "target_time": "2026-12-25T04:00:00Z",
-      "demand_kw": 223.02
+      "target_time": "2026-12-25T05:00:00Z",
+      "demand_kw": 175.76
     },
     {
       "building": "residence",
       "horizon_hours": 156,
-      "target_time": "2026-12-25T05:00:00Z",
-      "demand_kw": 143.65
+      "target_time": "2026-12-25T06:00:00Z",
+      "demand_kw": 163.48
     },
     {
       "building": "residence",
       "horizon_hours": 157,
-      "target_time": "2026-12-25T06:00:00Z",
-      "demand_kw": 148.89
+      "target_time": "2026-12-25T07:00:00Z",
+      "demand_kw": 149.98
     },
     {
       "building": "residence",
       "horizon_hours": 158,
-      "target_time": "2026-12-25T07:00:00Z",
-      "demand_kw": 153.86
+      "target_time": "2026-12-25T08:00:00Z",
+      "demand_kw": 158.26
     },
     {
       "building": "residence",
       "horizon_hours": 159,
-      "target_time": "2026-12-25T08:00:00Z",
-      "demand_kw": 162.65
+      "target_time": "2026-12-25T09:00:00Z",
+      "demand_kw": 173.01
     },
     {
       "building": "residence",
       "horizon_hours": 160,
-      "target_time": "2026-12-25T09:00:00Z",
-      "demand_kw": 177.86
+      "target_time": "2026-12-25T10:00:00Z",
+      "demand_kw": 188.87
     },
     {
       "building": "residence",
       "horizon_hours": 161,
-      "target_time": "2026-12-25T10:00:00Z",
-      "demand_kw": 193.64
+      "target_time": "2026-12-25T11:00:00Z",
+      "demand_kw": 237.96
     },
     {
       "building": "residence",
       "horizon_hours": 162,
-      "target_time": "2026-12-25T11:00:00Z",
-      "demand_kw": 244.24
+      "target_time": "2026-12-25T12:00:00Z",
+      "demand_kw": 256.65
     },
     {
       "building": "residence",
       "horizon_hours": 163,
-      "target_time": "2026-12-25T12:00:00Z",
-      "demand_kw": 263.44
+      "target_time": "2026-12-25T13:00:00Z",
+      "demand_kw": 240.79
     },
     {
       "building": "residence",
       "horizon_hours": 164,
-      "target_time": "2026-12-25T13:00:00Z",
-      "demand_kw": 248.14
+      "target_time": "2026-12-25T14:00:00Z",
+      "demand_kw": 205.23
     },
     {
       "building": "residence",
       "horizon_hours": 165,
-      "target_time": "2026-12-25T14:00:00Z",
-      "demand_kw": 213.42
+      "target_time": "2026-12-25T15:00:00Z",
+      "demand_kw": 203.18
     },
     {
       "building": "residence",
       "horizon_hours": 166,
-      "target_time": "2026-12-25T15:00:00Z",
-      "demand_kw": 211.96
+      "target_time": "2026-12-25T16:00:00Z",
+      "demand_kw": 192.78
     },
     {
       "building": "residence",
       "horizon_hours": 167,
-      "target_time": "2026-12-25T16:00:00Z",
-      "demand_kw": 201.86
+      "target_time": "2026-12-25T17:00:00Z",
+      "demand_kw": 187.1
     },
     {
       "building": "residence",
       "horizon_hours": 168,
-      "target_time": "2026-12-25T17:00:00Z",
-      "demand_kw": 187.42
+      "target_time": "2026-12-25T18:00:00Z",
+      "demand_kw": 183.38
     },
     {
       "building": "laboratory",
       "horizon_hours": 1,
-      "target_time": "2026-12-18T18:00:00Z",
-      "demand_kw": 295.08
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 2,
       "target_time": "2026-12-18T19:00:00Z",
       "demand_kw": 294.64
     },
     {
       "building": "laboratory",
-      "horizon_hours": 3,
+      "horizon_hours": 2,
       "target_time": "2026-12-18T20:00:00Z",
-      "demand_kw": 292.48
+      "demand_kw": 292.53
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 3,
+      "target_time": "2026-12-18T21:00:00Z",
+      "demand_kw": 287.47
     },
     {
       "building": "laboratory",
       "horizon_hours": 4,
-      "target_time": "2026-12-18T21:00:00Z",
-      "demand_kw": 287.4
+      "target_time": "2026-12-18T22:00:00Z",
+      "demand_kw": 284.24
     },
     {
       "building": "laboratory",
       "horizon_hours": 5,
-      "target_time": "2026-12-18T22:00:00Z",
-      "demand_kw": 284.18
+      "target_time": "2026-12-18T23:00:00Z",
+      "demand_kw": 280.87
     },
     {
       "building": "laboratory",
       "horizon_hours": 6,
-      "target_time": "2026-12-18T23:00:00Z",
-      "demand_kw": 280.8
+      "target_time": "2026-12-19T00:00:00Z",
+      "demand_kw": 275.2
     },
     {
       "building": "laboratory",
       "horizon_hours": 7,
-      "target_time": "2026-12-19T00:00:00Z",
-      "demand_kw": 275.23
+      "target_time": "2026-12-19T01:00:00Z",
+      "demand_kw": 274.29
     },
     {
       "building": "laboratory",
       "horizon_hours": 8,
-      "target_time": "2026-12-19T01:00:00Z",
-      "demand_kw": 274.31
+      "target_time": "2026-12-19T02:00:00Z",
+      "demand_kw": 277.79
     },
     {
       "building": "laboratory",
       "horizon_hours": 9,
-      "target_time": "2026-12-19T02:00:00Z",
-      "demand_kw": 277.82
+      "target_time": "2026-12-19T03:00:00Z",
+      "demand_kw": 276.3
     },
     {
       "building": "laboratory",
       "horizon_hours": 10,
-      "target_time": "2026-12-19T03:00:00Z",
-      "demand_kw": 276.32
+      "target_time": "2026-12-19T04:00:00Z",
+      "demand_kw": 277.58
     },
     {
       "building": "laboratory",
       "horizon_hours": 11,
-      "target_time": "2026-12-19T04:00:00Z",
-      "demand_kw": 277.66
+      "target_time": "2026-12-19T05:00:00Z",
+      "demand_kw": 280.82
     },
     {
       "building": "laboratory",
       "horizon_hours": 12,
-      "target_time": "2026-12-19T05:00:00Z",
-      "demand_kw": 280.91
+      "target_time": "2026-12-19T06:00:00Z",
+      "demand_kw": 280.03
     },
     {
       "building": "laboratory",
       "horizon_hours": 13,
-      "target_time": "2026-12-19T06:00:00Z",
-      "demand_kw": 279.96
+      "target_time": "2026-12-19T07:00:00Z",
+      "demand_kw": 284.63
     },
     {
       "building": "laboratory",
       "horizon_hours": 14,
-      "target_time": "2026-12-19T07:00:00Z",
-      "demand_kw": 284.55
+      "target_time": "2026-12-19T08:00:00Z",
+      "demand_kw": 287.69
     },
     {
       "building": "laboratory",
       "horizon_hours": 15,
-      "target_time": "2026-12-19T08:00:00Z",
-      "demand_kw": 287.72
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 16,
       "target_time": "2026-12-19T09:00:00Z",
-      "demand_kw": 285.61
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 17,
-      "target_time": "2026-12-19T10:00:00Z",
       "demand_kw": 285.63
     },
     {
       "building": "laboratory",
-      "horizon_hours": 18,
+      "horizon_hours": 16,
+      "target_time": "2026-12-19T10:00:00Z",
+      "demand_kw": 285.66
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 17,
       "target_time": "2026-12-19T11:00:00Z",
-      "demand_kw": 290.32
+      "demand_kw": 290.37
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 18,
+      "target_time": "2026-12-19T12:00:00Z",
+      "demand_kw": 283.77
     },
     {
       "building": "laboratory",
       "horizon_hours": 19,
-      "target_time": "2026-12-19T12:00:00Z",
-      "demand_kw": 283.72
+      "target_time": "2026-12-19T13:00:00Z",
+      "demand_kw": 287.21
     },
     {
       "building": "laboratory",
       "horizon_hours": 20,
-      "target_time": "2026-12-19T13:00:00Z",
-      "demand_kw": 287.0
+      "target_time": "2026-12-19T14:00:00Z",
+      "demand_kw": 288.56
     },
     {
       "building": "laboratory",
       "horizon_hours": 21,
-      "target_time": "2026-12-19T14:00:00Z",
-      "demand_kw": 288.5
+      "target_time": "2026-12-19T15:00:00Z",
+      "demand_kw": 287.73
     },
     {
       "building": "laboratory",
       "horizon_hours": 22,
-      "target_time": "2026-12-19T15:00:00Z",
-      "demand_kw": 287.68
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 23,
       "target_time": "2026-12-19T16:00:00Z",
       "demand_kw": 282.2
     },
     {
       "building": "laboratory",
-      "horizon_hours": 24,
+      "horizon_hours": 23,
       "target_time": "2026-12-19T17:00:00Z",
-      "demand_kw": 280.09
+      "demand_kw": 281.02
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 24,
+      "target_time": "2026-12-19T18:00:00Z",
+      "demand_kw": 282.75
     },
     {
       "building": "laboratory",
       "horizon_hours": 25,
-      "target_time": "2026-12-19T18:00:00Z",
-      "demand_kw": 282.46
+      "target_time": "2026-12-19T19:00:00Z",
+      "demand_kw": 280.9
     },
     {
       "building": "laboratory",
       "horizon_hours": 26,
-      "target_time": "2026-12-19T19:00:00Z",
-      "demand_kw": 280.6
+      "target_time": "2026-12-19T20:00:00Z",
+      "demand_kw": 281.16
     },
     {
       "building": "laboratory",
       "horizon_hours": 27,
-      "target_time": "2026-12-19T20:00:00Z",
-      "demand_kw": 280.87
+      "target_time": "2026-12-19T21:00:00Z",
+      "demand_kw": 286.54
     },
     {
       "building": "laboratory",
       "horizon_hours": 28,
-      "target_time": "2026-12-19T21:00:00Z",
-      "demand_kw": 286.26
+      "target_time": "2026-12-19T22:00:00Z",
+      "demand_kw": 283.58
     },
     {
       "building": "laboratory",
       "horizon_hours": 29,
-      "target_time": "2026-12-19T22:00:00Z",
-      "demand_kw": 283.32
+      "target_time": "2026-12-19T23:00:00Z",
+      "demand_kw": 282.15
     },
     {
       "building": "laboratory",
       "horizon_hours": 30,
-      "target_time": "2026-12-19T23:00:00Z",
-      "demand_kw": 281.87
+      "target_time": "2026-12-20T00:00:00Z",
+      "demand_kw": 289.02
     },
     {
       "building": "laboratory",
       "horizon_hours": 31,
-      "target_time": "2026-12-20T00:00:00Z",
-      "demand_kw": 288.75
+      "target_time": "2026-12-20T01:00:00Z",
+      "demand_kw": 286.28
     },
     {
       "building": "laboratory",
       "horizon_hours": 32,
-      "target_time": "2026-12-20T01:00:00Z",
-      "demand_kw": 286.01
+      "target_time": "2026-12-20T02:00:00Z",
+      "demand_kw": 284.28
     },
     {
       "building": "laboratory",
       "horizon_hours": 33,
-      "target_time": "2026-12-20T02:00:00Z",
-      "demand_kw": 284.0
+      "target_time": "2026-12-20T03:00:00Z",
+      "demand_kw": 287.24
     },
     {
       "building": "laboratory",
       "horizon_hours": 34,
-      "target_time": "2026-12-20T03:00:00Z",
-      "demand_kw": 286.96
+      "target_time": "2026-12-20T04:00:00Z",
+      "demand_kw": 287.93
     },
     {
       "building": "laboratory",
       "horizon_hours": 35,
-      "target_time": "2026-12-20T04:00:00Z",
-      "demand_kw": 287.65
+      "target_time": "2026-12-20T05:00:00Z",
+      "demand_kw": 287.28
     },
     {
       "building": "laboratory",
       "horizon_hours": 36,
-      "target_time": "2026-12-20T05:00:00Z",
-      "demand_kw": 286.99
+      "target_time": "2026-12-20T06:00:00Z",
+      "demand_kw": 286.4
     },
     {
       "building": "laboratory",
       "horizon_hours": 37,
-      "target_time": "2026-12-20T06:00:00Z",
-      "demand_kw": 286.12
+      "target_time": "2026-12-20T07:00:00Z",
+      "demand_kw": 289.47
     },
     {
       "building": "laboratory",
       "horizon_hours": 38,
-      "target_time": "2026-12-20T07:00:00Z",
-      "demand_kw": 289.19
+      "target_time": "2026-12-20T08:00:00Z",
+      "demand_kw": 293.75
     },
     {
       "building": "laboratory",
       "horizon_hours": 39,
-      "target_time": "2026-12-20T08:00:00Z",
-      "demand_kw": 293.45
+      "target_time": "2026-12-20T09:00:00Z",
+      "demand_kw": 290.63
     },
     {
       "building": "laboratory",
       "horizon_hours": 40,
-      "target_time": "2026-12-20T09:00:00Z",
-      "demand_kw": 290.33
+      "target_time": "2026-12-20T10:00:00Z",
+      "demand_kw": 291.24
     },
     {
       "building": "laboratory",
       "horizon_hours": 41,
-      "target_time": "2026-12-20T10:00:00Z",
-      "demand_kw": 290.92
+      "target_time": "2026-12-20T11:00:00Z",
+      "demand_kw": 296.98
     },
     {
       "building": "laboratory",
       "horizon_hours": 42,
-      "target_time": "2026-12-20T11:00:00Z",
-      "demand_kw": 296.64
+      "target_time": "2026-12-20T12:00:00Z",
+      "demand_kw": 289.97
     },
     {
       "building": "laboratory",
       "horizon_hours": 43,
-      "target_time": "2026-12-20T12:00:00Z",
-      "demand_kw": 289.63
+      "target_time": "2026-12-20T13:00:00Z",
+      "demand_kw": 289.59
     },
     {
       "building": "laboratory",
       "horizon_hours": 44,
-      "target_time": "2026-12-20T13:00:00Z",
-      "demand_kw": 289.28
+      "target_time": "2026-12-20T14:00:00Z",
+      "demand_kw": 291.03
     },
     {
       "building": "laboratory",
       "horizon_hours": 45,
-      "target_time": "2026-12-20T14:00:00Z",
-      "demand_kw": 290.71
+      "target_time": "2026-12-20T15:00:00Z",
+      "demand_kw": 287.3
     },
     {
       "building": "laboratory",
       "horizon_hours": 46,
-      "target_time": "2026-12-20T15:00:00Z",
-      "demand_kw": 287.0
+      "target_time": "2026-12-20T16:00:00Z",
+      "demand_kw": 281.76
     },
     {
       "building": "laboratory",
       "horizon_hours": 47,
-      "target_time": "2026-12-20T16:00:00Z",
-      "demand_kw": 281.46
+      "target_time": "2026-12-20T17:00:00Z",
+      "demand_kw": 277.39
     },
     {
       "building": "laboratory",
       "horizon_hours": 48,
-      "target_time": "2026-12-20T17:00:00Z",
-      "demand_kw": 277.1
+      "target_time": "2026-12-20T18:00:00Z",
+      "demand_kw": 278.35
     },
     {
       "building": "laboratory",
       "horizon_hours": 49,
-      "target_time": "2026-12-20T18:00:00Z",
-      "demand_kw": 278.18
+      "target_time": "2026-12-20T19:00:00Z",
+      "demand_kw": 275.33
     },
     {
       "building": "laboratory",
       "horizon_hours": 50,
-      "target_time": "2026-12-20T19:00:00Z",
-      "demand_kw": 275.17
+      "target_time": "2026-12-20T20:00:00Z",
+      "demand_kw": 275.11
     },
     {
       "building": "laboratory",
       "horizon_hours": 51,
-      "target_time": "2026-12-20T20:00:00Z",
-      "demand_kw": 274.95
+      "target_time": "2026-12-20T21:00:00Z",
+      "demand_kw": 280.57
     },
     {
       "building": "laboratory",
       "horizon_hours": 52,
-      "target_time": "2026-12-20T21:00:00Z",
-      "demand_kw": 280.42
+      "target_time": "2026-12-20T22:00:00Z",
+      "demand_kw": 276.96
     },
     {
       "building": "laboratory",
       "horizon_hours": 53,
-      "target_time": "2026-12-20T22:00:00Z",
-      "demand_kw": 276.8
+      "target_time": "2026-12-20T23:00:00Z",
+      "demand_kw": 274.05
     },
     {
       "building": "laboratory",
       "horizon_hours": 54,
-      "target_time": "2026-12-20T23:00:00Z",
-      "demand_kw": 273.89
+      "target_time": "2026-12-21T00:00:00Z",
+      "demand_kw": 279.62
     },
     {
       "building": "laboratory",
       "horizon_hours": 55,
-      "target_time": "2026-12-21T00:00:00Z",
-      "demand_kw": 279.45
+      "target_time": "2026-12-21T01:00:00Z",
+      "demand_kw": 276.24
     },
     {
       "building": "laboratory",
       "horizon_hours": 56,
-      "target_time": "2026-12-21T01:00:00Z",
-      "demand_kw": 276.09
+      "target_time": "2026-12-21T02:00:00Z",
+      "demand_kw": 274.17
     },
     {
       "building": "laboratory",
       "horizon_hours": 57,
-      "target_time": "2026-12-21T02:00:00Z",
-      "demand_kw": 274.01
+      "target_time": "2026-12-21T03:00:00Z",
+      "demand_kw": 277.09
     },
     {
       "building": "laboratory",
       "horizon_hours": 58,
-      "target_time": "2026-12-21T03:00:00Z",
-      "demand_kw": 276.95
+      "target_time": "2026-12-21T04:00:00Z",
+      "demand_kw": 277.56
     },
     {
       "building": "laboratory",
       "horizon_hours": 59,
-      "target_time": "2026-12-21T04:00:00Z",
-      "demand_kw": 277.4
+      "target_time": "2026-12-21T05:00:00Z",
+      "demand_kw": 277.16
     },
     {
       "building": "laboratory",
       "horizon_hours": 60,
-      "target_time": "2026-12-21T05:00:00Z",
-      "demand_kw": 277.07
+      "target_time": "2026-12-21T06:00:00Z",
+      "demand_kw": 275.77
     },
     {
       "building": "laboratory",
       "horizon_hours": 61,
-      "target_time": "2026-12-21T06:00:00Z",
-      "demand_kw": 275.69
+      "target_time": "2026-12-21T07:00:00Z",
+      "demand_kw": 279.11
     },
     {
       "building": "laboratory",
       "horizon_hours": 62,
-      "target_time": "2026-12-21T07:00:00Z",
-      "demand_kw": 279.05
+      "target_time": "2026-12-21T08:00:00Z",
+      "demand_kw": 278.78
     },
     {
       "building": "laboratory",
       "horizon_hours": 63,
-      "target_time": "2026-12-21T08:00:00Z",
-      "demand_kw": 278.73
+      "target_time": "2026-12-21T09:00:00Z",
+      "demand_kw": 280.36
     },
     {
       "building": "laboratory",
       "horizon_hours": 64,
-      "target_time": "2026-12-21T09:00:00Z",
-      "demand_kw": 280.3
+      "target_time": "2026-12-21T10:00:00Z",
+      "demand_kw": 280.29
     },
     {
       "building": "laboratory",
       "horizon_hours": 65,
-      "target_time": "2026-12-21T10:00:00Z",
-      "demand_kw": 280.25
+      "target_time": "2026-12-21T11:00:00Z",
+      "demand_kw": 283.86
     },
     {
       "building": "laboratory",
       "horizon_hours": 66,
-      "target_time": "2026-12-21T11:00:00Z",
-      "demand_kw": 283.85
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 67,
       "target_time": "2026-12-21T12:00:00Z",
       "demand_kw": 283.71
     },
     {
       "building": "laboratory",
-      "horizon_hours": 68,
+      "horizon_hours": 67,
       "target_time": "2026-12-21T13:00:00Z",
-      "demand_kw": 284.95
+      "demand_kw": 284.93
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 68,
+      "target_time": "2026-12-21T14:00:00Z",
+      "demand_kw": 285.69
     },
     {
       "building": "laboratory",
       "horizon_hours": 69,
-      "target_time": "2026-12-21T14:00:00Z",
-      "demand_kw": 285.72
+      "target_time": "2026-12-21T15:00:00Z",
+      "demand_kw": 285.67
     },
     {
       "building": "laboratory",
       "horizon_hours": 70,
-      "target_time": "2026-12-21T15:00:00Z",
-      "demand_kw": 285.71
+      "target_time": "2026-12-21T16:00:00Z",
+      "demand_kw": 285.3
     },
     {
       "building": "laboratory",
       "horizon_hours": 71,
-      "target_time": "2026-12-21T16:00:00Z",
-      "demand_kw": 285.35
+      "target_time": "2026-12-21T17:00:00Z",
+      "demand_kw": 289.3
     },
     {
       "building": "laboratory",
       "horizon_hours": 72,
-      "target_time": "2026-12-21T17:00:00Z",
-      "demand_kw": 289.37
+      "target_time": "2026-12-21T18:00:00Z",
+      "demand_kw": 289.28
     },
     {
       "building": "laboratory",
       "horizon_hours": 73,
-      "target_time": "2026-12-21T18:00:00Z",
-      "demand_kw": 289.29
+      "target_time": "2026-12-21T19:00:00Z",
+      "demand_kw": 289.89
     },
     {
       "building": "laboratory",
       "horizon_hours": 74,
-      "target_time": "2026-12-21T19:00:00Z",
-      "demand_kw": 289.94
+      "target_time": "2026-12-21T20:00:00Z",
+      "demand_kw": 288.04
     },
     {
       "building": "laboratory",
       "horizon_hours": 75,
-      "target_time": "2026-12-21T20:00:00Z",
-      "demand_kw": 288.11
+      "target_time": "2026-12-21T21:00:00Z",
+      "demand_kw": 283.58
     },
     {
       "building": "laboratory",
       "horizon_hours": 76,
-      "target_time": "2026-12-21T21:00:00Z",
-      "demand_kw": 283.67
+      "target_time": "2026-12-21T22:00:00Z",
+      "demand_kw": 281.65
     },
     {
       "building": "laboratory",
       "horizon_hours": 77,
-      "target_time": "2026-12-21T22:00:00Z",
-      "demand_kw": 281.75
+      "target_time": "2026-12-21T23:00:00Z",
+      "demand_kw": 279.2
     },
     {
       "building": "laboratory",
       "horizon_hours": 78,
-      "target_time": "2026-12-21T23:00:00Z",
-      "demand_kw": 279.31
+      "target_time": "2026-12-22T00:00:00Z",
+      "demand_kw": 275.04
     },
     {
       "building": "laboratory",
       "horizon_hours": 79,
-      "target_time": "2026-12-22T00:00:00Z",
-      "demand_kw": 275.13
+      "target_time": "2026-12-22T01:00:00Z",
+      "demand_kw": 275.17
     },
     {
       "building": "laboratory",
       "horizon_hours": 80,
-      "target_time": "2026-12-22T01:00:00Z",
-      "demand_kw": 275.24
+      "target_time": "2026-12-22T02:00:00Z",
+      "demand_kw": 277.65
     },
     {
       "building": "laboratory",
       "horizon_hours": 81,
-      "target_time": "2026-12-22T02:00:00Z",
-      "demand_kw": 277.73
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 82,
       "target_time": "2026-12-22T03:00:00Z",
-      "demand_kw": 276.61
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 83,
-      "target_time": "2026-12-22T04:00:00Z",
-      "demand_kw": 274.82
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 84,
-      "target_time": "2026-12-22T05:00:00Z",
-      "demand_kw": 278.39
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 85,
-      "target_time": "2026-12-22T06:00:00Z",
-      "demand_kw": 277.95
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 86,
-      "target_time": "2026-12-22T07:00:00Z",
-      "demand_kw": 282.09
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 87,
-      "target_time": "2026-12-22T08:00:00Z",
-      "demand_kw": 282.19
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 88,
-      "target_time": "2026-12-22T09:00:00Z",
-      "demand_kw": 283.74
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 89,
-      "target_time": "2026-12-22T10:00:00Z",
-      "demand_kw": 283.94
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 90,
-      "target_time": "2026-12-22T11:00:00Z",
-      "demand_kw": 287.17
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 91,
-      "target_time": "2026-12-22T12:00:00Z",
-      "demand_kw": 286.67
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 92,
-      "target_time": "2026-12-22T13:00:00Z",
-      "demand_kw": 287.03
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 93,
-      "target_time": "2026-12-22T14:00:00Z",
-      "demand_kw": 287.28
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 94,
-      "target_time": "2026-12-22T15:00:00Z",
-      "demand_kw": 286.2
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 95,
-      "target_time": "2026-12-22T16:00:00Z",
-      "demand_kw": 284.02
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 96,
-      "target_time": "2026-12-22T17:00:00Z",
-      "demand_kw": 286.38
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 97,
-      "target_time": "2026-12-22T18:00:00Z",
-      "demand_kw": 285.01
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 98,
-      "target_time": "2026-12-22T19:00:00Z",
-      "demand_kw": 284.88
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 99,
-      "target_time": "2026-12-22T20:00:00Z",
-      "demand_kw": 282.98
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 100,
-      "target_time": "2026-12-22T21:00:00Z",
-      "demand_kw": 278.31
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 101,
-      "target_time": "2026-12-22T22:00:00Z",
-      "demand_kw": 276.54
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 102,
-      "target_time": "2026-12-22T23:00:00Z",
-      "demand_kw": 274.2
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 103,
-      "target_time": "2026-12-23T00:00:00Z",
-      "demand_kw": 268.8
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 104,
-      "target_time": "2026-12-23T01:00:00Z",
-      "demand_kw": 268.11
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 105,
-      "target_time": "2026-12-23T02:00:00Z",
-      "demand_kw": 269.58
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 106,
-      "target_time": "2026-12-23T03:00:00Z",
-      "demand_kw": 267.24
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 107,
-      "target_time": "2026-12-23T04:00:00Z",
-      "demand_kw": 264.34
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 108,
-      "target_time": "2026-12-23T05:00:00Z",
-      "demand_kw": 266.77
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 109,
-      "target_time": "2026-12-23T06:00:00Z",
-      "demand_kw": 265.1
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 110,
-      "target_time": "2026-12-23T07:00:00Z",
-      "demand_kw": 268.24
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 111,
-      "target_time": "2026-12-23T08:00:00Z",
-      "demand_kw": 266.42
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 112,
-      "target_time": "2026-12-23T09:00:00Z",
-      "demand_kw": 266.43
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 113,
-      "target_time": "2026-12-23T10:00:00Z",
-      "demand_kw": 264.67
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 114,
-      "target_time": "2026-12-23T11:00:00Z",
-      "demand_kw": 266.58
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 115,
-      "target_time": "2026-12-23T12:00:00Z",
-      "demand_kw": 264.47
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 116,
-      "target_time": "2026-12-23T13:00:00Z",
-      "demand_kw": 265.15
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 117,
-      "target_time": "2026-12-23T14:00:00Z",
-      "demand_kw": 268.05
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 118,
-      "target_time": "2026-12-23T15:00:00Z",
-      "demand_kw": 269.5
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 119,
-      "target_time": "2026-12-23T16:00:00Z",
-      "demand_kw": 269.54
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 120,
-      "target_time": "2026-12-23T17:00:00Z",
-      "demand_kw": 275.07
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 121,
-      "target_time": "2026-12-23T18:00:00Z",
-      "demand_kw": 274.94
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 122,
-      "target_time": "2026-12-23T19:00:00Z",
-      "demand_kw": 275.59
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 123,
-      "target_time": "2026-12-23T20:00:00Z",
-      "demand_kw": 273.42
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 124,
-      "target_time": "2026-12-23T21:00:00Z",
-      "demand_kw": 267.69
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 125,
-      "target_time": "2026-12-23T22:00:00Z",
-      "demand_kw": 264.59
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 126,
-      "target_time": "2026-12-23T23:00:00Z",
-      "demand_kw": 261.56
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 127,
-      "target_time": "2026-12-24T00:00:00Z",
-      "demand_kw": 254.49
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 128,
-      "target_time": "2026-12-24T01:00:00Z",
-      "demand_kw": 252.51
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 129,
-      "target_time": "2026-12-24T02:00:00Z",
-      "demand_kw": 253.29
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 130,
-      "target_time": "2026-12-24T03:00:00Z",
-      "demand_kw": 250.42
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 131,
-      "target_time": "2026-12-24T04:00:00Z",
-      "demand_kw": 246.85
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 132,
-      "target_time": "2026-12-24T05:00:00Z",
-      "demand_kw": 249.1
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 133,
-      "target_time": "2026-12-24T06:00:00Z",
-      "demand_kw": 247.11
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 134,
-      "target_time": "2026-12-24T07:00:00Z",
-      "demand_kw": 251.08
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 135,
-      "target_time": "2026-12-24T08:00:00Z",
-      "demand_kw": 251.77
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 136,
-      "target_time": "2026-12-24T09:00:00Z",
-      "demand_kw": 255.34
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 137,
-      "target_time": "2026-12-24T10:00:00Z",
-      "demand_kw": 254.31
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 138,
-      "target_time": "2026-12-24T11:00:00Z",
-      "demand_kw": 256.42
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 139,
-      "target_time": "2026-12-24T12:00:00Z",
-      "demand_kw": 255.3
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 140,
-      "target_time": "2026-12-24T13:00:00Z",
-      "demand_kw": 255.74
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 141,
-      "target_time": "2026-12-24T14:00:00Z",
-      "demand_kw": 258.88
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 142,
-      "target_time": "2026-12-24T15:00:00Z",
-      "demand_kw": 261.25
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 143,
-      "target_time": "2026-12-24T16:00:00Z",
-      "demand_kw": 263.42
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 144,
-      "target_time": "2026-12-24T17:00:00Z",
-      "demand_kw": 270.27
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 145,
-      "target_time": "2026-12-24T18:00:00Z",
-      "demand_kw": 273.72
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 146,
-      "target_time": "2026-12-24T19:00:00Z",
       "demand_kw": 276.53
     },
     {
       "building": "laboratory",
-      "horizon_hours": 147,
+      "horizon_hours": 82,
+      "target_time": "2026-12-22T04:00:00Z",
+      "demand_kw": 274.76
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 83,
+      "target_time": "2026-12-22T05:00:00Z",
+      "demand_kw": 278.3
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 84,
+      "target_time": "2026-12-22T06:00:00Z",
+      "demand_kw": 277.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 85,
+      "target_time": "2026-12-22T07:00:00Z",
+      "demand_kw": 281.99
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 86,
+      "target_time": "2026-12-22T08:00:00Z",
+      "demand_kw": 282.08
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 87,
+      "target_time": "2026-12-22T09:00:00Z",
+      "demand_kw": 283.62
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 88,
+      "target_time": "2026-12-22T10:00:00Z",
+      "demand_kw": 283.8
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 89,
+      "target_time": "2026-12-22T11:00:00Z",
+      "demand_kw": 287.02
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 90,
+      "target_time": "2026-12-22T12:00:00Z",
+      "demand_kw": 286.51
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 91,
+      "target_time": "2026-12-22T13:00:00Z",
+      "demand_kw": 286.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 92,
+      "target_time": "2026-12-22T14:00:00Z",
+      "demand_kw": 287.12
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 93,
+      "target_time": "2026-12-22T15:00:00Z",
+      "demand_kw": 286.05
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 94,
+      "target_time": "2026-12-22T16:00:00Z",
+      "demand_kw": 283.89
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 95,
+      "target_time": "2026-12-22T17:00:00Z",
+      "demand_kw": 286.24
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 96,
+      "target_time": "2026-12-22T18:00:00Z",
+      "demand_kw": 284.84
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 97,
+      "target_time": "2026-12-22T19:00:00Z",
+      "demand_kw": 284.67
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 98,
+      "target_time": "2026-12-22T20:00:00Z",
+      "demand_kw": 282.75
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 99,
+      "target_time": "2026-12-22T21:00:00Z",
+      "demand_kw": 278.07
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 100,
+      "target_time": "2026-12-22T22:00:00Z",
+      "demand_kw": 276.27
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 101,
+      "target_time": "2026-12-22T23:00:00Z",
+      "demand_kw": 273.92
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 102,
+      "target_time": "2026-12-23T00:00:00Z",
+      "demand_kw": 268.57
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 103,
+      "target_time": "2026-12-23T01:00:00Z",
+      "demand_kw": 267.84
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 104,
+      "target_time": "2026-12-23T02:00:00Z",
+      "demand_kw": 269.3
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 105,
+      "target_time": "2026-12-23T03:00:00Z",
+      "demand_kw": 266.97
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 106,
+      "target_time": "2026-12-23T04:00:00Z",
+      "demand_kw": 264.05
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 107,
+      "target_time": "2026-12-23T05:00:00Z",
+      "demand_kw": 266.45
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 108,
+      "target_time": "2026-12-23T06:00:00Z",
+      "demand_kw": 264.78
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 109,
+      "target_time": "2026-12-23T07:00:00Z",
+      "demand_kw": 267.89
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 110,
+      "target_time": "2026-12-23T08:00:00Z",
+      "demand_kw": 266.07
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 111,
+      "target_time": "2026-12-23T09:00:00Z",
+      "demand_kw": 266.08
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 112,
+      "target_time": "2026-12-23T10:00:00Z",
+      "demand_kw": 264.29
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 113,
+      "target_time": "2026-12-23T11:00:00Z",
+      "demand_kw": 266.17
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 114,
+      "target_time": "2026-12-23T12:00:00Z",
+      "demand_kw": 264.06
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 115,
+      "target_time": "2026-12-23T13:00:00Z",
+      "demand_kw": 264.73
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 116,
+      "target_time": "2026-12-23T14:00:00Z",
+      "demand_kw": 267.55
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 117,
+      "target_time": "2026-12-23T15:00:00Z",
+      "demand_kw": 268.97
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 118,
+      "target_time": "2026-12-23T16:00:00Z",
+      "demand_kw": 269.02
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 119,
+      "target_time": "2026-12-23T17:00:00Z",
+      "demand_kw": 274.49
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 120,
+      "target_time": "2026-12-23T18:00:00Z",
+      "demand_kw": 274.41
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 121,
+      "target_time": "2026-12-23T19:00:00Z",
+      "demand_kw": 275.05
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 122,
+      "target_time": "2026-12-23T20:00:00Z",
+      "demand_kw": 272.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 123,
+      "target_time": "2026-12-23T21:00:00Z",
+      "demand_kw": 267.12
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 124,
+      "target_time": "2026-12-23T22:00:00Z",
+      "demand_kw": 264.0
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 125,
+      "target_time": "2026-12-23T23:00:00Z",
+      "demand_kw": 260.97
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 126,
+      "target_time": "2026-12-24T00:00:00Z",
+      "demand_kw": 253.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 127,
+      "target_time": "2026-12-24T01:00:00Z",
+      "demand_kw": 251.88
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 128,
+      "target_time": "2026-12-24T02:00:00Z",
+      "demand_kw": 252.66
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 129,
+      "target_time": "2026-12-24T03:00:00Z",
+      "demand_kw": 249.79
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 130,
+      "target_time": "2026-12-24T04:00:00Z",
+      "demand_kw": 246.24
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 131,
+      "target_time": "2026-12-24T05:00:00Z",
+      "demand_kw": 248.52
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 132,
+      "target_time": "2026-12-24T06:00:00Z",
+      "demand_kw": 246.54
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 133,
+      "target_time": "2026-12-24T07:00:00Z",
+      "demand_kw": 250.52
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 134,
+      "target_time": "2026-12-24T08:00:00Z",
+      "demand_kw": 251.25
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 135,
+      "target_time": "2026-12-24T09:00:00Z",
+      "demand_kw": 254.81
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 136,
+      "target_time": "2026-12-24T10:00:00Z",
+      "demand_kw": 253.74
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 137,
+      "target_time": "2026-12-24T11:00:00Z",
+      "demand_kw": 255.84
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 138,
+      "target_time": "2026-12-24T12:00:00Z",
+      "demand_kw": 254.73
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 139,
+      "target_time": "2026-12-24T13:00:00Z",
+      "demand_kw": 255.21
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 140,
+      "target_time": "2026-12-24T14:00:00Z",
+      "demand_kw": 258.42
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 141,
+      "target_time": "2026-12-24T15:00:00Z",
+      "demand_kw": 260.81
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 142,
+      "target_time": "2026-12-24T16:00:00Z",
+      "demand_kw": 262.98
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 143,
+      "target_time": "2026-12-24T17:00:00Z",
+      "demand_kw": 269.84
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 144,
+      "target_time": "2026-12-24T18:00:00Z",
+      "demand_kw": 273.0
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 145,
+      "target_time": "2026-12-24T19:00:00Z",
+      "demand_kw": 275.95
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 146,
       "target_time": "2026-12-24T20:00:00Z",
-      "demand_kw": 276.36
+      "demand_kw": 275.82
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 147,
+      "target_time": "2026-12-24T21:00:00Z",
+      "demand_kw": 272.29
     },
     {
       "building": "laboratory",
       "horizon_hours": 148,
-      "target_time": "2026-12-24T21:00:00Z",
-      "demand_kw": 272.75
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 149,
       "target_time": "2026-12-24T22:00:00Z",
-      "demand_kw": 271.53
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 150,
-      "target_time": "2026-12-24T23:00:00Z",
-      "demand_kw": 269.79
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 151,
-      "target_time": "2026-12-25T00:00:00Z",
-      "demand_kw": 265.31
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 152,
-      "target_time": "2026-12-25T01:00:00Z",
-      "demand_kw": 265.41
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 153,
-      "target_time": "2026-12-25T02:00:00Z",
-      "demand_kw": 267.45
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 154,
-      "target_time": "2026-12-25T03:00:00Z",
-      "demand_kw": 261.22
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 155,
-      "target_time": "2026-12-25T04:00:00Z",
-      "demand_kw": 259.22
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 156,
-      "target_time": "2026-12-25T05:00:00Z",
-      "demand_kw": 256.89
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 157,
-      "target_time": "2026-12-25T06:00:00Z",
-      "demand_kw": 255.0
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 158,
-      "target_time": "2026-12-25T07:00:00Z",
-      "demand_kw": 260.62
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 159,
-      "target_time": "2026-12-25T08:00:00Z",
-      "demand_kw": 260.89
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 160,
-      "target_time": "2026-12-25T09:00:00Z",
-      "demand_kw": 264.03
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 161,
-      "target_time": "2026-12-25T10:00:00Z",
-      "demand_kw": 263.91
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 162,
-      "target_time": "2026-12-25T11:00:00Z",
-      "demand_kw": 266.22
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 163,
-      "target_time": "2026-12-25T12:00:00Z",
-      "demand_kw": 266.65
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 164,
-      "target_time": "2026-12-25T13:00:00Z",
-      "demand_kw": 270.98
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 165,
-      "target_time": "2026-12-25T14:00:00Z",
-      "demand_kw": 269.22
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 166,
-      "target_time": "2026-12-25T15:00:00Z",
-      "demand_kw": 273.51
-    },
-    {
-      "building": "laboratory",
-      "horizon_hours": 167,
-      "target_time": "2026-12-25T16:00:00Z",
       "demand_kw": 271.09
     },
     {
       "building": "laboratory",
-      "horizon_hours": 168,
+      "horizon_hours": 149,
+      "target_time": "2026-12-24T23:00:00Z",
+      "demand_kw": 269.3
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 150,
+      "target_time": "2026-12-25T00:00:00Z",
+      "demand_kw": 264.81
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 151,
+      "target_time": "2026-12-25T01:00:00Z",
+      "demand_kw": 264.93
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 152,
+      "target_time": "2026-12-25T02:00:00Z",
+      "demand_kw": 267.01
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 153,
+      "target_time": "2026-12-25T03:00:00Z",
+      "demand_kw": 265.17
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 154,
+      "target_time": "2026-12-25T04:00:00Z",
+      "demand_kw": 266.0
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 155,
+      "target_time": "2026-12-25T05:00:00Z",
+      "demand_kw": 261.93
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 156,
+      "target_time": "2026-12-25T06:00:00Z",
+      "demand_kw": 257.35
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 157,
+      "target_time": "2026-12-25T07:00:00Z",
+      "demand_kw": 260.06
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 158,
+      "target_time": "2026-12-25T08:00:00Z",
+      "demand_kw": 260.39
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 159,
+      "target_time": "2026-12-25T09:00:00Z",
+      "demand_kw": 263.59
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 160,
+      "target_time": "2026-12-25T10:00:00Z",
+      "demand_kw": 263.51
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 161,
+      "target_time": "2026-12-25T11:00:00Z",
+      "demand_kw": 265.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 162,
+      "target_time": "2026-12-25T12:00:00Z",
+      "demand_kw": 266.24
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 163,
+      "target_time": "2026-12-25T13:00:00Z",
+      "demand_kw": 270.52
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 164,
+      "target_time": "2026-12-25T14:00:00Z",
+      "demand_kw": 268.97
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 165,
+      "target_time": "2026-12-25T15:00:00Z",
+      "demand_kw": 273.26
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 166,
+      "target_time": "2026-12-25T16:00:00Z",
+      "demand_kw": 271.06
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 167,
       "target_time": "2026-12-25T17:00:00Z",
-      "demand_kw": 277.92
+      "demand_kw": 279.87
+    },
+    {
+      "building": "laboratory",
+      "horizon_hours": 168,
+      "target_time": "2026-12-25T18:00:00Z",
+      "demand_kw": 280.35
     },
     {
       "building": "recreation",
       "horizon_hours": 1,
-      "target_time": "2026-12-18T18:00:00Z",
-      "demand_kw": 181.29
+      "target_time": "2026-12-18T19:00:00Z",
+      "demand_kw": 189.31
     },
     {
       "building": "recreation",
       "horizon_hours": 2,
-      "target_time": "2026-12-18T19:00:00Z",
-      "demand_kw": 189.41
+      "target_time": "2026-12-18T20:00:00Z",
+      "demand_kw": 221.51
     },
     {
       "building": "recreation",
       "horizon_hours": 3,
-      "target_time": "2026-12-18T20:00:00Z",
-      "demand_kw": 221.56
+      "target_time": "2026-12-18T21:00:00Z",
+      "demand_kw": 242.32
     },
     {
       "building": "recreation",
       "horizon_hours": 4,
-      "target_time": "2026-12-18T21:00:00Z",
-      "demand_kw": 242.09
+      "target_time": "2026-12-18T22:00:00Z",
+      "demand_kw": 271.39
     },
     {
       "building": "recreation",
       "horizon_hours": 5,
-      "target_time": "2026-12-18T22:00:00Z",
-      "demand_kw": 271.47
+      "target_time": "2026-12-18T23:00:00Z",
+      "demand_kw": 284.13
     },
     {
       "building": "recreation",
       "horizon_hours": 6,
-      "target_time": "2026-12-18T23:00:00Z",
-      "demand_kw": 284.41
+      "target_time": "2026-12-19T00:00:00Z",
+      "demand_kw": 271.55
     },
     {
       "building": "recreation",
       "horizon_hours": 7,
-      "target_time": "2026-12-19T00:00:00Z",
-      "demand_kw": 271.54
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 8,
       "target_time": "2026-12-19T01:00:00Z",
       "demand_kw": 254.19
     },
     {
       "building": "recreation",
-      "horizon_hours": 9,
+      "horizon_hours": 8,
       "target_time": "2026-12-19T02:00:00Z",
-      "demand_kw": 226.97
+      "demand_kw": 227.12
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 9,
+      "target_time": "2026-12-19T03:00:00Z",
+      "demand_kw": 201.71
     },
     {
       "building": "recreation",
       "horizon_hours": 10,
-      "target_time": "2026-12-19T03:00:00Z",
-      "demand_kw": 201.41
+      "target_time": "2026-12-19T04:00:00Z",
+      "demand_kw": 185.39
     },
     {
       "building": "recreation",
       "horizon_hours": 11,
-      "target_time": "2026-12-19T04:00:00Z",
-      "demand_kw": 185.19
+      "target_time": "2026-12-19T05:00:00Z",
+      "demand_kw": 164.89
     },
     {
       "building": "recreation",
       "horizon_hours": 12,
-      "target_time": "2026-12-19T05:00:00Z",
-      "demand_kw": 164.94
+      "target_time": "2026-12-19T06:00:00Z",
+      "demand_kw": 173.44
     },
     {
       "building": "recreation",
       "horizon_hours": 13,
-      "target_time": "2026-12-19T06:00:00Z",
-      "demand_kw": 173.36
+      "target_time": "2026-12-19T07:00:00Z",
+      "demand_kw": 175.28
     },
     {
       "building": "recreation",
       "horizon_hours": 14,
-      "target_time": "2026-12-19T07:00:00Z",
-      "demand_kw": 174.74
+      "target_time": "2026-12-19T08:00:00Z",
+      "demand_kw": 180.54
     },
     {
       "building": "recreation",
       "horizon_hours": 15,
-      "target_time": "2026-12-19T08:00:00Z",
-      "demand_kw": 180.56
+      "target_time": "2026-12-19T09:00:00Z",
+      "demand_kw": 187.27
     },
     {
       "building": "recreation",
       "horizon_hours": 16,
-      "target_time": "2026-12-19T09:00:00Z",
-      "demand_kw": 187.17
+      "target_time": "2026-12-19T10:00:00Z",
+      "demand_kw": 197.34
     },
     {
       "building": "recreation",
       "horizon_hours": 17,
-      "target_time": "2026-12-19T10:00:00Z",
-      "demand_kw": 197.22
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 18,
       "target_time": "2026-12-19T11:00:00Z",
       "demand_kw": 214.76
     },
     {
       "building": "recreation",
-      "horizon_hours": 19,
+      "horizon_hours": 18,
       "target_time": "2026-12-19T12:00:00Z",
-      "demand_kw": 226.67
+      "demand_kw": 226.78
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 19,
+      "target_time": "2026-12-19T13:00:00Z",
+      "demand_kw": 244.59
     },
     {
       "building": "recreation",
       "horizon_hours": 20,
-      "target_time": "2026-12-19T13:00:00Z",
-      "demand_kw": 244.22
+      "target_time": "2026-12-19T14:00:00Z",
+      "demand_kw": 258.31
     },
     {
       "building": "recreation",
       "horizon_hours": 21,
-      "target_time": "2026-12-19T14:00:00Z",
-      "demand_kw": 258.02
+      "target_time": "2026-12-19T15:00:00Z",
+      "demand_kw": 264.0
     },
     {
       "building": "recreation",
       "horizon_hours": 22,
-      "target_time": "2026-12-19T15:00:00Z",
-      "demand_kw": 263.69
+      "target_time": "2026-12-19T16:00:00Z",
+      "demand_kw": 278.31
     },
     {
       "building": "recreation",
       "horizon_hours": 23,
-      "target_time": "2026-12-19T16:00:00Z",
-      "demand_kw": 277.92
+      "target_time": "2026-12-19T17:00:00Z",
+      "demand_kw": 285.29
     },
     {
       "building": "recreation",
       "horizon_hours": 24,
-      "target_time": "2026-12-19T17:00:00Z",
-      "demand_kw": 285.47
+      "target_time": "2026-12-19T18:00:00Z",
+      "demand_kw": 285.51
     },
     {
       "building": "recreation",
       "horizon_hours": 25,
-      "target_time": "2026-12-19T18:00:00Z",
-      "demand_kw": 285.22
+      "target_time": "2026-12-19T19:00:00Z",
+      "demand_kw": 285.47
     },
     {
       "building": "recreation",
       "horizon_hours": 26,
-      "target_time": "2026-12-19T19:00:00Z",
-      "demand_kw": 285.26
+      "target_time": "2026-12-19T20:00:00Z",
+      "demand_kw": 279.02
     },
     {
       "building": "recreation",
       "horizon_hours": 27,
-      "target_time": "2026-12-19T20:00:00Z",
-      "demand_kw": 278.79
+      "target_time": "2026-12-19T21:00:00Z",
+      "demand_kw": 271.21
     },
     {
       "building": "recreation",
       "horizon_hours": 28,
-      "target_time": "2026-12-19T21:00:00Z",
-      "demand_kw": 271.06
+      "target_time": "2026-12-19T22:00:00Z",
+      "demand_kw": 257.53
     },
     {
       "building": "recreation",
       "horizon_hours": 29,
-      "target_time": "2026-12-19T22:00:00Z",
-      "demand_kw": 257.45
+      "target_time": "2026-12-19T23:00:00Z",
+      "demand_kw": 236.85
     },
     {
       "building": "recreation",
       "horizon_hours": 30,
-      "target_time": "2026-12-19T23:00:00Z",
-      "demand_kw": 236.75
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 31,
       "target_time": "2026-12-20T00:00:00Z",
       "demand_kw": 226.52
     },
     {
       "building": "recreation",
-      "horizon_hours": 32,
+      "horizon_hours": 31,
       "target_time": "2026-12-20T01:00:00Z",
-      "demand_kw": 224.63
+      "demand_kw": 224.75
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 32,
+      "target_time": "2026-12-20T02:00:00Z",
+      "demand_kw": 213.33
     },
     {
       "building": "recreation",
       "horizon_hours": 33,
-      "target_time": "2026-12-20T02:00:00Z",
-      "demand_kw": 213.15
+      "target_time": "2026-12-20T03:00:00Z",
+      "demand_kw": 205.58
     },
     {
       "building": "recreation",
       "horizon_hours": 34,
-      "target_time": "2026-12-20T03:00:00Z",
-      "demand_kw": 205.5
+      "target_time": "2026-12-20T04:00:00Z",
+      "demand_kw": 204.43
     },
     {
       "building": "recreation",
       "horizon_hours": 35,
-      "target_time": "2026-12-20T04:00:00Z",
-      "demand_kw": 204.35
+      "target_time": "2026-12-20T05:00:00Z",
+      "demand_kw": 184.13
     },
     {
       "building": "recreation",
       "horizon_hours": 36,
-      "target_time": "2026-12-20T05:00:00Z",
-      "demand_kw": 183.88
+      "target_time": "2026-12-20T06:00:00Z",
+      "demand_kw": 189.3
     },
     {
       "building": "recreation",
       "horizon_hours": 37,
-      "target_time": "2026-12-20T06:00:00Z",
-      "demand_kw": 189.04
+      "target_time": "2026-12-20T07:00:00Z",
+      "demand_kw": 189.95
     },
     {
       "building": "recreation",
       "horizon_hours": 38,
-      "target_time": "2026-12-20T07:00:00Z",
-      "demand_kw": 189.76
+      "target_time": "2026-12-20T08:00:00Z",
+      "demand_kw": 194.08
     },
     {
       "building": "recreation",
       "horizon_hours": 39,
-      "target_time": "2026-12-20T08:00:00Z",
-      "demand_kw": 193.95
+      "target_time": "2026-12-20T09:00:00Z",
+      "demand_kw": 200.0
     },
     {
       "building": "recreation",
       "horizon_hours": 40,
-      "target_time": "2026-12-20T09:00:00Z",
-      "demand_kw": 199.8
+      "target_time": "2026-12-20T10:00:00Z",
+      "demand_kw": 210.69
     },
     {
       "building": "recreation",
       "horizon_hours": 41,
-      "target_time": "2026-12-20T10:00:00Z",
-      "demand_kw": 210.58
+      "target_time": "2026-12-20T11:00:00Z",
+      "demand_kw": 234.15
     },
     {
       "building": "recreation",
       "horizon_hours": 42,
-      "target_time": "2026-12-20T11:00:00Z",
-      "demand_kw": 234.02
+      "target_time": "2026-12-20T12:00:00Z",
+      "demand_kw": 245.65
     },
     {
       "building": "recreation",
       "horizon_hours": 43,
-      "target_time": "2026-12-20T12:00:00Z",
-      "demand_kw": 245.48
+      "target_time": "2026-12-20T13:00:00Z",
+      "demand_kw": 264.23
     },
     {
       "building": "recreation",
       "horizon_hours": 44,
-      "target_time": "2026-12-20T13:00:00Z",
-      "demand_kw": 264.25
+      "target_time": "2026-12-20T14:00:00Z",
+      "demand_kw": 276.83
     },
     {
       "building": "recreation",
       "horizon_hours": 45,
-      "target_time": "2026-12-20T14:00:00Z",
-      "demand_kw": 277.03
+      "target_time": "2026-12-20T15:00:00Z",
+      "demand_kw": 273.0
     },
     {
       "building": "recreation",
       "horizon_hours": 46,
-      "target_time": "2026-12-20T15:00:00Z",
-      "demand_kw": 272.99
+      "target_time": "2026-12-20T16:00:00Z",
+      "demand_kw": 282.9
     },
     {
       "building": "recreation",
       "horizon_hours": 47,
-      "target_time": "2026-12-20T16:00:00Z",
-      "demand_kw": 282.93
+      "target_time": "2026-12-20T17:00:00Z",
+      "demand_kw": 286.83
     },
     {
       "building": "recreation",
       "horizon_hours": 48,
-      "target_time": "2026-12-20T17:00:00Z",
-      "demand_kw": 286.87
+      "target_time": "2026-12-20T18:00:00Z",
+      "demand_kw": 281.39
     },
     {
       "building": "recreation",
       "horizon_hours": 49,
-      "target_time": "2026-12-20T18:00:00Z",
-      "demand_kw": 281.48
+      "target_time": "2026-12-20T19:00:00Z",
+      "demand_kw": 276.59
     },
     {
       "building": "recreation",
       "horizon_hours": 50,
-      "target_time": "2026-12-20T19:00:00Z",
-      "demand_kw": 276.7
+      "target_time": "2026-12-20T20:00:00Z",
+      "demand_kw": 269.94
     },
     {
       "building": "recreation",
       "horizon_hours": 51,
-      "target_time": "2026-12-20T20:00:00Z",
-      "demand_kw": 270.14
+      "target_time": "2026-12-20T21:00:00Z",
+      "demand_kw": 259.9
     },
     {
       "building": "recreation",
       "horizon_hours": 52,
-      "target_time": "2026-12-20T21:00:00Z",
-      "demand_kw": 260.17
+      "target_time": "2026-12-20T22:00:00Z",
+      "demand_kw": 247.69
     },
     {
       "building": "recreation",
       "horizon_hours": 53,
-      "target_time": "2026-12-20T22:00:00Z",
-      "demand_kw": 247.93
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 54,
       "target_time": "2026-12-20T23:00:00Z",
-      "demand_kw": 230.13
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 55,
-      "target_time": "2026-12-21T00:00:00Z",
-      "demand_kw": 210.34
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 56,
-      "target_time": "2026-12-21T01:00:00Z",
-      "demand_kw": 197.03
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 57,
-      "target_time": "2026-12-21T02:00:00Z",
-      "demand_kw": 184.91
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 58,
-      "target_time": "2026-12-21T03:00:00Z",
-      "demand_kw": 178.25
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 59,
-      "target_time": "2026-12-21T04:00:00Z",
-      "demand_kw": 175.86
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 60,
-      "target_time": "2026-12-21T05:00:00Z",
-      "demand_kw": 161.24
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 61,
-      "target_time": "2026-12-21T06:00:00Z",
-      "demand_kw": 163.23
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 62,
-      "target_time": "2026-12-21T07:00:00Z",
-      "demand_kw": 166.29
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 63,
-      "target_time": "2026-12-21T08:00:00Z",
-      "demand_kw": 168.46
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 64,
-      "target_time": "2026-12-21T09:00:00Z",
-      "demand_kw": 172.0
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 65,
-      "target_time": "2026-12-21T10:00:00Z",
-      "demand_kw": 181.69
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 66,
-      "target_time": "2026-12-21T11:00:00Z",
-      "demand_kw": 214.83
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 67,
-      "target_time": "2026-12-21T12:00:00Z",
-      "demand_kw": 244.76
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 68,
-      "target_time": "2026-12-21T13:00:00Z",
-      "demand_kw": 218.81
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 69,
-      "target_time": "2026-12-21T14:00:00Z",
-      "demand_kw": 187.07
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 70,
-      "target_time": "2026-12-21T15:00:00Z",
-      "demand_kw": 170.4
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 71,
-      "target_time": "2026-12-21T16:00:00Z",
-      "demand_kw": 164.47
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 72,
-      "target_time": "2026-12-21T17:00:00Z",
-      "demand_kw": 159.75
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 73,
-      "target_time": "2026-12-21T18:00:00Z",
-      "demand_kw": 166.33
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 74,
-      "target_time": "2026-12-21T19:00:00Z",
-      "demand_kw": 178.06
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 75,
-      "target_time": "2026-12-21T20:00:00Z",
-      "demand_kw": 205.67
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 76,
-      "target_time": "2026-12-21T21:00:00Z",
-      "demand_kw": 234.05
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 77,
-      "target_time": "2026-12-21T22:00:00Z",
-      "demand_kw": 261.36
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 78,
-      "target_time": "2026-12-21T23:00:00Z",
-      "demand_kw": 269.82
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 79,
-      "target_time": "2026-12-22T00:00:00Z",
-      "demand_kw": 267.45
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 80,
-      "target_time": "2026-12-22T01:00:00Z",
-      "demand_kw": 257.45
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 81,
-      "target_time": "2026-12-22T02:00:00Z",
-      "demand_kw": 232.61
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 82,
-      "target_time": "2026-12-22T03:00:00Z",
-      "demand_kw": 212.76
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 83,
-      "target_time": "2026-12-22T04:00:00Z",
-      "demand_kw": 191.97
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 84,
-      "target_time": "2026-12-22T05:00:00Z",
-      "demand_kw": 166.29
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 85,
-      "target_time": "2026-12-22T06:00:00Z",
-      "demand_kw": 171.6
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 86,
-      "target_time": "2026-12-22T07:00:00Z",
-      "demand_kw": 176.15
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 87,
-      "target_time": "2026-12-22T08:00:00Z",
-      "demand_kw": 179.14
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 88,
-      "target_time": "2026-12-22T09:00:00Z",
-      "demand_kw": 182.4
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 89,
-      "target_time": "2026-12-22T10:00:00Z",
-      "demand_kw": 192.61
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 90,
-      "target_time": "2026-12-22T11:00:00Z",
-      "demand_kw": 229.67
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 91,
-      "target_time": "2026-12-22T12:00:00Z",
-      "demand_kw": 257.0
-    },
-    {
-      "building": "recreation",
-      "horizon_hours": 92,
-      "target_time": "2026-12-22T13:00:00Z",
       "demand_kw": 229.88
     },
     {
       "building": "recreation",
-      "horizon_hours": 93,
+      "horizon_hours": 54,
+      "target_time": "2026-12-21T00:00:00Z",
+      "demand_kw": 210.02
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 55,
+      "target_time": "2026-12-21T01:00:00Z",
+      "demand_kw": 196.9
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 56,
+      "target_time": "2026-12-21T02:00:00Z",
+      "demand_kw": 184.74
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 57,
+      "target_time": "2026-12-21T03:00:00Z",
+      "demand_kw": 178.08
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 58,
+      "target_time": "2026-12-21T04:00:00Z",
+      "demand_kw": 175.79
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 59,
+      "target_time": "2026-12-21T05:00:00Z",
+      "demand_kw": 161.17
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 60,
+      "target_time": "2026-12-21T06:00:00Z",
+      "demand_kw": 163.15
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 61,
+      "target_time": "2026-12-21T07:00:00Z",
+      "demand_kw": 166.11
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 62,
+      "target_time": "2026-12-21T08:00:00Z",
+      "demand_kw": 168.24
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 63,
+      "target_time": "2026-12-21T09:00:00Z",
+      "demand_kw": 171.9
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 64,
+      "target_time": "2026-12-21T10:00:00Z",
+      "demand_kw": 181.55
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 65,
+      "target_time": "2026-12-21T11:00:00Z",
+      "demand_kw": 214.65
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 66,
+      "target_time": "2026-12-21T12:00:00Z",
+      "demand_kw": 244.52
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 67,
+      "target_time": "2026-12-21T13:00:00Z",
+      "demand_kw": 218.55
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 68,
+      "target_time": "2026-12-21T14:00:00Z",
+      "demand_kw": 186.83
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 69,
+      "target_time": "2026-12-21T15:00:00Z",
+      "demand_kw": 170.17
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 70,
+      "target_time": "2026-12-21T16:00:00Z",
+      "demand_kw": 164.21
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 71,
+      "target_time": "2026-12-21T17:00:00Z",
+      "demand_kw": 159.49
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 72,
+      "target_time": "2026-12-21T18:00:00Z",
+      "demand_kw": 166.28
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 73,
+      "target_time": "2026-12-21T19:00:00Z",
+      "demand_kw": 178.03
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 74,
+      "target_time": "2026-12-21T20:00:00Z",
+      "demand_kw": 205.63
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 75,
+      "target_time": "2026-12-21T21:00:00Z",
+      "demand_kw": 234.04
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 76,
+      "target_time": "2026-12-21T22:00:00Z",
+      "demand_kw": 261.35
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 77,
+      "target_time": "2026-12-21T23:00:00Z",
+      "demand_kw": 269.66
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 78,
+      "target_time": "2026-12-22T00:00:00Z",
+      "demand_kw": 267.04
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 79,
+      "target_time": "2026-12-22T01:00:00Z",
+      "demand_kw": 257.28
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 80,
+      "target_time": "2026-12-22T02:00:00Z",
+      "demand_kw": 232.58
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 81,
+      "target_time": "2026-12-22T03:00:00Z",
+      "demand_kw": 212.81
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 82,
+      "target_time": "2026-12-22T04:00:00Z",
+      "demand_kw": 191.99
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 83,
+      "target_time": "2026-12-22T05:00:00Z",
+      "demand_kw": 166.29
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 84,
+      "target_time": "2026-12-22T06:00:00Z",
+      "demand_kw": 171.57
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 85,
+      "target_time": "2026-12-22T07:00:00Z",
+      "demand_kw": 176.12
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 86,
+      "target_time": "2026-12-22T08:00:00Z",
+      "demand_kw": 179.09
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 87,
+      "target_time": "2026-12-22T09:00:00Z",
+      "demand_kw": 182.31
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 88,
+      "target_time": "2026-12-22T10:00:00Z",
+      "demand_kw": 192.5
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 89,
+      "target_time": "2026-12-22T11:00:00Z",
+      "demand_kw": 229.55
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 90,
+      "target_time": "2026-12-22T12:00:00Z",
+      "demand_kw": 256.91
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 91,
+      "target_time": "2026-12-22T13:00:00Z",
+      "demand_kw": 229.79
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 92,
       "target_time": "2026-12-22T14:00:00Z",
-      "demand_kw": 195.47
+      "demand_kw": 195.37
+    },
+    {
+      "building": "recreation",
+      "horizon_hours": 93,
+      "target_time": "2026-12-22T15:00:00Z",
+      "demand_kw": 174.17
     },
     {
       "building": "recreation",
       "horizon_hours": 94,
-      "target_time": "2026-12-22T15:00:00Z",
-      "demand_kw": 174.15
+      "target_time": "2026-12-22T16:00:00Z",
+      "demand_kw": 167.74
     },
     {
       "building": "recreation",
       "horizon_hours": 95,
-      "target_time": "2026-12-22T16:00:00Z",
-      "demand_kw": 167.71
+      "target_time": "2026-12-22T17:00:00Z",
+      "demand_kw": 156.44
     },
     {
       "building": "recreation",
       "horizon_hours": 96,
-      "target_time": "2026-12-22T17:00:00Z",
-      "demand_kw": 156.37
+      "target_time": "2026-12-22T18:00:00Z",
+      "demand_kw": 157.34
     },
     {
       "building": "recreation",
       "horizon_hours": 97,
-      "target_time": "2026-12-22T18:00:00Z",
-      "demand_kw": 157.44
+      "target_time": "2026-12-22T19:00:00Z",
+      "demand_kw": 165.96
     },
     {
       "building": "recreation",
       "horizon_hours": 98,
-      "target_time": "2026-12-22T19:00:00Z",
-      "demand_kw": 166.02
+      "target_time": "2026-12-22T20:00:00Z",
+      "demand_kw": 188.32
     },
     {
       "building": "recreation",
       "horizon_hours": 99,
-      "target_time": "2026-12-22T20:00:00Z",
-      "demand_kw": 188.4
+      "target_time": "2026-12-22T21:00:00Z",
+      "demand_kw": 213.65
     },
     {
       "building": "recreation",
       "horizon_hours": 100,
-      "target_time": "2026-12-22T21:00:00Z",
-      "demand_kw": 213.77
+      "target_time": "2026-12-22T22:00:00Z",
+      "demand_kw": 241.29
     },
     {
       "building": "recreation",
       "horizon_hours": 101,
-      "target_time": "2026-12-22T22:00:00Z",
-      "demand_kw": 241.51
+      "target_time": "2026-12-22T23:00:00Z",
+      "demand_kw": 251.91
     },
     {
       "building": "recreation",
       "horizon_hours": 102,
-      "target_time": "2026-12-22T23:00:00Z",
-      "demand_kw": 252.2
+      "target_time": "2026-12-23T00:00:00Z",
+      "demand_kw": 254.66
     },
     {
       "building": "recreation",
       "horizon_hours": 103,
-      "target_time": "2026-12-23T00:00:00Z",
-      "demand_kw": 254.88
+      "target_time": "2026-12-23T01:00:00Z",
+      "demand_kw": 237.67
     },
     {
       "building": "recreation",
       "horizon_hours": 104,
-      "target_time": "2026-12-23T01:00:00Z",
-      "demand_kw": 237.82
+      "target_time": "2026-12-23T02:00:00Z",
+      "demand_kw": 209.51
     },
     {
       "building": "recreation",
       "horizon_hours": 105,
-      "target_time": "2026-12-23T02:00:00Z",
-      "demand_kw": 209.74
+      "target_time": "2026-12-23T03:00:00Z",
+      "demand_kw": 187.0
     },
     {
       "building": "recreation",
       "horizon_hours": 106,
-      "target_time": "2026-12-23T03:00:00Z",
-      "demand_kw": 187.14
+      "target_time": "2026-12-23T04:00:00Z",
+      "demand_kw": 163.08
     },
     {
       "building": "recreation",
       "horizon_hours": 107,
-      "target_time": "2026-12-23T04:00:00Z",
-      "demand_kw": 163.23
+      "target_time": "2026-12-23T05:00:00Z",
+      "demand_kw": 132.45
     },
     {
       "building": "recreation",
       "horizon_hours": 108,
-      "target_time": "2026-12-23T05:00:00Z",
-      "demand_kw": 132.64
+      "target_time": "2026-12-23T06:00:00Z",
+      "demand_kw": 134.59
     },
     {
       "building": "recreation",
       "horizon_hours": 109,
-      "target_time": "2026-12-23T06:00:00Z",
-      "demand_kw": 134.81
+      "target_time": "2026-12-23T07:00:00Z",
+      "demand_kw": 136.02
     },
     {
       "building": "recreation",
       "horizon_hours": 110,
-      "target_time": "2026-12-23T07:00:00Z",
-      "demand_kw": 136.28
+      "target_time": "2026-12-23T08:00:00Z",
+      "demand_kw": 133.15
     },
     {
       "building": "recreation",
       "horizon_hours": 111,
-      "target_time": "2026-12-23T08:00:00Z",
-      "demand_kw": 133.43
+      "target_time": "2026-12-23T09:00:00Z",
+      "demand_kw": 133.26
     },
     {
       "building": "recreation",
       "horizon_hours": 112,
-      "target_time": "2026-12-23T09:00:00Z",
-      "demand_kw": 133.56
+      "target_time": "2026-12-23T10:00:00Z",
+      "demand_kw": 137.05
     },
     {
       "building": "recreation",
       "horizon_hours": 113,
-      "target_time": "2026-12-23T10:00:00Z",
-      "demand_kw": 137.36
+      "target_time": "2026-12-23T11:00:00Z",
+      "demand_kw": 163.63
     },
     {
       "building": "recreation",
       "horizon_hours": 114,
-      "target_time": "2026-12-23T11:00:00Z",
-      "demand_kw": 164.02
+      "target_time": "2026-12-23T12:00:00Z",
+      "demand_kw": 184.54
     },
     {
       "building": "recreation",
       "horizon_hours": 115,
-      "target_time": "2026-12-23T12:00:00Z",
-      "demand_kw": 185.0
+      "target_time": "2026-12-23T13:00:00Z",
+      "demand_kw": 152.37
     },
     {
       "building": "recreation",
       "horizon_hours": 116,
-      "target_time": "2026-12-23T13:00:00Z",
-      "demand_kw": 152.78
+      "target_time": "2026-12-23T14:00:00Z",
+      "demand_kw": 116.9
     },
     {
       "building": "recreation",
       "horizon_hours": 117,
-      "target_time": "2026-12-23T14:00:00Z",
-      "demand_kw": 117.28
+      "target_time": "2026-12-23T15:00:00Z",
+      "demand_kw": 111.16
     },
     {
       "building": "recreation",
       "horizon_hours": 118,
-      "target_time": "2026-12-23T15:00:00Z",
-      "demand_kw": 111.56
+      "target_time": "2026-12-23T16:00:00Z",
+      "demand_kw": 113.28
     },
     {
       "building": "recreation",
       "horizon_hours": 119,
-      "target_time": "2026-12-23T16:00:00Z",
-      "demand_kw": 113.75
+      "target_time": "2026-12-23T17:00:00Z",
+      "demand_kw": 110.16
     },
     {
       "building": "recreation",
       "horizon_hours": 120,
-      "target_time": "2026-12-23T17:00:00Z",
-      "demand_kw": 110.67
+      "target_time": "2026-12-23T18:00:00Z",
+      "demand_kw": 119.77
     },
     {
       "building": "recreation",
       "horizon_hours": 121,
-      "target_time": "2026-12-23T18:00:00Z",
-      "demand_kw": 120.23
+      "target_time": "2026-12-23T19:00:00Z",
+      "demand_kw": 135.04
     },
     {
       "building": "recreation",
       "horizon_hours": 122,
-      "target_time": "2026-12-23T19:00:00Z",
-      "demand_kw": 135.49
+      "target_time": "2026-12-23T20:00:00Z",
+      "demand_kw": 160.46
     },
     {
       "building": "recreation",
       "horizon_hours": 123,
-      "target_time": "2026-12-23T20:00:00Z",
-      "demand_kw": 160.93
+      "target_time": "2026-12-23T21:00:00Z",
+      "demand_kw": 185.07
     },
     {
       "building": "recreation",
       "horizon_hours": 124,
-      "target_time": "2026-12-23T21:00:00Z",
-      "demand_kw": 185.6
+      "target_time": "2026-12-23T22:00:00Z",
+      "demand_kw": 211.18
     },
     {
       "building": "recreation",
       "horizon_hours": 125,
-      "target_time": "2026-12-23T22:00:00Z",
-      "demand_kw": 211.71
+      "target_time": "2026-12-23T23:00:00Z",
+      "demand_kw": 219.57
     },
     {
       "building": "recreation",
       "horizon_hours": 126,
-      "target_time": "2026-12-23T23:00:00Z",
-      "demand_kw": 220.1
+      "target_time": "2026-12-24T00:00:00Z",
+      "demand_kw": 218.11
     },
     {
       "building": "recreation",
       "horizon_hours": 127,
-      "target_time": "2026-12-24T00:00:00Z",
-      "demand_kw": 218.74
+      "target_time": "2026-12-24T01:00:00Z",
+      "demand_kw": 196.81
     },
     {
       "building": "recreation",
       "horizon_hours": 128,
-      "target_time": "2026-12-24T01:00:00Z",
-      "demand_kw": 197.59
+      "target_time": "2026-12-24T02:00:00Z",
+      "demand_kw": 165.8
     },
     {
       "building": "recreation",
       "horizon_hours": 129,
-      "target_time": "2026-12-24T02:00:00Z",
-      "demand_kw": 166.46
+      "target_time": "2026-12-24T03:00:00Z",
+      "demand_kw": 138.82
     },
     {
       "building": "recreation",
       "horizon_hours": 130,
-      "target_time": "2026-12-24T03:00:00Z",
-      "demand_kw": 139.57
+      "target_time": "2026-12-24T04:00:00Z",
+      "demand_kw": 110.53
     },
     {
       "building": "recreation",
       "horizon_hours": 131,
-      "target_time": "2026-12-24T04:00:00Z",
-      "demand_kw": 111.2
+      "target_time": "2026-12-24T05:00:00Z",
+      "demand_kw": 85.72
     },
     {
       "building": "recreation",
       "horizon_hours": 132,
-      "target_time": "2026-12-24T05:00:00Z",
-      "demand_kw": 86.36
+      "target_time": "2026-12-24T06:00:00Z",
+      "demand_kw": 88.3
     },
     {
       "building": "recreation",
       "horizon_hours": 133,
-      "target_time": "2026-12-24T06:00:00Z",
-      "demand_kw": 88.95
+      "target_time": "2026-12-24T07:00:00Z",
+      "demand_kw": 92.41
     },
     {
       "building": "recreation",
       "horizon_hours": 134,
-      "target_time": "2026-12-24T07:00:00Z",
-      "demand_kw": 93.04
+      "target_time": "2026-12-24T08:00:00Z",
+      "demand_kw": 97.04
     },
     {
       "building": "recreation",
       "horizon_hours": 135,
-      "target_time": "2026-12-24T08:00:00Z",
-      "demand_kw": 97.57
+      "target_time": "2026-12-24T09:00:00Z",
+      "demand_kw": 104.31
     },
     {
       "building": "recreation",
       "horizon_hours": 136,
-      "target_time": "2026-12-24T09:00:00Z",
-      "demand_kw": 104.86
+      "target_time": "2026-12-24T10:00:00Z",
+      "demand_kw": 111.38
     },
     {
       "building": "recreation",
       "horizon_hours": 137,
-      "target_time": "2026-12-24T10:00:00Z",
-      "demand_kw": 112.02
+      "target_time": "2026-12-24T11:00:00Z",
+      "demand_kw": 135.68
     },
     {
       "building": "recreation",
       "horizon_hours": 138,
-      "target_time": "2026-12-24T11:00:00Z",
-      "demand_kw": 136.65
+      "target_time": "2026-12-24T12:00:00Z",
+      "demand_kw": 156.11
     },
     {
       "building": "recreation",
       "horizon_hours": 139,
-      "target_time": "2026-12-24T12:00:00Z",
-      "demand_kw": 156.98
+      "target_time": "2026-12-24T13:00:00Z",
+      "demand_kw": 119.67
     },
     {
       "building": "recreation",
       "horizon_hours": 140,
-      "target_time": "2026-12-24T13:00:00Z",
-      "demand_kw": 120.31
+      "target_time": "2026-12-24T14:00:00Z",
+      "demand_kw": 78.5
     },
     {
       "building": "recreation",
       "horizon_hours": 141,
-      "target_time": "2026-12-24T14:00:00Z",
-      "demand_kw": 78.77
+      "target_time": "2026-12-24T15:00:00Z",
+      "demand_kw": 80.77
     },
     {
       "building": "recreation",
       "horizon_hours": 142,
-      "target_time": "2026-12-24T15:00:00Z",
-      "demand_kw": 81.2
+      "target_time": "2026-12-24T16:00:00Z",
+      "demand_kw": 87.58
     },
     {
       "building": "recreation",
       "horizon_hours": 143,
-      "target_time": "2026-12-24T16:00:00Z",
-      "demand_kw": 88.01
+      "target_time": "2026-12-24T17:00:00Z",
+      "demand_kw": 90.3
     },
     {
       "building": "recreation",
       "horizon_hours": 144,
-      "target_time": "2026-12-24T17:00:00Z",
-      "demand_kw": 90.65
+      "target_time": "2026-12-24T18:00:00Z",
+      "demand_kw": 106.47
     },
     {
       "building": "recreation",
       "horizon_hours": 145,
-      "target_time": "2026-12-24T18:00:00Z",
-      "demand_kw": 107.75
+      "target_time": "2026-12-24T19:00:00Z",
+      "demand_kw": 130.28
     },
     {
       "building": "recreation",
       "horizon_hours": 146,
-      "target_time": "2026-12-24T19:00:00Z",
-      "demand_kw": 131.13
+      "target_time": "2026-12-24T20:00:00Z",
+      "demand_kw": 157.1
     },
     {
       "building": "recreation",
       "horizon_hours": 147,
-      "target_time": "2026-12-24T20:00:00Z",
-      "demand_kw": 157.29
+      "target_time": "2026-12-24T21:00:00Z",
+      "demand_kw": 188.56
     },
     {
       "building": "recreation",
       "horizon_hours": 148,
-      "target_time": "2026-12-24T21:00:00Z",
-      "demand_kw": 188.3
+      "target_time": "2026-12-24T22:00:00Z",
+      "demand_kw": 220.04
     },
     {
       "building": "recreation",
       "horizon_hours": 149,
-      "target_time": "2026-12-24T22:00:00Z",
-      "demand_kw": 219.36
+      "target_time": "2026-12-24T23:00:00Z",
+      "demand_kw": 230.34
     },
     {
       "building": "recreation",
       "horizon_hours": 150,
-      "target_time": "2026-12-24T23:00:00Z",
-      "demand_kw": 229.25
+      "target_time": "2026-12-25T00:00:00Z",
+      "demand_kw": 231.41
     },
     {
       "building": "recreation",
       "horizon_hours": 151,
-      "target_time": "2026-12-25T00:00:00Z",
-      "demand_kw": 230.35
+      "target_time": "2026-12-25T01:00:00Z",
+      "demand_kw": 217.46
     },
     {
       "building": "recreation",
       "horizon_hours": 152,
-      "target_time": "2026-12-25T01:00:00Z",
-      "demand_kw": 216.22
+      "target_time": "2026-12-25T02:00:00Z",
+      "demand_kw": 191.44
     },
     {
       "building": "recreation",
       "horizon_hours": 153,
-      "target_time": "2026-12-25T02:00:00Z",
-      "demand_kw": 190.17
+      "target_time": "2026-12-25T03:00:00Z",
+      "demand_kw": 168.18
     },
     {
       "building": "recreation",
       "horizon_hours": 154,
-      "target_time": "2026-12-25T03:00:00Z",
-      "demand_kw": 181.22
+      "target_time": "2026-12-25T04:00:00Z",
+      "demand_kw": 147.46
     },
     {
       "building": "recreation",
       "horizon_hours": 155,
-      "target_time": "2026-12-25T04:00:00Z",
-      "demand_kw": 134.14
+      "target_time": "2026-12-25T05:00:00Z",
+      "demand_kw": 108.46
     },
     {
       "building": "recreation",
       "horizon_hours": 156,
-      "target_time": "2026-12-25T05:00:00Z",
-      "demand_kw": 93.78
+      "target_time": "2026-12-25T06:00:00Z",
+      "demand_kw": 105.79
     },
     {
       "building": "recreation",
       "horizon_hours": 157,
-      "target_time": "2026-12-25T06:00:00Z",
-      "demand_kw": 98.1
+      "target_time": "2026-12-25T07:00:00Z",
+      "demand_kw": 101.73
     },
     {
       "building": "recreation",
       "horizon_hours": 158,
-      "target_time": "2026-12-25T07:00:00Z",
-      "demand_kw": 101.07
+      "target_time": "2026-12-25T08:00:00Z",
+      "demand_kw": 106.63
     },
     {
       "building": "recreation",
       "horizon_hours": 159,
-      "target_time": "2026-12-25T08:00:00Z",
-      "demand_kw": 105.97
+      "target_time": "2026-12-25T09:00:00Z",
+      "demand_kw": 114.54
     },
     {
       "building": "recreation",
       "horizon_hours": 160,
-      "target_time": "2026-12-25T09:00:00Z",
-      "demand_kw": 113.81
+      "target_time": "2026-12-25T10:00:00Z",
+      "demand_kw": 119.31
     },
     {
       "building": "recreation",
       "horizon_hours": 161,
-      "target_time": "2026-12-25T10:00:00Z",
-      "demand_kw": 118.29
+      "target_time": "2026-12-25T11:00:00Z",
+      "demand_kw": 160.48
     },
     {
       "building": "recreation",
       "horizon_hours": 162,
-      "target_time": "2026-12-25T11:00:00Z",
-      "demand_kw": 160.24
+      "target_time": "2026-12-25T12:00:00Z",
+      "demand_kw": 181.84
     },
     {
       "building": "recreation",
       "horizon_hours": 163,
-      "target_time": "2026-12-25T12:00:00Z",
-      "demand_kw": 181.57
+      "target_time": "2026-12-25T13:00:00Z",
+      "demand_kw": 153.05
     },
     {
       "building": "recreation",
       "horizon_hours": 164,
-      "target_time": "2026-12-25T13:00:00Z",
-      "demand_kw": 153.13
+      "target_time": "2026-12-25T14:00:00Z",
+      "demand_kw": 122.11
     },
     {
       "building": "recreation",
       "horizon_hours": 165,
-      "target_time": "2026-12-25T14:00:00Z",
-      "demand_kw": 122.61
+      "target_time": "2026-12-25T15:00:00Z",
+      "demand_kw": 119.39
     },
     {
       "building": "recreation",
       "horizon_hours": 166,
-      "target_time": "2026-12-25T15:00:00Z",
-      "demand_kw": 119.49
+      "target_time": "2026-12-25T16:00:00Z",
+      "demand_kw": 121.47
     },
     {
       "building": "recreation",
       "horizon_hours": 167,
-      "target_time": "2026-12-25T16:00:00Z",
-      "demand_kw": 121.2
+      "target_time": "2026-12-25T17:00:00Z",
+      "demand_kw": 121.85
     },
     {
       "building": "recreation",
       "horizon_hours": 168,
-      "target_time": "2026-12-25T17:00:00Z",
-      "demand_kw": 119.94
+      "target_time": "2026-12-25T18:00:00Z",
+      "demand_kw": 135.59
     },
     {
       "building": "library",
       "horizon_hours": 1,
-      "target_time": "2026-12-18T18:00:00Z",
-      "demand_kw": 239.76
+      "target_time": "2026-12-18T19:00:00Z",
+      "demand_kw": 231.47
     },
     {
       "building": "library",
       "horizon_hours": 2,
-      "target_time": "2026-12-18T19:00:00Z",
-      "demand_kw": 231.52
+      "target_time": "2026-12-18T20:00:00Z",
+      "demand_kw": 233.88
     },
     {
       "building": "library",
       "horizon_hours": 3,
-      "target_time": "2026-12-18T20:00:00Z",
-      "demand_kw": 233.83
+      "target_time": "2026-12-18T21:00:00Z",
+      "demand_kw": 232.05
     },
     {
       "building": "library",
       "horizon_hours": 4,
-      "target_time": "2026-12-18T21:00:00Z",
-      "demand_kw": 231.92
+      "target_time": "2026-12-18T22:00:00Z",
+      "demand_kw": 244.19
     },
     {
       "building": "library",
       "horizon_hours": 5,
-      "target_time": "2026-12-18T22:00:00Z",
-      "demand_kw": 244.27
+      "target_time": "2026-12-18T23:00:00Z",
+      "demand_kw": 253.21
     },
     {
       "building": "library",
       "horizon_hours": 6,
-      "target_time": "2026-12-18T23:00:00Z",
-      "demand_kw": 253.37
+      "target_time": "2026-12-19T00:00:00Z",
+      "demand_kw": 247.97
     },
     {
       "building": "library",
       "horizon_hours": 7,
-      "target_time": "2026-12-19T00:00:00Z",
-      "demand_kw": 247.92
+      "target_time": "2026-12-19T01:00:00Z",
+      "demand_kw": 248.44
     },
     {
       "building": "library",
       "horizon_hours": 8,
-      "target_time": "2026-12-19T01:00:00Z",
-      "demand_kw": 248.43
+      "target_time": "2026-12-19T02:00:00Z",
+      "demand_kw": 249.38
     },
     {
       "building": "library",
       "horizon_hours": 9,
-      "target_time": "2026-12-19T02:00:00Z",
-      "demand_kw": 249.23
+      "target_time": "2026-12-19T03:00:00Z",
+      "demand_kw": 121.06
     },
     {
       "building": "library",
       "horizon_hours": 10,
-      "target_time": "2026-12-19T03:00:00Z",
-      "demand_kw": 120.78
+      "target_time": "2026-12-19T04:00:00Z",
+      "demand_kw": 126.76
     },
     {
       "building": "library",
       "horizon_hours": 11,
-      "target_time": "2026-12-19T04:00:00Z",
-      "demand_kw": 126.58
+      "target_time": "2026-12-19T05:00:00Z",
+      "demand_kw": 132.37
     },
     {
       "building": "library",
       "horizon_hours": 12,
-      "target_time": "2026-12-19T05:00:00Z",
-      "demand_kw": 132.25
+      "target_time": "2026-12-19T06:00:00Z",
+      "demand_kw": 136.06
     },
     {
       "building": "library",
       "horizon_hours": 13,
-      "target_time": "2026-12-19T06:00:00Z",
-      "demand_kw": 135.87
+      "target_time": "2026-12-19T07:00:00Z",
+      "demand_kw": 138.11
     },
     {
       "building": "library",
       "horizon_hours": 14,
-      "target_time": "2026-12-19T07:00:00Z",
-      "demand_kw": 137.86
+      "target_time": "2026-12-19T08:00:00Z",
+      "demand_kw": 142.79
     },
     {
       "building": "library",
       "horizon_hours": 15,
-      "target_time": "2026-12-19T08:00:00Z",
-      "demand_kw": 142.8
+      "target_time": "2026-12-19T09:00:00Z",
+      "demand_kw": 144.1
     },
     {
       "building": "library",
       "horizon_hours": 16,
-      "target_time": "2026-12-19T09:00:00Z",
-      "demand_kw": 144.11
+      "target_time": "2026-12-19T10:00:00Z",
+      "demand_kw": 147.12
     },
     {
       "building": "library",
       "horizon_hours": 17,
-      "target_time": "2026-12-19T10:00:00Z",
-      "demand_kw": 146.98
+      "target_time": "2026-12-19T11:00:00Z",
+      "demand_kw": 149.83
     },
     {
       "building": "library",
       "horizon_hours": 18,
-      "target_time": "2026-12-19T11:00:00Z",
-      "demand_kw": 149.71
+      "target_time": "2026-12-19T12:00:00Z",
+      "demand_kw": 148.91
     },
     {
       "building": "library",
       "horizon_hours": 19,
-      "target_time": "2026-12-19T12:00:00Z",
-      "demand_kw": 148.81
+      "target_time": "2026-12-19T13:00:00Z",
+      "demand_kw": 244.33
     },
     {
       "building": "library",
       "horizon_hours": 20,
-      "target_time": "2026-12-19T13:00:00Z",
-      "demand_kw": 246.58
+      "target_time": "2026-12-19T14:00:00Z",
+      "demand_kw": 236.81
     },
     {
       "building": "library",
       "horizon_hours": 21,
-      "target_time": "2026-12-19T14:00:00Z",
-      "demand_kw": 236.76
+      "target_time": "2026-12-19T15:00:00Z",
+      "demand_kw": 238.54
     },
     {
       "building": "library",
       "horizon_hours": 22,
-      "target_time": "2026-12-19T15:00:00Z",
-      "demand_kw": 238.62
+      "target_time": "2026-12-19T16:00:00Z",
+      "demand_kw": 230.45
     },
     {
       "building": "library",
       "horizon_hours": 23,
-      "target_time": "2026-12-19T16:00:00Z",
-      "demand_kw": 230.27
+      "target_time": "2026-12-19T17:00:00Z",
+      "demand_kw": 227.23
     },
     {
       "building": "library",
       "horizon_hours": 24,
-      "target_time": "2026-12-19T17:00:00Z",
-      "demand_kw": 227.51
+      "target_time": "2026-12-19T18:00:00Z",
+      "demand_kw": 219.03
     },
     {
       "building": "library",
       "horizon_hours": 25,
-      "target_time": "2026-12-19T18:00:00Z",
-      "demand_kw": 220.33
+      "target_time": "2026-12-19T19:00:00Z",
+      "demand_kw": 222.26
     },
     {
       "building": "library",
       "horizon_hours": 26,
-      "target_time": "2026-12-19T19:00:00Z",
-      "demand_kw": 223.57
+      "target_time": "2026-12-19T20:00:00Z",
+      "demand_kw": 222.67
     },
     {
       "building": "library",
       "horizon_hours": 27,
-      "target_time": "2026-12-19T20:00:00Z",
-      "demand_kw": 223.92
+      "target_time": "2026-12-19T21:00:00Z",
+      "demand_kw": 228.14
     },
     {
       "building": "library",
       "horizon_hours": 28,
-      "target_time": "2026-12-19T21:00:00Z",
-      "demand_kw": 229.37
+      "target_time": "2026-12-19T22:00:00Z",
+      "demand_kw": 235.14
     },
     {
       "building": "library",
       "horizon_hours": 29,
-      "target_time": "2026-12-19T22:00:00Z",
-      "demand_kw": 236.42
+      "target_time": "2026-12-19T23:00:00Z",
+      "demand_kw": 240.91
     },
     {
       "building": "library",
       "horizon_hours": 30,
-      "target_time": "2026-12-19T23:00:00Z",
-      "demand_kw": 242.07
+      "target_time": "2026-12-20T00:00:00Z",
+      "demand_kw": 253.83
     },
     {
       "building": "library",
       "horizon_hours": 31,
-      "target_time": "2026-12-20T00:00:00Z",
-      "demand_kw": 255.05
+      "target_time": "2026-12-20T01:00:00Z",
+      "demand_kw": 254.82
     },
     {
       "building": "library",
       "horizon_hours": 32,
-      "target_time": "2026-12-20T01:00:00Z",
-      "demand_kw": 256.0
+      "target_time": "2026-12-20T02:00:00Z",
+      "demand_kw": 249.35
     },
     {
       "building": "library",
       "horizon_hours": 33,
-      "target_time": "2026-12-20T02:00:00Z",
-      "demand_kw": 250.44
+      "target_time": "2026-12-20T03:00:00Z",
+      "demand_kw": 141.21
     },
     {
       "building": "library",
       "horizon_hours": 34,
-      "target_time": "2026-12-20T03:00:00Z",
-      "demand_kw": 142.31
+      "target_time": "2026-12-20T04:00:00Z",
+      "demand_kw": 156.62
     },
     {
       "building": "library",
       "horizon_hours": 35,
-      "target_time": "2026-12-20T04:00:00Z",
-      "demand_kw": 157.37
+      "target_time": "2026-12-20T05:00:00Z",
+      "demand_kw": 157.99
     },
     {
       "building": "library",
       "horizon_hours": 36,
-      "target_time": "2026-12-20T05:00:00Z",
-      "demand_kw": 158.63
+      "target_time": "2026-12-20T06:00:00Z",
+      "demand_kw": 157.8
     },
     {
       "building": "library",
       "horizon_hours": 37,
-      "target_time": "2026-12-20T06:00:00Z",
-      "demand_kw": 158.43
+      "target_time": "2026-12-20T07:00:00Z",
+      "demand_kw": 158.93
     },
     {
       "building": "library",
       "horizon_hours": 38,
-      "target_time": "2026-12-20T07:00:00Z",
-      "demand_kw": 159.53
+      "target_time": "2026-12-20T08:00:00Z",
+      "demand_kw": 161.79
     },
     {
       "building": "library",
       "horizon_hours": 39,
-      "target_time": "2026-12-20T08:00:00Z",
-      "demand_kw": 162.34
+      "target_time": "2026-12-20T09:00:00Z",
+      "demand_kw": 161.75
     },
     {
       "building": "library",
       "horizon_hours": 40,
-      "target_time": "2026-12-20T09:00:00Z",
-      "demand_kw": 162.23
+      "target_time": "2026-12-20T10:00:00Z",
+      "demand_kw": 164.31
     },
     {
       "building": "library",
       "horizon_hours": 41,
-      "target_time": "2026-12-20T10:00:00Z",
-      "demand_kw": 164.76
+      "target_time": "2026-12-20T11:00:00Z",
+      "demand_kw": 168.51
     },
     {
       "building": "library",
       "horizon_hours": 42,
-      "target_time": "2026-12-20T11:00:00Z",
-      "demand_kw": 168.96
+      "target_time": "2026-12-20T12:00:00Z",
+      "demand_kw": 167.96
     },
     {
       "building": "library",
       "horizon_hours": 43,
-      "target_time": "2026-12-20T12:00:00Z",
-      "demand_kw": 168.28
+      "target_time": "2026-12-20T13:00:00Z",
+      "demand_kw": 262.45
     },
     {
       "building": "library",
       "horizon_hours": 44,
-      "target_time": "2026-12-20T13:00:00Z",
-      "demand_kw": 262.72
+      "target_time": "2026-12-20T14:00:00Z",
+      "demand_kw": 251.12
     },
     {
       "building": "library",
       "horizon_hours": 45,
-      "target_time": "2026-12-20T14:00:00Z",
-      "demand_kw": 251.89
+      "target_time": "2026-12-20T15:00:00Z",
+      "demand_kw": 243.24
     },
     {
       "building": "library",
       "horizon_hours": 46,
-      "target_time": "2026-12-20T15:00:00Z",
-      "demand_kw": 243.9
+      "target_time": "2026-12-20T16:00:00Z",
+      "demand_kw": 232.35
     },
     {
       "building": "library",
       "horizon_hours": 47,
-      "target_time": "2026-12-20T16:00:00Z",
-      "demand_kw": 232.95
+      "target_time": "2026-12-20T17:00:00Z",
+      "demand_kw": 227.11
     },
     {
       "building": "library",
       "horizon_hours": 48,
-      "target_time": "2026-12-20T17:00:00Z",
-      "demand_kw": 227.66
+      "target_time": "2026-12-20T18:00:00Z",
+      "demand_kw": 214.36
     },
     {
       "building": "library",
       "horizon_hours": 49,
-      "target_time": "2026-12-20T18:00:00Z",
-      "demand_kw": 214.99
+      "target_time": "2026-12-20T19:00:00Z",
+      "demand_kw": 211.19
     },
     {
       "building": "library",
       "horizon_hours": 50,
-      "target_time": "2026-12-20T19:00:00Z",
-      "demand_kw": 211.77
+      "target_time": "2026-12-20T20:00:00Z",
+      "demand_kw": 210.57
     },
     {
       "building": "library",
       "horizon_hours": 51,
-      "target_time": "2026-12-20T20:00:00Z",
-      "demand_kw": 211.14
+      "target_time": "2026-12-20T21:00:00Z",
+      "demand_kw": 214.22
     },
     {
       "building": "library",
       "horizon_hours": 52,
-      "target_time": "2026-12-20T21:00:00Z",
-      "demand_kw": 214.8
+      "target_time": "2026-12-20T22:00:00Z",
+      "demand_kw": 222.67
     },
     {
       "building": "library",
       "horizon_hours": 53,
-      "target_time": "2026-12-20T22:00:00Z",
-      "demand_kw": 223.22
+      "target_time": "2026-12-20T23:00:00Z",
+      "demand_kw": 228.33
     },
     {
       "building": "library",
       "horizon_hours": 54,
-      "target_time": "2026-12-20T23:00:00Z",
-      "demand_kw": 228.75
+      "target_time": "2026-12-21T00:00:00Z",
+      "demand_kw": 233.69
     },
     {
       "building": "library",
       "horizon_hours": 55,
-      "target_time": "2026-12-21T00:00:00Z",
-      "demand_kw": 234.14
+      "target_time": "2026-12-21T01:00:00Z",
+      "demand_kw": 227.3
     },
     {
       "building": "library",
       "horizon_hours": 56,
-      "target_time": "2026-12-21T01:00:00Z",
-      "demand_kw": 227.59
+      "target_time": "2026-12-21T02:00:00Z",
+      "demand_kw": 221.31
     },
     {
       "building": "library",
       "horizon_hours": 57,
-      "target_time": "2026-12-21T02:00:00Z",
-      "demand_kw": 221.61
+      "target_time": "2026-12-21T03:00:00Z",
+      "demand_kw": 122.4
     },
     {
       "building": "library",
       "horizon_hours": 58,
-      "target_time": "2026-12-21T03:00:00Z",
-      "demand_kw": 122.69
+      "target_time": "2026-12-21T04:00:00Z",
+      "demand_kw": 129.12
     },
     {
       "building": "library",
       "horizon_hours": 59,
-      "target_time": "2026-12-21T04:00:00Z",
-      "demand_kw": 128.93
+      "target_time": "2026-12-21T05:00:00Z",
+      "demand_kw": 131.21
     },
     {
       "building": "library",
       "horizon_hours": 60,
-      "target_time": "2026-12-21T05:00:00Z",
-      "demand_kw": 131.06
+      "target_time": "2026-12-21T06:00:00Z",
+      "demand_kw": 131.12
     },
     {
       "building": "library",
       "horizon_hours": 61,
-      "target_time": "2026-12-21T06:00:00Z",
-      "demand_kw": 130.96
+      "target_time": "2026-12-21T07:00:00Z",
+      "demand_kw": 130.67
     },
     {
       "building": "library",
       "horizon_hours": 62,
-      "target_time": "2026-12-21T07:00:00Z",
-      "demand_kw": 130.53
+      "target_time": "2026-12-21T08:00:00Z",
+      "demand_kw": 132.38
     },
     {
       "building": "library",
       "horizon_hours": 63,
-      "target_time": "2026-12-21T08:00:00Z",
-      "demand_kw": 132.25
+      "target_time": "2026-12-21T09:00:00Z",
+      "demand_kw": 134.79
     },
     {
       "building": "library",
       "horizon_hours": 64,
-      "target_time": "2026-12-21T09:00:00Z",
-      "demand_kw": 134.54
+      "target_time": "2026-12-21T10:00:00Z",
+      "demand_kw": 137.31
     },
     {
       "building": "library",
       "horizon_hours": 65,
-      "target_time": "2026-12-21T10:00:00Z",
-      "demand_kw": 137.02
+      "target_time": "2026-12-21T11:00:00Z",
+      "demand_kw": 137.89
     },
     {
       "building": "library",
       "horizon_hours": 66,
-      "target_time": "2026-12-21T11:00:00Z",
-      "demand_kw": 137.66
+      "target_time": "2026-12-21T12:00:00Z",
+      "demand_kw": 138.45
     },
     {
       "building": "library",
       "horizon_hours": 67,
-      "target_time": "2026-12-21T12:00:00Z",
-      "demand_kw": 138.17
+      "target_time": "2026-12-21T13:00:00Z",
+      "demand_kw": 252.47
     },
     {
       "building": "library",
       "horizon_hours": 68,
-      "target_time": "2026-12-21T13:00:00Z",
-      "demand_kw": 252.17
+      "target_time": "2026-12-21T14:00:00Z",
+      "demand_kw": 250.46
     },
     {
       "building": "library",
       "horizon_hours": 69,
-      "target_time": "2026-12-21T14:00:00Z",
-      "demand_kw": 250.41
+      "target_time": "2026-12-21T15:00:00Z",
+      "demand_kw": 244.56
     },
     {
       "building": "library",
       "horizon_hours": 70,
-      "target_time": "2026-12-21T15:00:00Z",
-      "demand_kw": 244.48
+      "target_time": "2026-12-21T16:00:00Z",
+      "demand_kw": 236.65
     },
     {
       "building": "library",
       "horizon_hours": 71,
-      "target_time": "2026-12-21T16:00:00Z",
-      "demand_kw": 236.51
+      "target_time": "2026-12-21T17:00:00Z",
+      "demand_kw": 227.66
     },
     {
       "building": "library",
       "horizon_hours": 72,
-      "target_time": "2026-12-21T17:00:00Z",
-      "demand_kw": 227.46
+      "target_time": "2026-12-21T18:00:00Z",
+      "demand_kw": 223.22
     },
     {
       "building": "library",
       "horizon_hours": 73,
-      "target_time": "2026-12-21T18:00:00Z",
-      "demand_kw": 223.02
+      "target_time": "2026-12-21T19:00:00Z",
+      "demand_kw": 218.03
     },
     {
       "building": "library",
       "horizon_hours": 74,
-      "target_time": "2026-12-21T19:00:00Z",
-      "demand_kw": 217.84
+      "target_time": "2026-12-21T20:00:00Z",
+      "demand_kw": 218.86
     },
     {
       "building": "library",
       "horizon_hours": 75,
-      "target_time": "2026-12-21T20:00:00Z",
-      "demand_kw": 218.7
+      "target_time": "2026-12-21T21:00:00Z",
+      "demand_kw": 222.24
     },
     {
       "building": "library",
       "horizon_hours": 76,
-      "target_time": "2026-12-21T21:00:00Z",
-      "demand_kw": 222.11
+      "target_time": "2026-12-21T22:00:00Z",
+      "demand_kw": 232.66
     },
     {
       "building": "library",
       "horizon_hours": 77,
-      "target_time": "2026-12-21T22:00:00Z",
-      "demand_kw": 232.57
+      "target_time": "2026-12-21T23:00:00Z",
+      "demand_kw": 239.93
     },
     {
       "building": "library",
       "horizon_hours": 78,
-      "target_time": "2026-12-21T23:00:00Z",
-      "demand_kw": 239.86
+      "target_time": "2026-12-22T00:00:00Z",
+      "demand_kw": 242.65
     },
     {
       "building": "library",
       "horizon_hours": 79,
-      "target_time": "2026-12-22T00:00:00Z",
-      "demand_kw": 242.72
+      "target_time": "2026-12-22T01:00:00Z",
+      "demand_kw": 249.04
     },
     {
       "building": "library",
       "horizon_hours": 80,
-      "target_time": "2026-12-22T01:00:00Z",
-      "demand_kw": 248.98
+      "target_time": "2026-12-22T02:00:00Z",
+      "demand_kw": 250.89
     },
     {
       "building": "library",
       "horizon_hours": 81,
-      "target_time": "2026-12-22T02:00:00Z",
-      "demand_kw": 250.67
+      "target_time": "2026-12-22T03:00:00Z",
+      "demand_kw": 123.77
     },
     {
       "building": "library",
       "horizon_hours": 82,
-      "target_time": "2026-12-22T03:00:00Z",
-      "demand_kw": 123.61
+      "target_time": "2026-12-22T04:00:00Z",
+      "demand_kw": 125.37
     },
     {
       "building": "library",
       "horizon_hours": 83,
-      "target_time": "2026-12-22T04:00:00Z",
-      "demand_kw": 125.28
+      "target_time": "2026-12-22T05:00:00Z",
+      "demand_kw": 129.28
     },
     {
       "building": "library",
       "horizon_hours": 84,
-      "target_time": "2026-12-22T05:00:00Z",
-      "demand_kw": 129.2
+      "target_time": "2026-12-22T06:00:00Z",
+      "demand_kw": 132.3
     },
     {
       "building": "library",
       "horizon_hours": 85,
-      "target_time": "2026-12-22T06:00:00Z",
-      "demand_kw": 132.23
+      "target_time": "2026-12-22T07:00:00Z",
+      "demand_kw": 134.67
     },
     {
       "building": "library",
       "horizon_hours": 86,
-      "target_time": "2026-12-22T07:00:00Z",
-      "demand_kw": 134.62
+      "target_time": "2026-12-22T08:00:00Z",
+      "demand_kw": 138.03
     },
     {
       "building": "library",
       "horizon_hours": 87,
-      "target_time": "2026-12-22T08:00:00Z",
-      "demand_kw": 137.98
+      "target_time": "2026-12-22T09:00:00Z",
+      "demand_kw": 140.23
     },
     {
       "building": "library",
       "horizon_hours": 88,
-      "target_time": "2026-12-22T09:00:00Z",
-      "demand_kw": 140.21
-    },
-    {
-      "building": "library",
-      "horizon_hours": 89,
       "target_time": "2026-12-22T10:00:00Z",
       "demand_kw": 143.45
     },
     {
       "building": "library",
-      "horizon_hours": 90,
+      "horizon_hours": 89,
       "target_time": "2026-12-22T11:00:00Z",
-      "demand_kw": 143.66
+      "demand_kw": 143.68
     },
     {
       "building": "library",
-      "horizon_hours": 91,
+      "horizon_hours": 90,
       "target_time": "2026-12-22T12:00:00Z",
       "demand_kw": 143.99
     },
     {
       "building": "library",
-      "horizon_hours": 92,
+      "horizon_hours": 91,
       "target_time": "2026-12-22T13:00:00Z",
-      "demand_kw": 264.07
+      "demand_kw": 263.96
+    },
+    {
+      "building": "library",
+      "horizon_hours": 92,
+      "target_time": "2026-12-22T14:00:00Z",
+      "demand_kw": 259.58
     },
     {
       "building": "library",
       "horizon_hours": 93,
-      "target_time": "2026-12-22T14:00:00Z",
-      "demand_kw": 259.64
+      "target_time": "2026-12-22T15:00:00Z",
+      "demand_kw": 250.47
     },
     {
       "building": "library",
       "horizon_hours": 94,
-      "target_time": "2026-12-22T15:00:00Z",
-      "demand_kw": 250.42
+      "target_time": "2026-12-22T16:00:00Z",
+      "demand_kw": 244.85
     },
     {
       "building": "library",
       "horizon_hours": 95,
-      "target_time": "2026-12-22T16:00:00Z",
-      "demand_kw": 244.81
+      "target_time": "2026-12-22T17:00:00Z",
+      "demand_kw": 228.41
     },
     {
       "building": "library",
       "horizon_hours": 96,
-      "target_time": "2026-12-22T17:00:00Z",
-      "demand_kw": 228.34
+      "target_time": "2026-12-22T18:00:00Z",
+      "demand_kw": 218.79
     },
     {
       "building": "library",
       "horizon_hours": 97,
-      "target_time": "2026-12-22T18:00:00Z",
-      "demand_kw": 218.64
+      "target_time": "2026-12-22T19:00:00Z",
+      "demand_kw": 210.49
     },
     {
       "building": "library",
       "horizon_hours": 98,
-      "target_time": "2026-12-22T19:00:00Z",
-      "demand_kw": 210.25
+      "target_time": "2026-12-22T20:00:00Z",
+      "demand_kw": 206.12
     },
     {
       "building": "library",
       "horizon_hours": 99,
-      "target_time": "2026-12-22T20:00:00Z",
-      "demand_kw": 205.85
+      "target_time": "2026-12-22T21:00:00Z",
+      "demand_kw": 206.43
     },
     {
       "building": "library",
       "horizon_hours": 100,
-      "target_time": "2026-12-22T21:00:00Z",
-      "demand_kw": 206.19
+      "target_time": "2026-12-22T22:00:00Z",
+      "demand_kw": 217.56
     },
     {
       "building": "library",
       "horizon_hours": 101,
-      "target_time": "2026-12-22T22:00:00Z",
-      "demand_kw": 217.4
+      "target_time": "2026-12-22T23:00:00Z",
+      "demand_kw": 224.77
     },
     {
       "building": "library",
       "horizon_hours": 102,
-      "target_time": "2026-12-22T23:00:00Z",
-      "demand_kw": 224.61
+      "target_time": "2026-12-23T00:00:00Z",
+      "demand_kw": 231.07
     },
     {
       "building": "library",
       "horizon_hours": 103,
-      "target_time": "2026-12-23T00:00:00Z",
-      "demand_kw": 230.85
+      "target_time": "2026-12-23T01:00:00Z",
+      "demand_kw": 232.38
     },
     {
       "building": "library",
       "horizon_hours": 104,
-      "target_time": "2026-12-23T01:00:00Z",
-      "demand_kw": 232.11
+      "target_time": "2026-12-23T02:00:00Z",
+      "demand_kw": 231.06
     },
     {
       "building": "library",
       "horizon_hours": 105,
-      "target_time": "2026-12-23T02:00:00Z",
-      "demand_kw": 230.85
+      "target_time": "2026-12-23T03:00:00Z",
+      "demand_kw": 103.8
     },
     {
       "building": "library",
       "horizon_hours": 106,
-      "target_time": "2026-12-23T03:00:00Z",
-      "demand_kw": 103.4
+      "target_time": "2026-12-23T04:00:00Z",
+      "demand_kw": 100.69
     },
     {
       "building": "library",
       "horizon_hours": 107,
-      "target_time": "2026-12-23T04:00:00Z",
-      "demand_kw": 99.95
+      "target_time": "2026-12-23T05:00:00Z",
+      "demand_kw": 101.55
     },
     {
       "building": "library",
       "horizon_hours": 108,
-      "target_time": "2026-12-23T05:00:00Z",
-      "demand_kw": 100.79
+      "target_time": "2026-12-23T06:00:00Z",
+      "demand_kw": 102.1
     },
     {
       "building": "library",
       "horizon_hours": 109,
-      "target_time": "2026-12-23T06:00:00Z",
-      "demand_kw": 101.32
+      "target_time": "2026-12-23T07:00:00Z",
+      "demand_kw": 101.61
     },
     {
       "building": "library",
       "horizon_hours": 110,
-      "target_time": "2026-12-23T07:00:00Z",
-      "demand_kw": 100.8
+      "target_time": "2026-12-23T08:00:00Z",
+      "demand_kw": 100.31
     },
     {
       "building": "library",
       "horizon_hours": 111,
-      "target_time": "2026-12-23T08:00:00Z",
-      "demand_kw": 99.45
+      "target_time": "2026-12-23T09:00:00Z",
+      "demand_kw": 98.97
     },
     {
       "building": "library",
       "horizon_hours": 112,
-      "target_time": "2026-12-23T09:00:00Z",
-      "demand_kw": 98.03
+      "target_time": "2026-12-23T10:00:00Z",
+      "demand_kw": 97.26
     },
     {
       "building": "library",
       "horizon_hours": 113,
-      "target_time": "2026-12-23T10:00:00Z",
-      "demand_kw": 96.28
+      "target_time": "2026-12-23T11:00:00Z",
+      "demand_kw": 94.18
     },
     {
       "building": "library",
       "horizon_hours": 114,
-      "target_time": "2026-12-23T11:00:00Z",
-      "demand_kw": 93.2
+      "target_time": "2026-12-23T12:00:00Z",
+      "demand_kw": 91.02
     },
     {
       "building": "library",
       "horizon_hours": 115,
-      "target_time": "2026-12-23T12:00:00Z",
-      "demand_kw": 90.0
+      "target_time": "2026-12-23T13:00:00Z",
+      "demand_kw": 195.09
     },
     {
       "building": "library",
       "horizon_hours": 116,
-      "target_time": "2026-12-23T13:00:00Z",
-      "demand_kw": 194.24
+      "target_time": "2026-12-23T14:00:00Z",
+      "demand_kw": 187.59
     },
     {
       "building": "library",
       "horizon_hours": 117,
-      "target_time": "2026-12-23T14:00:00Z",
-      "demand_kw": 186.84
+      "target_time": "2026-12-23T15:00:00Z",
+      "demand_kw": 187.43
     },
     {
       "building": "library",
       "horizon_hours": 118,
-      "target_time": "2026-12-23T15:00:00Z",
-      "demand_kw": 186.71
+      "target_time": "2026-12-23T16:00:00Z",
+      "demand_kw": 188.85
     },
     {
       "building": "library",
       "horizon_hours": 119,
-      "target_time": "2026-12-23T16:00:00Z",
-      "demand_kw": 188.13
+      "target_time": "2026-12-23T17:00:00Z",
+      "demand_kw": 180.04
     },
     {
       "building": "library",
       "horizon_hours": 120,
-      "target_time": "2026-12-23T17:00:00Z",
-      "demand_kw": 179.29
+      "target_time": "2026-12-23T18:00:00Z",
+      "demand_kw": 178.34
     },
     {
       "building": "library",
       "horizon_hours": 121,
-      "target_time": "2026-12-23T18:00:00Z",
-      "demand_kw": 177.64
+      "target_time": "2026-12-23T19:00:00Z",
+      "demand_kw": 177.89
     },
     {
       "building": "library",
       "horizon_hours": 122,
-      "target_time": "2026-12-23T19:00:00Z",
-      "demand_kw": 177.16
+      "target_time": "2026-12-23T20:00:00Z",
+      "demand_kw": 180.22
     },
     {
       "building": "library",
       "horizon_hours": 123,
-      "target_time": "2026-12-23T20:00:00Z",
-      "demand_kw": 179.52
+      "target_time": "2026-12-23T21:00:00Z",
+      "demand_kw": 181.4
     },
     {
       "building": "library",
       "horizon_hours": 124,
-      "target_time": "2026-12-23T21:00:00Z",
-      "demand_kw": 180.7
+      "target_time": "2026-12-23T22:00:00Z",
+      "demand_kw": 191.79
     },
     {
       "building": "library",
       "horizon_hours": 125,
-      "target_time": "2026-12-23T22:00:00Z",
-      "demand_kw": 191.1
+      "target_time": "2026-12-23T23:00:00Z",
+      "demand_kw": 197.14
     },
     {
       "building": "library",
       "horizon_hours": 126,
-      "target_time": "2026-12-23T23:00:00Z",
-      "demand_kw": 196.56
+      "target_time": "2026-12-24T00:00:00Z",
+      "demand_kw": 200.96
     },
     {
       "building": "library",
       "horizon_hours": 127,
-      "target_time": "2026-12-24T00:00:00Z",
-      "demand_kw": 200.49
+      "target_time": "2026-12-24T01:00:00Z",
+      "demand_kw": 200.06
     },
     {
       "building": "library",
       "horizon_hours": 128,
-      "target_time": "2026-12-24T01:00:00Z",
-      "demand_kw": 199.65
+      "target_time": "2026-12-24T02:00:00Z",
+      "demand_kw": 196.79
     },
     {
       "building": "library",
       "horizon_hours": 129,
-      "target_time": "2026-12-24T02:00:00Z",
-      "demand_kw": 196.28
+      "target_time": "2026-12-24T03:00:00Z",
+      "demand_kw": 68.58
     },
     {
       "building": "library",
       "horizon_hours": 130,
-      "target_time": "2026-12-24T03:00:00Z",
-      "demand_kw": 67.96
+      "target_time": "2026-12-24T04:00:00Z",
+      "demand_kw": 59.7
     },
     {
       "building": "library",
       "horizon_hours": 131,
-      "target_time": "2026-12-24T04:00:00Z",
-      "demand_kw": 58.93
+      "target_time": "2026-12-24T05:00:00Z",
+      "demand_kw": 60.43
     },
     {
       "building": "library",
       "horizon_hours": 132,
-      "target_time": "2026-12-24T05:00:00Z",
-      "demand_kw": 59.57
+      "target_time": "2026-12-24T06:00:00Z",
+      "demand_kw": 61.48
     },
     {
       "building": "library",
       "horizon_hours": 133,
-      "target_time": "2026-12-24T06:00:00Z",
-      "demand_kw": 60.62
+      "target_time": "2026-12-24T07:00:00Z",
+      "demand_kw": 63.47
     },
     {
       "building": "library",
       "horizon_hours": 134,
-      "target_time": "2026-12-24T07:00:00Z",
-      "demand_kw": 62.57
+      "target_time": "2026-12-24T08:00:00Z",
+      "demand_kw": 68.52
     },
     {
       "building": "library",
       "horizon_hours": 135,
-      "target_time": "2026-12-24T08:00:00Z",
-      "demand_kw": 67.56
+      "target_time": "2026-12-24T09:00:00Z",
+      "demand_kw": 72.58
     },
     {
       "building": "library",
       "horizon_hours": 136,
-      "target_time": "2026-12-24T09:00:00Z",
-      "demand_kw": 71.64
+      "target_time": "2026-12-24T10:00:00Z",
+      "demand_kw": 72.81
     },
     {
       "building": "library",
       "horizon_hours": 137,
-      "target_time": "2026-12-24T10:00:00Z",
-      "demand_kw": 71.95
+      "target_time": "2026-12-24T11:00:00Z",
+      "demand_kw": 71.03
     },
     {
       "building": "library",
       "horizon_hours": 138,
-      "target_time": "2026-12-24T11:00:00Z",
-      "demand_kw": 70.2
+      "target_time": "2026-12-24T12:00:00Z",
+      "demand_kw": 68.18
     },
     {
       "building": "library",
       "horizon_hours": 139,
-      "target_time": "2026-12-24T12:00:00Z",
-      "demand_kw": 67.32
+      "target_time": "2026-12-24T13:00:00Z",
+      "demand_kw": 167.29
     },
     {
       "building": "library",
       "horizon_hours": 140,
-      "target_time": "2026-12-24T13:00:00Z",
-      "demand_kw": 166.7
+      "target_time": "2026-12-24T14:00:00Z",
+      "demand_kw": 161.89
     },
     {
       "building": "library",
       "horizon_hours": 141,
-      "target_time": "2026-12-24T14:00:00Z",
-      "demand_kw": 161.34
+      "target_time": "2026-12-24T15:00:00Z",
+      "demand_kw": 156.11
     },
     {
       "building": "library",
       "horizon_hours": 142,
-      "target_time": "2026-12-24T15:00:00Z",
-      "demand_kw": 155.22
+      "target_time": "2026-12-24T16:00:00Z",
+      "demand_kw": 160.36
     },
     {
       "building": "library",
       "horizon_hours": 143,
-      "target_time": "2026-12-24T16:00:00Z",
-      "demand_kw": 159.45
+      "target_time": "2026-12-24T17:00:00Z",
+      "demand_kw": 157.66
     },
     {
       "building": "library",
       "horizon_hours": 144,
-      "target_time": "2026-12-24T17:00:00Z",
-      "demand_kw": 156.72
+      "target_time": "2026-12-24T18:00:00Z",
+      "demand_kw": 161.77
     },
     {
       "building": "library",
       "horizon_hours": 145,
-      "target_time": "2026-12-24T18:00:00Z",
-      "demand_kw": 162.35
+      "target_time": "2026-12-24T19:00:00Z",
+      "demand_kw": 171.54
     },
     {
       "building": "library",
       "horizon_hours": 146,
-      "target_time": "2026-12-24T19:00:00Z",
-      "demand_kw": 171.95
+      "target_time": "2026-12-24T20:00:00Z",
+      "demand_kw": 177.78
     },
     {
       "building": "library",
       "horizon_hours": 147,
-      "target_time": "2026-12-24T20:00:00Z",
-      "demand_kw": 178.07
+      "target_time": "2026-12-24T21:00:00Z",
+      "demand_kw": 186.81
     },
     {
       "building": "library",
       "horizon_hours": 148,
-      "target_time": "2026-12-24T21:00:00Z",
-      "demand_kw": 187.09
+      "target_time": "2026-12-24T22:00:00Z",
+      "demand_kw": 204.24
     },
     {
       "building": "library",
       "horizon_hours": 149,
-      "target_time": "2026-12-24T22:00:00Z",
-      "demand_kw": 204.44
+      "target_time": "2026-12-24T23:00:00Z",
+      "demand_kw": 211.2
     },
     {
       "building": "library",
       "horizon_hours": 150,
-      "target_time": "2026-12-24T23:00:00Z",
-      "demand_kw": 210.97
+      "target_time": "2026-12-25T00:00:00Z",
+      "demand_kw": 217.42
     },
     {
       "building": "library",
       "horizon_hours": 151,
-      "target_time": "2026-12-25T00:00:00Z",
-      "demand_kw": 217.38
+      "target_time": "2026-12-25T01:00:00Z",
+      "demand_kw": 222.86
     },
     {
       "building": "library",
       "horizon_hours": 152,
-      "target_time": "2026-12-25T01:00:00Z",
-      "demand_kw": 222.72
+      "target_time": "2026-12-25T02:00:00Z",
+      "demand_kw": 225.22
     },
     {
       "building": "library",
       "horizon_hours": 153,
-      "target_time": "2026-12-25T02:00:00Z",
-      "demand_kw": 225.29
+      "target_time": "2026-12-25T03:00:00Z",
+      "demand_kw": 100.82
     },
     {
       "building": "library",
       "horizon_hours": 154,
-      "target_time": "2026-12-25T03:00:00Z",
-      "demand_kw": 91.46
+      "target_time": "2026-12-25T04:00:00Z",
+      "demand_kw": 102.88
     },
     {
       "building": "library",
       "horizon_hours": 155,
-      "target_time": "2026-12-25T04:00:00Z",
-      "demand_kw": 87.22
+      "target_time": "2026-12-25T05:00:00Z",
+      "demand_kw": 94.58
     },
     {
       "building": "library",
       "horizon_hours": 156,
-      "target_time": "2026-12-25T05:00:00Z",
-      "demand_kw": 81.42
+      "target_time": "2026-12-25T06:00:00Z",
+      "demand_kw": 88.99
     },
     {
       "building": "library",
       "horizon_hours": 157,
-      "target_time": "2026-12-25T06:00:00Z",
-      "demand_kw": 82.64
+      "target_time": "2026-12-25T07:00:00Z",
+      "demand_kw": 84.41
     },
     {
       "building": "library",
       "horizon_hours": 158,
-      "target_time": "2026-12-25T07:00:00Z",
-      "demand_kw": 85.95
+      "target_time": "2026-12-25T08:00:00Z",
+      "demand_kw": 89.01
     },
     {
       "building": "library",
       "horizon_hours": 159,
-      "target_time": "2026-12-25T08:00:00Z",
-      "demand_kw": 90.56
+      "target_time": "2026-12-25T09:00:00Z",
+      "demand_kw": 96.22
     },
     {
       "building": "library",
       "horizon_hours": 160,
-      "target_time": "2026-12-25T09:00:00Z",
-      "demand_kw": 97.92
+      "target_time": "2026-12-25T10:00:00Z",
+      "demand_kw": 99.21
     },
     {
       "building": "library",
       "horizon_hours": 161,
-      "target_time": "2026-12-25T10:00:00Z",
-      "demand_kw": 101.06
+      "target_time": "2026-12-25T11:00:00Z",
+      "demand_kw": 98.76
     },
     {
       "building": "library",
       "horizon_hours": 162,
-      "target_time": "2026-12-25T11:00:00Z",
-      "demand_kw": 100.68
+      "target_time": "2026-12-25T12:00:00Z",
+      "demand_kw": 96.75
     },
     {
       "building": "library",
       "horizon_hours": 163,
-      "target_time": "2026-12-25T12:00:00Z",
-      "demand_kw": 98.73
+      "target_time": "2026-12-25T13:00:00Z",
+      "demand_kw": 212.5
     },
     {
       "building": "library",
       "horizon_hours": 164,
-      "target_time": "2026-12-25T13:00:00Z",
-      "demand_kw": 215.3
+      "target_time": "2026-12-25T14:00:00Z",
+      "demand_kw": 194.94
     },
     {
       "building": "library",
       "horizon_hours": 165,
-      "target_time": "2026-12-25T14:00:00Z",
-      "demand_kw": 197.18
+      "target_time": "2026-12-25T15:00:00Z",
+      "demand_kw": 204.45
     },
     {
       "building": "library",
       "horizon_hours": 166,
-      "target_time": "2026-12-25T15:00:00Z",
-      "demand_kw": 207.41
+      "target_time": "2026-12-25T16:00:00Z",
+      "demand_kw": 203.9
     },
     {
       "building": "library",
       "horizon_hours": 167,
-      "target_time": "2026-12-25T16:00:00Z",
-      "demand_kw": 206.66
+      "target_time": "2026-12-25T17:00:00Z",
+      "demand_kw": 200.37
     },
     {
       "building": "library",
       "horizon_hours": 168,
-      "target_time": "2026-12-25T17:00:00Z",
-      "demand_kw": 199.77
+      "target_time": "2026-12-25T18:00:00Z",
+      "demand_kw": 201.33
     }
   ]
 }
